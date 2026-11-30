@@ -17,7 +17,7 @@ import {
   ShieldCheck,
   Lock,
 } from 'lucide-react';
-import { NavModule, StaffUser, Student, StreamType } from '../../types';
+import { NavModule, StaffUser } from '../../types';
 import { storage } from '../../services/storage';
 import { getActiveTimetableMetadata } from '../../data/initialTimetable';
 import {
@@ -29,7 +29,6 @@ import {
 } from '../../utils/timetableHelper';
 import { audioFX } from '../../services/audio';
 import { QuickNotesFAB } from '../QuickNotesFAB';
-import { StudentProfileModal } from '../StudentProfileModal';
 import { useDeviceMode } from '../../hooks/useDeviceMode';
 import { OrbitalCommandCenter } from '../dashboard/OrbitalCommandCenter';
 
@@ -41,33 +40,6 @@ interface DashboardModuleProps {
   onToggleSidebar?: () => void;
   onOpenBackgroundStudio?: () => void;
 }
-
-const STREAM_COLORS: Record<StreamType, { border: string; bg: string; badge: string; text: string }> = {
-  PCM: {
-    border: 'border-[#789c80]/35 hover:border-[#c9a24d]',
-    bg: 'bg-[#111315]/85 hover:bg-[#153929]/45',
-    badge: 'bg-[#1f4f39]/60 text-[#b6cfb9] border-[#789c80]/40',
-    text: 'text-[#f3efe6]',
-  },
-  PCB: {
-    border: 'border-[#2d6a4f]/45 hover:border-[#c9a24d]',
-    bg: 'bg-[#111315]/85 hover:bg-[#153929]/55',
-    badge: 'bg-[#153929]/80 text-[#9ab8a0] border-[#2d6a4f]/50',
-    text: 'text-[#f3efe6]',
-  },
-  HUMANITIES: {
-    border: 'border-[#c9a24d]/35 hover:border-[#e0be6f]',
-    bg: 'bg-[#111315]/85 hover:bg-[#1f1c15]/60',
-    badge: 'bg-[#c9a24d]/15 text-[#e0be6f] border-[#c9a24d]/40',
-    text: 'text-[#f3efe6]',
-  },
-  COMMERCE: {
-    border: 'border-[#9c968a]/35 hover:border-[#c9a24d]',
-    bg: 'bg-[#111315]/85 hover:bg-[#1a1d1f]/80',
-    badge: 'bg-[#2c3339]/70 text-[#e2dcd0] border-[#9c968a]/40',
-    text: 'text-[#f3efe6]',
-  },
-};
 
 export const ALL_MODULE_CARDS: {
   id: NavModule;
@@ -176,23 +148,6 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
     return now.getHours() * 60 + now.getMinutes();
   });
 
-  const [students, setStudents] = useState<Student[]>(() => storage.getStudents());
-  const [selectedShowcaseStream, setSelectedShowcaseStream] = useState<StreamType | 'ALL'>('ALL');
-  const [selectedStudentForProfile, setSelectedStudentForProfile] = useState<Student | null>(null);
-
-  useEffect(() => {
-    storage
-      .syncStudentsWithBackend()
-      .then((synced) => {
-        if (Array.isArray(synced) && synced.length >= 21) {
-          setStudents(synced);
-        }
-      })
-      .catch(() => {
-        setStudents(storage.getStudents());
-      });
-  }, []);
-
   const isStaffAuthorized = Boolean(
     staffUser &&
       (staffUser.role === 'teacher_in_charge' || staffUser.role === 'developer')
@@ -258,11 +213,6 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
           onOpenBackgroundStudio={onOpenBackgroundStudio}
           onSwitchToMobile={() => setDisplayMode('mobile')}
         />
-        <StudentProfileModal
-          student={selectedStudentForProfile}
-          isOpen={Boolean(selectedStudentForProfile)}
-          onClose={() => setSelectedStudentForProfile(null)}
-        />
         {isStaffAuthorized && <QuickNotesFAB onOpenFullModule={() => onNavigate('quick_notes')} />}
       </div>
     );
@@ -271,19 +221,26 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
   const MODULE_CARDS = ALL_MODULE_CARDS;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 w-full max-w-full min-w-0">
       {/* HERO COMMAND CENTER BANNER */}
-      <div className="relative p-4 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl jarvis-panel-glow border border-[#c9a24d]/35 overflow-hidden">
+      <div className="relative p-4 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl jarvis-panel-glow border overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-[#1f4f39]/15 blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-1/3 w-64 h-64 rounded-full bg-[#c9a24d]/10 blur-2xl pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 min-w-0">
           <div className="space-y-2 max-w-2xl min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded bg-[#153929]/90 border border-[#789c80]/40 text-[#e0be6f] font-mono-code text-[11px] sm:text-xs font-bold uppercase tracking-wider">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className="px-2.5 py-0.5 rounded border font-mono-code text-[11px] sm:text-xs font-bold uppercase tracking-wider"
+                style={{
+                  backgroundColor: 'var(--nexora-main, #153929)',
+                  borderColor: 'var(--nexora-border)',
+                  color: 'var(--nexora-accent, #e0be6f)',
+                }}
+              >
                 NEXORA COMMAND CENTER
               </span>
-              <span className="text-[11px] sm:text-xs font-mono-code text-[#9c968a]">
+              <span className="text-[11px] sm:text-xs font-mono-code" style={{ color: 'var(--nexora-text-muted)' }}>
                 • THE ABHINAV SCHOOL
               </span>
             </div>
@@ -540,126 +497,6 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
           })}
         </div>
       </div>
-
-      {/* CLASS SHOWCASE — INTERACTIVE STUDENT ROSTER SECTION */}
-      <div className="space-y-4 pt-4 border-t border-[#789c80]/20">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl jarvis-panel border border-[#789c80]/30">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded bg-[#153929]/90 border border-[#789c80]/40 text-[#e0be6f] font-mono-code text-xs font-bold uppercase">
-                CLASS SHOWCASE
-              </span>
-              <span className="text-xs font-mono-code text-[#9c968a]">
-                CLASS 11TH ROSTER • THE ABHINAV SCHOOL
-              </span>
-            </div>
-            <h3 className="text-lg sm:text-xl font-bold font-hud text-[#f3efe6] mt-1">
-              STUDENT SHOWCASE &amp; ACADEMIC PROFILES
-            </h3>
-            <p className="text-xs text-[#c9c2b6] font-sans mt-0.5">
-              Click any student card to view their confirmed subject list, stream and academic details.
-            </p>
-          </div>
-
-          <div className="flex items-center flex-wrap gap-2">
-            {/* Stream Filter */}
-            <div className="flex items-center gap-1 bg-[#0b0d0e]/90 border border-[#789c80]/25 p-1 rounded-xl overflow-x-auto">
-              {(['ALL', 'PCM', 'PCB', 'HUMANITIES', 'COMMERCE'] as (StreamType | 'ALL')[]).map((st) => (
-                <button
-                  key={st}
-                  onClick={() => {
-                    audioFX.playClick();
-                    setSelectedShowcaseStream(st);
-                  }}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-mono-code font-bold transition whitespace-nowrap cursor-pointer ${
-                    selectedShowcaseStream === st
-                      ? 'bg-[#c9a24d] text-[#050507]'
-                      : 'text-[#9c968a] hover:text-[#f3efe6]'
-                  }`}
-                >
-                  {st}
-                </button>
-              ))}
-            </div>
-
-            <button
-              onClick={() => {
-                audioFX.playClick();
-                onNavigate('intro');
-              }}
-              className="px-3.5 py-2 rounded-xl bg-[#153929]/80 hover:bg-[#1f4f39] border border-[#c9a24d]/45 text-[#e0be6f] text-xs font-hud font-bold transition flex items-center gap-1.5 cursor-pointer shrink-0"
-              title="Open full expanded Class Showcase workspace"
-            >
-              <span>EXPAND SHOWCASE</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-
-        {/* CLASS IN-CHARGE HIGHLIGHT CARD */}
-        <div className="p-4 sm:p-5 rounded-2xl jarvis-panel-glow border border-[#c9a24d]/35 text-center relative overflow-hidden">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-24 rounded-full bg-[#1f4f39]/20 blur-2xl pointer-events-none" />
-          <div className="relative z-10 flex flex-col items-center justify-center">
-            <span className="text-[10px] sm:text-xs font-mono-code text-[#c9a24d] uppercase tracking-[0.2em] font-semibold mb-0.5">
-              CLASS IN-CHARGE
-            </span>
-            <h4 className="text-2xl sm:text-3xl font-hud font-black text-[#f3efe6] tracking-wider">
-              Diksha Mam
-            </h4>
-            <p className="text-xs font-sans text-[#c9c2b6] mt-1">
-              Faculty Mentor &amp; Department Coordinator • Class 11th, The Abhinav School
-            </p>
-          </div>
-        </div>
-
-        {/* ALL 21 STUDENTS INTERACTIVE GRID */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-          {students
-            .filter((s) => selectedShowcaseStream === 'ALL' || s.stream === selectedShowcaseStream)
-            .map((student) => {
-              const streamStyle = STREAM_COLORS[student.stream] || STREAM_COLORS.PCM;
-              return (
-                <div
-                  key={student.id}
-                  onClick={() => {
-                    audioFX.playClick();
-                    setSelectedStudentForProfile(student);
-                  }}
-                  className={`p-4 rounded-xl border backdrop-blur-md transition-all duration-200 flex items-center justify-between gap-3 group jarvis-panel-interactive cursor-pointer select-none hover:shadow-lg ${streamStyle.border} ${streamStyle.bg}`}
-                  title={`Click to view ${student.name}'s academic profile & confirmed subjects`}
-                >
-                  <div className="flex-1 min-w-0">
-                    <div className="font-hud font-bold text-base text-[#f3efe6] group-hover:text-[#e0be6f] transition truncate flex items-center gap-1.5">
-                      <span>{student.name}</span>
-                      <span className="text-[10px] text-[#c9a24d] opacity-0 group-hover:opacity-100 transition">↗</span>
-                    </div>
-                    <div className="text-xs font-mono-code text-[#9c968a] mt-0.5">
-                      Stream: <span className="font-semibold text-[#e2dcd0]">{student.stream}</span>
-                    </div>
-                  </div>
-
-                  <div
-                    className={`px-2.5 py-1 rounded-lg text-xs font-mono-code font-bold uppercase shrink-0 border ${streamStyle.badge}`}
-                  >
-                    {student.stream}
-                  </div>
-                </div>
-              );
-            })}
-        </div>
-
-        {/* Footer info banner */}
-        <div className="p-3 rounded-xl bg-[#0b0d0e]/75 border border-[#789c80]/20 text-center text-xs font-mono-code text-[#9c968a]">
-          Showing {students.filter((s) => selectedShowcaseStream === 'ALL' || s.stream === selectedShowcaseStream).length} of {students.length} verified Class 11th students at The Abhinav School. Click any student to view their confirmed subject list.
-        </div>
-      </div>
-
-      {/* Student Profile Modal */}
-      <StudentProfileModal
-        student={selectedStudentForProfile}
-        isOpen={Boolean(selectedStudentForProfile)}
-        onClose={() => setSelectedStudentForProfile(null)}
-      />
 
       {/* Staff-only Quick Notes FAB */}
       {isStaffAuthorized && <QuickNotesFAB onOpenFullModule={() => onNavigate('quick_notes')} />}

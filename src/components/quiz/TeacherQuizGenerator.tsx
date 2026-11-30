@@ -72,30 +72,11 @@ interface TeacherQuizGeneratorProps {
   onStartQuiz: (quiz: Quiz) => void;
 }
 
-// Authoritative Subject-to-Teacher Directory
-export const SUBJECT_TO_TEACHER_MAPPING: Record<string, string> = {
-  Physics: 'Diksha Mam',
-  Chemistry: '',
-  Mathematics: 'Anita Mam',
-  English: 'Nancy Mam',
-  Economics: 'Alka Mam',
-  'Political Science': 'Ritu Mam',
-  History: 'Ritu Mam',
-  'Business Studies': 'Alka Mam',
-  Accountancy: 'Alka Mam',
-  Biology: 'Shalini Mam',
-};
+// Teacher-to-subject mapping cleared globally per privacy guidelines
+export const SUBJECT_TO_TEACHER_MAPPING: Record<string, string> = {};
 
-// Complete list of authorized faculty
-export const AUTHORITATIVE_TEACHER_LIST: string[] = [
-  'Diksha Mam',
-  'Anita Mam',
-  'Nancy Mam',
-  'Alka Mam',
-  'Parul Mam',
-  'Ritu Mam',
-  'Shalini Mam',
-];
+// Teacher quick-pick directory cleared globally
+export const AUTHORITATIVE_TEACHER_LIST: string[] = [];
 
 const STREAM_CONFIG: Record<
   StreamType,
@@ -103,7 +84,7 @@ const STREAM_CONFIG: Record<
 > = {
   PCM: {
     label: 'PCM (Physics, Chem, Math)',
-    defaultTeacher: 'Diksha Mam',
+    defaultTeacher: '',
     border: 'border-[#789c80]/40',
     bg: 'bg-[#12261c]/50',
     text: 'text-[#9ab8a0]',
@@ -111,7 +92,7 @@ const STREAM_CONFIG: Record<
   },
   PCB: {
     label: 'PCB (Physics, Chem, Biology)',
-    defaultTeacher: 'Shalini Mam',
+    defaultTeacher: '',
     border: 'border-[#2d6a4f]/50',
     bg: 'bg-[#153929]/50',
     text: 'text-[#9ab8a0]',
@@ -119,7 +100,7 @@ const STREAM_CONFIG: Record<
   },
   HUMANITIES: {
     label: 'Humanities (Pol Sci, History, Geo)',
-    defaultTeacher: 'Ritu Mam',
+    defaultTeacher: '',
     border: 'border-[#c9a24d]/40',
     bg: 'bg-[#231d12]/50',
     text: 'text-[#e0be6f]',
@@ -127,7 +108,7 @@ const STREAM_CONFIG: Record<
   },
   COMMERCE: {
     label: 'Commerce (Accounts, BST, Eco)',
-    defaultTeacher: 'Alka Mam',
+    defaultTeacher: '',
     border: 'border-[#c9a24d]/45',
     bg: 'bg-[#1d1c16]/60',
     text: 'text-[#f3efe6]',
@@ -178,7 +159,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
   const [chapterSearch, setChapterSearch] = useState<string>('');
   const [difficulty, setDifficulty] = useState<QuizDifficulty>('Mixed');
   const [teacherInstructions, setTeacherInstructions] = useState<string>('');
-  const [teacherName, setTeacherName] = useState<string>('Diksha Mam');
+  const [teacherName] = useState<string>('');
 
   // --- STREAM-WISE STUDENT SELECTION & ATTENDANCE STATE ---
   const [todayDateKey] = useState<string>(() => getLocalDateString());
@@ -247,7 +228,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
   // Update a student's attendance status in the daily roll call
   const handleMarkStudentAttendance = (studentId: string, status: AttendanceStatus) => {
     audioFX.playClick();
-    storage.saveStudentAttendance(todayDateKey, studentId, status, teacherName);
+    storage.saveStudentAttendance(todayDateKey, studentId, status, 'Staff');
     setAttendanceVersion((v) => v + 1);
   };
 
@@ -259,13 +240,13 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
       for (const st of streamStudents) {
         nextStatuses[st.id] = 'unrecorded';
       }
-      storage.saveBulkAttendance(todayDateKey, nextStatuses, teacherName);
+      storage.saveBulkAttendance(todayDateKey, nextStatuses, 'Staff');
     } else {
       const nextStatuses: Record<string, AttendanceStatus> = {};
       for (const st of streamStudents) {
         nextStatuses[st.id] = status;
       }
-      storage.saveBulkAttendance(todayDateKey, nextStatuses, teacherName);
+      storage.saveBulkAttendance(todayDateKey, nextStatuses, 'Staff');
     }
     setAttendanceVersion((v) => v + 1);
   };
@@ -371,16 +352,6 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
       return prev;
     });
   }, [selectedSubject]);
-
-  // Update teacher automatically when subject changes according to authoritative mapping,
-  // falling back to stream default if subject is unmapped. Preserves manual teacher override.
-  useEffect(() => {
-    if (selectedSubject && SUBJECT_TO_TEACHER_MAPPING[selectedSubject]) {
-      setTeacherName(SUBJECT_TO_TEACHER_MAPPING[selectedSubject]);
-    } else if (selectedStream && STREAM_CONFIG[selectedStream]) {
-      setTeacherName(STREAM_CONFIG[selectedStream].defaultTeacher);
-    }
-  }, [selectedSubject, selectedStream]);
 
   // Available chapters for the selected subject
   const availableChapters: ChapterInfo[] = useMemo(() => {
@@ -711,7 +682,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2.5 py-0.5 rounded bg-[#153929]/70 border border-[#789c80]/40 text-[#9ab8a0] font-mono-code text-xs font-bold uppercase flex items-center gap-1.5">
                 <Cpu className="w-3.5 h-3.5 text-[#c9a24d]" />
-                TEACHER STUDIO WORKSPACE
+                ASSESSMENT STUDIO WORKSPACE
               </span>
               <span className="text-xs font-mono-code text-[#9c968a]">
                 POWERED BY GOOGLE GEMINI 2.5 FLASH
@@ -1111,7 +1082,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
               )}
 
               {/* 5 Standard Formats Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
                 {/* 1. MCQ */}
                 <div className="p-3.5 rounded-2xl bg-[#111315] border border-[#2c3339] flex flex-col justify-between">
                   <div>
@@ -1861,7 +1832,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                 Optional Advanced Settings
               </span>
               <span className="text-[10px] font-mono-code text-[#9c968a]">
-                (Difficulty, Teacher Notes & Instructions, CBSE General Instructions)
+                (Difficulty, Paper Guidelines &amp; CBSE General Instructions)
               </span>
             </div>
             {showAdvancedSettings ? (
@@ -1873,71 +1844,35 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
 
           {showAdvancedSettings && (
             <div className="p-4 mt-3 rounded-2xl bg-[#111315] border border-[#2c3339] space-y-4 animate-in fade-in">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Difficulty Selector */}
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-hud font-bold text-[#9ab8a0] uppercase">
-                    Difficulty Profile
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {DIFFICULTY_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => {
-                          audioFX.playClick();
-                          setDifficulty(opt.id);
-                        }}
-                        className={`p-2 rounded-xl border text-left text-xs transition cursor-pointer ${
-                          difficulty === opt.id
-                            ? 'bg-[#153929]/70 border-[#789c80] text-[#b6cfb9] font-bold'
-                            : 'bg-[#171a1c] border-[#2c3339] text-[#9c968a] hover:text-[#f3efe6]'
-                        }`}
-                      >
-                        <div className="font-hud">{opt.label}</div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Teacher Name */}
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-hud font-bold text-[#9ab8a0] uppercase">
-                    Teacher In-Charge
-                  </label>
-                  <input
-                    type="text"
-                    value={teacherName}
-                    onChange={(e) => setTeacherName(e.target.value)}
-                    placeholder="Teacher Name"
-                    className="w-full px-3 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-[#f3efe6] font-hud text-xs focus:border-[#789c80] outline-none"
-                  />
-                  <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                    {AUTHORITATIVE_TEACHER_LIST.map((name) => (
-                      <button
-                        key={name}
-                        type="button"
-                        onClick={() => {
-                          audioFX.playClick();
-                          setTeacherName(name);
-                        }}
-                        className={`text-[10px] font-mono-code px-2 py-0.5 rounded transition ${
-                          teacherName === name
-                            ? 'bg-[#153929] text-[#9ab8a0] border border-[#789c80]/50'
-                            : 'bg-[#171a1c] text-[#9c968a] hover:text-[#f3efe6]'
-                        }`}
-                      >
-                        {name}
-                      </button>
-                    ))}
-                  </div>
+              <div className="space-y-1.5">
+                <label className="block text-xs font-hud font-bold text-[#9ab8a0] uppercase">
+                  Difficulty Profile
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {DIFFICULTY_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        audioFX.playClick();
+                        setDifficulty(opt.id);
+                      }}
+                      className={`p-2 rounded-xl border text-left text-xs transition cursor-pointer ${
+                        difficulty === opt.id
+                          ? 'bg-[#153929]/70 border-[#789c80] text-[#b6cfb9] font-bold'
+                          : 'bg-[#171a1c] border-[#2c3339] text-[#9c968a] hover:text-[#f3efe6]'
+                      }`}
+                    >
+                      <div className="font-hud">{opt.label}</div>
+                    </button>
+                  ))}
                 </div>
               </div>
 
               {/* Instructions Presets */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-hud font-bold text-[#9ab8a0] uppercase">
-                  Additional Teacher Guidelines
+                  Additional Paper Guidelines
                 </label>
                 <div className="flex items-center gap-1.5 flex-wrap mb-2">
                   {INSTRUCTION_PRESETS.map((preset) => (
@@ -2215,12 +2150,6 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       <span className="text-[#c9a24d] font-bold">{totalMarks} Total Marks</span>
                       <span>•</span>
                       <span>{Math.round(quiz.timeLimitSeconds / 60)} Mins</span>
-                      {quiz.createdBy && (
-                        <>
-                          <span>•</span>
-                          <span className="text-[#e2dcd0]">{quiz.createdBy}</span>
-                        </>
-                      )}
                     </div>
                   </div>
 

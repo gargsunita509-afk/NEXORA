@@ -285,7 +285,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
     audioFX.playClick();
     try {
       await onSaveDraft({ ...editedQuiz, isDraft: true });
-      setNotice({ message: 'Saved as draft successfully in Teacher Studio.', type: 'success' });
+      setNotice({ message: 'Saved as draft successfully in Assessment Studio.', type: 'success' });
     } catch (e: any) {
       setNotice({ message: 'Error saving draft: ' + e.message, type: 'error' });
     } finally {
@@ -307,7 +307,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
       };
       await onSaveDraft(duplicated);
       setEditedQuiz(duplicated);
-      setNotice({ message: 'Paper duplicated as new draft in Teacher Studio.', type: 'success' });
+      setNotice({ message: 'Paper duplicated as new draft in Assessment Studio.', type: 'success' });
     } catch (e: any) {
       setNotice({ message: 'Error duplicating draft: ' + e.message, type: 'error' });
     } finally {
@@ -332,7 +332,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in">
-        <div className="relative w-full max-w-5xl my-auto rounded-3xl jarvis-panel border border-[#2c3339] shadow-[0_0_50px_rgba(0,0,0,0.6)] bg-[#050507] flex flex-col max-h-[94vh]">
+        <div className="relative w-full max-w-[calc(100vw-0.75rem)] sm:max-w-5xl my-auto rounded-3xl jarvis-panel border border-[#2c3339] shadow-[0_0_50px_rgba(0,0,0,0.6)] bg-[#050507] flex flex-col max-h-[94vh]">
           {/* Header Bar */}
           <div className="p-4 sm:p-6 border-b border-[#2c3339] flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0 bg-[#111315] rounded-t-3xl">
             <div>
@@ -343,7 +343,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                   className="py-1.5 min-h-[38px] text-xs"
                 />
                 <span className="px-2.5 py-1 rounded-xl bg-[#153929]/50 border border-[#789c80]/40 text-[#9ab8a0] font-mono-code text-[11px] font-bold uppercase">
-                  TEACHER STUDIO • REVIEW &amp; EDIT
+                  ASSESSMENT STUDIO • REVIEW &amp; EDIT
                 </span>
                 <span className="text-xs font-mono-code text-[#9c968a]">
                   {editedQuiz.classLevel || 'Class 11TH'} • {editedQuiz.stream}

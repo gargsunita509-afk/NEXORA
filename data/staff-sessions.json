@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "sessionId": "sess_dec5173d91d6342dd6e0a3a55931d1fc96108126afa45e96",
+    "userId": "staff-tch-4d948c6f328c",
+    "username": "staff.faculty",
+    "displayName": "Class 11 Faculty",
+    "role": "teacher_in_charge",
+    "createdAt": 1796030260296,
+    "expiresAt": 1796073460296,
+    "revoked": false
+  }
+]

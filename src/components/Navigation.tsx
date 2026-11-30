@@ -150,15 +150,15 @@ export const Navigation: React.FC<NavigationProps> = ({
   // When drawerOnly (Orbital / Smart Board mode) is enabled, the sidebar NEVER occupies flex layout width.
   // It renders purely as a fixed overlay drawer when isMobileOpen is true.
   const asideClassName = drawerOnly
-    ? `fixed top-0 left-0 z-50 h-full w-72 flex flex-col border-r border-[#789c80]/30 bg-[#0b0d0e]/95 backdrop-blur-xl shadow-2xl transition-transform duration-300 ease-in-out ${
+    ? `fixed top-0 left-0 z-50 h-full w-72 max-w-[85vw] flex flex-col border-r bg-[#0b0d0e]/95 backdrop-blur-xl shadow-2xl transition-transform duration-300 ease-in-out ${
         isMobileOpen ? 'translate-x-0 pointer-events-auto' : '-translate-x-full pointer-events-none'
       }`
-    : `fixed md:sticky top-0 md:top-[61px] left-0 z-40 h-full md:h-[calc(100vh-61px)] flex flex-col border-r border-[#789c80]/25 bg-[#0b0d0e]/95 backdrop-blur-xl transition-all duration-300 ease-in-out ${
+    : `fixed md:sticky top-0 md:top-[61px] left-0 z-40 h-full md:h-[calc(100vh-61px)] flex flex-col border-r bg-[#0b0d0e]/95 backdrop-blur-xl transition-all duration-300 ease-in-out ${
         isCollapsed ? 'md:w-[76px]' : 'md:w-64'
       } ${
         isMobileOpen
-          ? 'translate-x-0 w-72'
-          : '-translate-x-full md:translate-x-0 w-0 md:w-auto overflow-hidden md:overflow-visible'
+          ? 'translate-x-0 w-72 max-w-[85vw] pointer-events-auto'
+          : '-translate-x-full md:translate-x-0 w-0 md:w-auto overflow-hidden md:overflow-visible pointer-events-none md:pointer-events-auto'
       }`;
 
   return (
@@ -252,7 +252,7 @@ export const Navigation: React.FC<NavigationProps> = ({
             );
           })}
 
-          {/* Background Studio Shortcut inside Sidebar / Drawer */}
+          {/* Theme Studio Shortcut inside Sidebar / Drawer */}
           {onOpenBackgroundStudio && (
             <button
               onClick={() => {
@@ -260,7 +260,7 @@ export const Navigation: React.FC<NavigationProps> = ({
                 onOpenBackgroundStudio();
                 onCloseMobile();
               }}
-              title={!drawerOnly && isCollapsed ? 'Background Studio' : undefined}
+              title={!drawerOnly && isCollapsed ? 'Theme Studio' : undefined}
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all group relative cursor-pointer text-[#e0be6f] hover:text-[#f3efe6] bg-[#171a1c]/60 hover:bg-[#153929]/50 border border-[#c9a24d]/25 hover:border-[#c9a24d]/50 mt-2"
             >
               <div className="flex items-center justify-center w-8 h-8 rounded-lg shrink-0 bg-[#c9a24d]/15 text-[#c9a24d] border border-[#c9a24d]/30">
@@ -270,14 +270,14 @@ export const Navigation: React.FC<NavigationProps> = ({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-1">
                     <span className="font-hud text-sm font-semibold truncate tracking-wide">
-                      Background Studio
+                      Theme Studio
                     </span>
                     <span className="text-[10px] font-mono-code px-1.5 py-0.5 rounded border bg-[#c9a24d]/15 text-[#e0be6f] border-[#c9a24d]/30">
                       Sync
                     </span>
                   </div>
                   <p className="text-[11px] text-[#9c968a] truncate font-sans">
-                    Solid colours, gallery photos & brightness
+                    Colours, presets, contrast &amp; wallpaper
                   </p>
                 </div>
               )}
@@ -316,7 +316,13 @@ export const Navigation: React.FC<NavigationProps> = ({
 
       {/* Mobile Sticky Bottom Navigation (never shown in drawerOnly Orbital mode) */}
       {!drawerOnly && (
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#0b0d0e]/95 border-t border-[#789c80]/30 backdrop-blur-lg px-2 py-1.5 flex items-center justify-around">
+        <nav
+          className="md:hidden fixed bottom-0 left-0 right-0 z-30 w-full max-w-full border-t backdrop-blur-lg px-1 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-1"
+          style={{
+            backgroundColor: 'var(--nexora-surface-deep, #0b0d0e)',
+            borderColor: 'var(--nexora-border, rgba(120, 156, 128, 0.3))',
+          }}
+        >
           {mobileNavButtons.map((btn) => {
             const Icon = btn.icon;
             const isActive = activeModule === btn.id;
@@ -324,16 +330,17 @@ export const Navigation: React.FC<NavigationProps> = ({
               <button
                 key={btn.id}
                 onClick={() => handleNavClick(btn.id)}
-                className={`flex flex-col items-center py-1 px-3 rounded-lg transition min-w-[56px] cursor-pointer ${
-                  isActive
-                    ? 'text-[#e0be6f] font-bold bg-[#153929]/70 border border-[#c9a24d]/40'
-                    : 'text-[#9c968a] hover:text-[#f3efe6]'
-                }`}
+                className="flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1 px-1 rounded-lg transition cursor-pointer border"
+                style={{
+                  backgroundColor: isActive ? 'var(--nexora-main, #153929)' : 'transparent',
+                  borderColor: isActive ? 'var(--nexora-accent, #c9a24d)' : 'transparent',
+                  color: isActive ? 'var(--nexora-on-main, #f3efe6)' : 'var(--nexora-text-muted, #9c968a)',
+                }}
               >
                 <div className="relative">
-                  <Icon className="w-5 h-5" />
+                  <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-                <span className="text-[10px] mt-0.5 font-hud">{btn.label}</span>
+                <span className="text-[10px] mt-0.5 font-hud truncate max-w-full">{btn.label}</span>
               </button>
             );
           })}

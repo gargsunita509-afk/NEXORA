@@ -46,10 +46,6 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
             </h1>
             <div className="flex items-center gap-2.5 text-[10.5px] font-semibold text-slate-700 mt-0.5">
               <span>
-                Class In-Charge: <strong>{meta.inCharge}</strong>
-              </span>
-              <span>•</span>
-              <span>
                 Academic Session: <strong>2026–2027</strong>
               </span>
               <span>•</span>
@@ -107,7 +103,7 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                   <div className="text-[9.5px] text-slate-600 font-mono">8:20 AM – 8:30 AM</div>
                 </td>
                 <td colSpan={4} className="py-1 px-2 text-center bg-slate-50 font-semibold text-slate-800">
-                  Class Meeting, Attendance &amp; Morning Announcements — {meta.inCharge} (All Streams)
+                  Class Meeting, Attendance &amp; Morning Announcements (All Streams)
                 </td>
               </tr>
 
@@ -130,15 +126,12 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Physics</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Diksha Mam</div>
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Physics</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Diksha Mam</div>
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Business Studies</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Parul Mam</div>
                 </td>
                 <td className="py-1 px-2 border-slate-800 text-center bg-slate-50">
                   <div className="font-bold text-slate-700">Free</div>
@@ -154,7 +147,6 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 {streams.map((s) => (
                   <td key={s.id} className="py-1 px-2 border-r last:border-r-0 border-slate-800 text-center">
                     <div className="font-bold text-slate-900">English</div>
-                    <div className="text-[9.5px] text-slate-600">Teacher: Nancy Mam</div>
                   </td>
                 ))}
               </tr>
@@ -183,11 +175,9 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Accountancy</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Alka Mam</div>
                 </td>
                 <td className="py-1 px-2 border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Political Science (Mon–Wed) / History (Thu–Sat)</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Ritu Mam</div>
                 </td>
               </tr>
 
@@ -199,11 +189,9 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Mathematics</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Anita Mam</div>
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Biology</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Shalini Mam</div>
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center bg-slate-50">
                   <div className="font-bold text-slate-700">Free</div>
@@ -237,11 +225,9 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Economics</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Alka Mam</div>
                 </td>
                 <td className="py-1 px-2 border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Economics</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Alka Mam</div>
                 </td>
               </tr>
 
@@ -290,7 +276,7 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                   <div className="text-[9.5px] text-slate-600 font-mono">8:20 AM – 8:30 AM</div>
                 </td>
                 <td colSpan={4} className="py-1 px-2 text-center bg-slate-50 font-semibold text-slate-800">
-                  Class Meeting, Attendance &amp; Morning Announcements — {meta.inCharge} (All Streams)
+                  Class Meeting, Attendance &amp; Morning Announcements (All Streams)
                 </td>
               </tr>
 
@@ -302,15 +288,12 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Physics</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Diksha Mam</div>
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Physics</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Diksha Mam</div>
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Business Studies</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Parul Mam</div>
                 </td>
                 <td className="py-1 px-2 border-slate-800 text-center bg-slate-50">
                   <div className="font-bold text-slate-700">Free</div>
@@ -326,7 +309,6 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 {streams.map((s) => (
                   <td key={s.id} className="py-1 px-2 border-r last:border-r-0 border-slate-800 text-center">
                     <div className="font-bold text-slate-900">English</div>
-                    <div className="text-[9.5px] text-slate-600">Teacher: Nancy Mam</div>
                   </td>
                 ))}
               </tr>
@@ -341,7 +323,7 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
               </tr>
 
-              {/* SUMMER: THIRD LECTURE (Chemistry teacher blank) */}
+              {/* SUMMER: THIRD LECTURE */}
               <tr className="border-b border-slate-700">
                 <td className="py-1 px-2 border-r border-slate-800 font-bold bg-slate-100">
                   <div>Third Lecture</div>
@@ -355,11 +337,9 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Accountancy</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Alka Mam</div>
                 </td>
                 <td className="py-1 px-2 border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Political Science (Mon–Wed) / History (Thu–Sat)</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Ritu Mam</div>
                 </td>
               </tr>
 
@@ -371,11 +351,9 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Mathematics</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Anita Mam</div>
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Biology</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Shalini Mam</div>
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center bg-slate-50">
                   <div className="font-bold text-slate-700">Free</div>
@@ -409,11 +387,9 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Economics</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Alka Mam</div>
                 </td>
                 <td className="py-1 px-2 border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Economics</div>
-                  <div className="text-[9.5px] text-slate-600">Teacher: Alka Mam</div>
                 </td>
               </tr>
 

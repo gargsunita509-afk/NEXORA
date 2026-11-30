@@ -72,9 +72,9 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
   const [devPassword, setDevPassword] = useState('');
   const [devPasswordConfirm, setDevPasswordConfirm] = useState('');
   const [includeInitialTeacher, setIncludeInitialTeacher] = useState(false);
-  const [teacherUsername, setTeacherUsername] = useState('alka.mam');
+  const [teacherUsername, setTeacherUsername] = useState('staff.faculty');
   const [teacherPassword, setTeacherPassword] = useState('');
-  const [teacherDisplayName, setTeacherDisplayName] = useState('Alka Mam (Economics Faculty)');
+  const [teacherDisplayName, setTeacherDisplayName] = useState('Class 11 Faculty');
   const [adminSetupKey, setAdminSetupKey] = useState('');
   const [showAdminSetupForm, setShowAdminSetupForm] = useState(false);
 
@@ -255,7 +255,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
       developerDisplayName: devDisplayName.trim() || 'Vansh (Developer)',
       teacherUsername: includeInitialTeacher ? teacherUsername.trim() : undefined,
       teacherPassword: includeInitialTeacher ? teacherPassword : undefined,
-      teacherDisplayName: includeInitialTeacher ? (teacherDisplayName.trim() || 'Alka Mam (Economics Faculty)') : undefined,
+      teacherDisplayName: includeInitialTeacher ? (teacherDisplayName.trim() || 'Class 11 Faculty') : undefined,
     });
     setLoading(false);
 
@@ -435,8 +435,8 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
   const isTeacher = currentUser?.role === 'teacher_in_charge';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-2xl rounded-2xl bg-[#111315] border border-[#c9a24d]/35 shadow-[0_0_60px_rgba(201,162,77,0.16)] overflow-hidden max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in">
+      <div className="relative w-full max-w-[calc(100vw-1rem)] sm:max-w-2xl rounded-2xl bg-[#111315] border border-[#c9a24d]/35 shadow-[0_0_60px_rgba(201,162,77,0.16)] overflow-hidden max-h-[92dvh] flex flex-col">
         {/* Top Accent Bar */}
         <div className="h-1 w-full bg-gradient-to-r from-[#1f4f39] via-[#c9a24d] to-[#789c80]" />
 
@@ -666,23 +666,23 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] text-[#9c968a] mb-1">Teacher Full Name *</label>
+                    <label className="block text-[11px] text-[#9c968a] mb-1">Staff Display Name *</label>
                     <input
                       type="text"
                       value={newTeacherName}
                       onChange={(e) => setNewTeacherName(e.target.value)}
-                      placeholder="e.g. Diksha Mam"
+                      placeholder="e.g. Faculty Member"
                       className="w-full px-3 py-2 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] focus:border-[#789c80] focus:outline-none"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[#9c968a] mb-1">Teacher Username *</label>
+                    <label className="block text-[11px] text-[#9c968a] mb-1">Staff Username *</label>
                     <input
                       type="text"
                       value={newTeacherUser}
                       onChange={(e) => setNewTeacherUser(e.target.value)}
-                      placeholder="e.g. diksha.mam"
+                      placeholder="e.g. staff.faculty"
                       className="w-full px-3 py-2 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] focus:border-[#789c80] focus:outline-none"
                       required
                     />
@@ -1231,16 +1231,16 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        setUsername('alka.mam');
+                        setUsername('staff.faculty');
                         setPassword('AlkaMam@2026');
                       }}
                       className="p-2 rounded-lg bg-[#171a1c] border border-[#789c80]/30 hover:border-[#9ab8a0] text-left transition group"
                     >
                       <div className="text-[#9ab8a0] font-semibold group-hover:text-[#f3efe6]">
-                        Alka Mam
+                        Class 11 Faculty
                       </div>
                       <div className="text-[10px] text-[#9c968a] font-mono-code truncate">
-                        Economics &amp; Staff Faculty
+                        Academic Staff Portal
                       </div>
                     </button>
                     <button

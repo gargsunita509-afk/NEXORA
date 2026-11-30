@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Clock,
   Calendar,
@@ -12,6 +12,7 @@ import {
   Monitor,
   Smartphone,
   Palette,
+  MoreVertical,
 } from 'lucide-react';
 import { audioFX } from '../services/audio';
 import { NexoraLogo } from './NexoraLogo';
@@ -43,6 +44,8 @@ export const Header: React.FC<HeaderProps> = ({
   const [time, setTime] = useState<Date>(new Date());
   const [isMuted, setIsMuted] = useState<boolean>(audioFX.getMuted());
   const [is24Hour, setIs24Hour] = useState<boolean>(false);
+  const [isMoreOpen, setIsMoreOpen] = useState<boolean>(false);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
   const { isOrbitalActive, toggleSmartBoardMode } = useDeviceMode();
 
   useEffect(() => {
@@ -62,6 +65,24 @@ export const Header: React.FC<HeaderProps> = ({
       window.removeEventListener('focus', updateTime);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isMoreOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
+        setIsMoreOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMoreOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [isMoreOpen]);
 
   const handleMuteToggle = () => {
     const muted = audioFX.toggleMute();
@@ -84,178 +105,338 @@ export const Header: React.FC<HeaderProps> = ({
   });
 
   return (
-    <header className="relative z-30 border-b border-[#789c80]/25 bg-[#0b0d0e]/90 backdrop-blur-md px-3 sm:px-6 py-2.5 transition-all">
-      {/* Top subtle Sage & Warm Gold accent line */}
-      <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#c9a24d] to-transparent opacity-70" />
+    <header
+      className="relative z-30 w-full max-w-full border-b backdrop-blur-md px-2.5 sm:px-6 py-2 sm:py-2.5 transition-all"
+      style={{
+        backgroundColor: 'var(--nexora-surface-deep, #0b0d0e)',
+        borderColor: 'var(--nexora-border, rgba(120, 156, 128, 0.25))',
+      }}
+    >
+      {/* Top subtle accent line */}
+      <div
+        className="absolute top-0 left-0 right-0 h-[2px] opacity-75 pointer-events-none"
+        style={{
+          background: 'linear-gradient(90deg, transparent, var(--nexora-accent, #c9a24d), transparent)',
+        }}
+      />
 
-      <div className="flex items-center justify-between gap-3">
-        {/* Left: NEXORA Logo + School Identity */}
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-1.5 sm:gap-3 min-w-0 w-full">
+        {/* Left: Menu Toggle + NEXORA Logo + School Identity */}
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink">
           <button
+            type="button"
             onClick={() => {
               audioFX.playClick();
               onToggleMobileMenu();
             }}
-            className="md:hidden p-2 rounded-lg bg-[#171a1c] border border-[#789c80]/30 text-[#c9a24d] hover:text-[#f3efe6] transition cursor-pointer"
+            className="md:hidden p-1.5 sm:p-2 rounded-lg border transition cursor-pointer shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center"
+            style={{
+              backgroundColor: 'var(--nexora-surface-elevated, #171a1c)',
+              borderColor: 'var(--nexora-border)',
+              color: 'var(--nexora-accent, #c9a24d)',
+            }}
             aria-label="Toggle navigation menu"
           >
-            <Layers className="w-5 h-5" />
+            <Layers className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
 
-          <div id="nexora-header-brand" className="flex items-center gap-2.5">
-            <NexoraLogo size={38} glow={true} />
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-hud font-extrabold text-base sm:text-lg tracking-[0.16em] text-[#f3efe6]">
+          <div id="nexora-header-brand" className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            <div className="shrink-0 scale-90 sm:scale-100 origin-left">
+              <NexoraLogo size={34} glow={true} />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span
+                  className="font-hud font-extrabold text-sm sm:text-lg tracking-[0.12em] sm:tracking-[0.16em] truncate"
+                  style={{ color: 'var(--nexora-text-primary, #f3efe6)' }}
+                >
                   NEXORA
                 </span>
-                <span className="text-[10px] sm:text-xs font-semibold tracking-[0.15em] text-[#789c80] uppercase font-mono-code hidden sm:inline">
+                <span
+                  className="text-[10px] sm:text-xs font-semibold tracking-[0.15em] uppercase font-mono-code hidden sm:inline truncate"
+                  style={{ color: 'var(--nexora-secondary, #789c80)' }}
+                >
                   • THE ABHINAV SCHOOL
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 text-xs">
-                <span className="font-hud font-bold text-[#c9a24d]">
-                  CLASS 11<span className="text-[#e0be6f]">TH</span>
+              <div className="flex items-center gap-1 text-[10px] sm:text-xs leading-tight">
+                <span className="font-hud font-bold" style={{ color: 'var(--nexora-accent, #c9a24d)' }}>
+                  CLASS 11TH
                 </span>
-                <span className="text-[#9c968a] text-[11px] hidden xs:inline">
-                  • Class In-Charge:
-                </span>
-                <span className="font-semibold text-[#b6cfb9] text-[11px] hidden xs:inline">
-                  Diksha Mam
+                <span className="hidden sm:inline" style={{ color: 'var(--nexora-text-muted)' }}>
+                  • THE ABHINAV SCHOOL
                 </span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Center / Right: Live Clock & Quick Controls */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-1.5 rounded-lg bg-[#111315] border border-[#789c80]/25 shadow-inner">
+        {/* Right: Compact Live Clock + Theme Studio + Sound + Desktop Controls / Mobile More Menu */}
+        <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+          {/* Live Clock */}
+          <div
+            className="flex items-center gap-1.5 sm:gap-2.5 px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg border shadow-inner shrink-0"
+            style={{
+              backgroundColor: 'var(--nexora-surface, #111315)',
+              borderColor: 'var(--nexora-border)',
+            }}
+          >
             <div className="text-right">
-              <div className="flex items-center justify-end gap-1.5 text-xs sm:text-sm font-semibold font-mono-code text-[#e0be6f] tracking-wider">
-                <Clock className="w-3.5 h-3.5 text-[#789c80]" />
+              <div
+                className="flex items-center justify-end gap-1 text-[11px] sm:text-sm font-semibold font-mono-code tracking-tight sm:tracking-wider tabular-nums"
+                style={{ color: 'var(--nexora-accent, #c9a24d)' }}
+              >
+                <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 hidden xs:inline" style={{ color: 'var(--nexora-secondary)' }} />
                 <button
+                  type="button"
                   onClick={() => setIs24Hour(!is24Hour)}
                   title="Click to toggle 12h / 24h format"
-                  className="hover:text-[#f3efe6] transition cursor-pointer"
+                  className="hover:opacity-80 transition cursor-pointer whitespace-nowrap"
                 >
                   {formattedTime}
                 </button>
               </div>
-              <div className="hidden sm:flex items-center justify-end gap-1 text-[10px] text-[#9c968a] font-mono-code">
-                <Calendar className="w-3 h-3 text-[#789c80]" />
+              <div
+                className="hidden sm:flex items-center justify-end gap-1 text-[10px] font-mono-code"
+                style={{ color: 'var(--nexora-text-muted)' }}
+              >
+                <Calendar className="w-3 h-3" style={{ color: 'var(--nexora-secondary)' }} />
                 <span>{formattedDate}</span>
-                <span className="text-[#789c80] font-bold ml-1">IST</span>
+                <span className="font-bold ml-1" style={{ color: 'var(--nexora-secondary)' }}>
+                  IST
+                </span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2">
-            {/* Background Studio Button */}
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            {/* Theme & Background Studio Button (always visible) */}
             {onOpenBackgroundStudio && (
               <button
+                type="button"
                 onClick={() => {
                   audioFX.playClick();
                   onOpenBackgroundStudio();
                 }}
-                title="Custom Background Studio"
-                className="p-2 rounded-lg bg-[#171a1c] border border-[#c9a24d]/35 text-[#e0be6f] hover:bg-[#153929]/60 hover:text-[#f3efe6] transition flex items-center gap-1.5 cursor-pointer"
-                aria-label="Background Settings"
+                title="Theme & Background Studio"
+                className="p-1.5 sm:p-2 rounded-lg border transition flex items-center gap-1.5 cursor-pointer min-w-[36px] min-h-[36px] justify-center"
+                style={{
+                  backgroundColor: 'var(--nexora-surface-elevated)',
+                  borderColor: 'var(--nexora-border-strong)',
+                  color: 'var(--nexora-accent)',
+                }}
+                aria-label="Theme Settings"
               >
                 <Palette className="w-4 h-4" />
-                <span className="hidden xl:inline text-xs font-mono-code font-medium">Background</span>
+                <span className="hidden xl:inline text-xs font-mono-code font-medium">Theme</span>
               </button>
             )}
 
-            {/* Audio Toggle */}
+            {/* Audio Toggle (always visible) */}
             <button
+              type="button"
               onClick={handleMuteToggle}
               title={isMuted ? 'Unmute Sound Effects' : 'Mute Sound Effects'}
-              className={`p-2 rounded-lg border transition cursor-pointer ${
-                isMuted
-                  ? 'bg-[#111315] border-[#2c3339] text-[#9c968a] hover:text-[#f3efe6]'
-                  : 'bg-[#153929]/70 border-[#789c80]/35 text-[#b6cfb9] hover:bg-[#1f4f39]'
-              }`}
+              className="p-1.5 sm:p-2 rounded-lg border transition cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
+              style={{
+                backgroundColor: isMuted ? 'var(--nexora-surface)' : 'var(--nexora-main)',
+                borderColor: 'var(--nexora-border)',
+                color: isMuted ? 'var(--nexora-text-muted)' : 'var(--nexora-on-main)',
+              }}
               aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
             >
               {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
 
-            {/* Diagnostics Runner */}
-            <button
-              onClick={() => {
-                audioFX.playClick();
-                onOpenDiagnostics();
-              }}
-              title="Run Verification Tests"
-              className="p-2 rounded-lg bg-[#171a1c] border border-[#789c80]/30 text-[#789c80] hover:text-[#f3efe6] hover:bg-[#153929]/60 transition flex items-center gap-1.5 cursor-pointer"
-              aria-label="System Diagnostics"
-            >
-              <ShieldAlert className="w-4 h-4 text-[#789c80]" />
-              <span className="hidden xl:inline text-xs font-mono-code font-medium">Verify</span>
-            </button>
+            {/* Desktop/Tablet Inline Secondary Controls (md+) */}
+            <div className="hidden md:flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  audioFX.playClick();
+                  onOpenDiagnostics();
+                }}
+                title="Run Verification Tests"
+                className="p-2 rounded-lg border transition flex items-center gap-1.5 cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--nexora-surface-elevated)',
+                  borderColor: 'var(--nexora-border)',
+                  color: 'var(--nexora-secondary)',
+                }}
+                aria-label="System Diagnostics"
+              >
+                <ShieldAlert className="w-4 h-4" />
+                <span className="hidden xl:inline text-xs font-mono-code font-medium">Verify</span>
+              </button>
 
-            {/* Backup & Restore */}
-            <button
-              onClick={() => {
-                audioFX.playClick();
-                onOpenBackup();
-              }}
-              title="Backup / Restore Class Data"
-              className="p-2 rounded-lg bg-[#171a1c] border border-[#789c80]/30 text-[#c9c2b6] hover:text-[#f3efe6] hover:bg-[#153929]/60 transition flex items-center gap-1.5 cursor-pointer"
-              aria-label="Backup and Restore"
-            >
-              <Database className="w-4 h-4" />
-              <span className="hidden xl:inline text-xs font-mono-code font-medium">Backup</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  audioFX.playClick();
+                  onOpenBackup();
+                }}
+                title="Backup / Restore Class Data"
+                className="p-2 rounded-lg border transition flex items-center gap-1.5 cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--nexora-surface-elevated)',
+                  borderColor: 'var(--nexora-border)',
+                  color: 'var(--nexora-text-secondary)',
+                }}
+                aria-label="Backup and Restore"
+              >
+                <Database className="w-4 h-4" />
+                <span className="hidden xl:inline text-xs font-mono-code font-medium">Backup</span>
+              </button>
 
-            <PWAInstallButton />
+              <PWAInstallButton />
 
-            {/* Smart Board / Mobile Mode Toggle */}
-            <button
-              onClick={() => {
-                audioFX.playClick();
-                toggleSmartBoardMode();
-              }}
-              title={
-                isOrbitalActive
-                  ? 'Switch to Mobile Dashboard'
-                  : 'Activate Smart Board Orbital View'
-              }
-              className={`p-2 sm:px-2.5 sm:py-2 rounded-lg border transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${
-                isOrbitalActive
-                  ? 'bg-[#153929]/80 border-[#c9a24d]/50 text-[#e0be6f]'
-                  : 'bg-[#171a1c] border-[#789c80]/35 text-[#b6cfb9] hover:bg-[#153929]/60'
-              }`}
-            >
-              {isOrbitalActive ? (
-                <Smartphone className="w-4 h-4 text-[#e0be6f]" />
-              ) : (
-                <Monitor className="w-4 h-4 text-[#789c80]" />
+              <button
+                type="button"
+                onClick={() => {
+                  audioFX.playClick();
+                  toggleSmartBoardMode();
+                }}
+                title={
+                  isOrbitalActive
+                    ? 'Switch to Mobile Dashboard'
+                    : 'Activate Smart Board Orbital View'
+                }
+                className="p-2 sm:px-2.5 sm:py-2 rounded-lg border transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+                style={{
+                  backgroundColor: isOrbitalActive ? 'var(--nexora-main)' : 'var(--nexora-surface-elevated)',
+                  borderColor: isOrbitalActive ? 'var(--nexora-accent)' : 'var(--nexora-border)',
+                  color: isOrbitalActive ? 'var(--nexora-on-main)' : 'var(--nexora-text-secondary)',
+                }}
+              >
+                {isOrbitalActive ? (
+                  <Smartphone className="w-4 h-4" />
+                ) : (
+                  <Monitor className="w-4 h-4" style={{ color: 'var(--nexora-secondary)' }} />
+                )}
+                <span className="hidden lg:inline font-hud">
+                  {isOrbitalActive ? 'MOBILE' : 'SMART BOARD'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  audioFX.playClick();
+                  onTogglePresentation();
+                }}
+                title={isPresentationMode ? 'Exit Presentation Mode' : '16:9 Presentation Mode'}
+                className="p-2 sm:px-3 sm:py-2 rounded-lg border transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer nexora-keep-on-main"
+                style={{
+                  backgroundColor: isPresentationMode ? 'var(--nexora-accent)' : 'var(--nexora-main)',
+                  borderColor: 'var(--nexora-border-strong)',
+                  color: isPresentationMode ? 'var(--nexora-on-accent)' : 'var(--nexora-on-main)',
+                }}
+              >
+                {isPresentationMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+                <span className="hidden md:inline font-hud">
+                  {isPresentationMode ? 'EXIT HUD' : 'PRESENT 16:9'}
+                </span>
+              </button>
+            </div>
+
+            {/* Mobile (<md) More Menu for Secondary Controls — keeps every feature accessible with zero horizontal scroll */}
+            <div ref={moreMenuRef} className="relative md:hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  audioFX.playClick();
+                  setIsMoreOpen((v) => !v);
+                }}
+                className="p-1.5 rounded-lg border transition cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
+                style={{
+                  backgroundColor: isMoreOpen ? 'var(--nexora-main)' : 'var(--nexora-surface-elevated)',
+                  borderColor: isMoreOpen ? 'var(--nexora-accent)' : 'var(--nexora-border)',
+                  color: isMoreOpen ? 'var(--nexora-on-main)' : 'var(--nexora-text-primary)',
+                }}
+                aria-label="More header controls"
+                aria-expanded={isMoreOpen}
+              >
+                <MoreVertical className="w-4 h-4" />
+              </button>
+
+              {isMoreOpen && (
+                <div
+                  className="absolute right-0 top-full mt-2 w-56 max-w-[calc(100vw-1rem)] rounded-xl border shadow-2xl p-2 space-y-1 z-50 backdrop-blur-xl"
+                  style={{
+                    backgroundColor: 'var(--nexora-surface, #111315)',
+                    borderColor: 'var(--nexora-border-strong)',
+                    color: 'var(--nexora-text-primary)',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audioFX.playClick();
+                      setIsMoreOpen(false);
+                      onOpenDiagnostics();
+                    }}
+                    className="w-full px-3 py-2 rounded-lg text-left text-xs font-hud font-semibold flex items-center gap-2.5 hover:bg-white/5 cursor-pointer"
+                  >
+                    <ShieldAlert className="w-4 h-4" style={{ color: 'var(--nexora-secondary)' }} />
+                    <span>Run Verification Tests</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audioFX.playClick();
+                      setIsMoreOpen(false);
+                      onOpenBackup();
+                    }}
+                    className="w-full px-3 py-2 rounded-lg text-left text-xs font-hud font-semibold flex items-center gap-2.5 hover:bg-white/5 cursor-pointer"
+                  >
+                    <Database className="w-4 h-4" style={{ color: 'var(--nexora-accent)' }} />
+                    <span>Backup &amp; Restore</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audioFX.playClick();
+                      setIsMoreOpen(false);
+                      toggleSmartBoardMode();
+                    }}
+                    className="w-full px-3 py-2 rounded-lg text-left text-xs font-hud font-semibold flex items-center gap-2.5 hover:bg-white/5 cursor-pointer"
+                  >
+                    {isOrbitalActive ? (
+                      <Smartphone className="w-4 h-4" style={{ color: 'var(--nexora-accent)' }} />
+                    ) : (
+                      <Monitor className="w-4 h-4" style={{ color: 'var(--nexora-secondary)' }} />
+                    )}
+                    <span>{isOrbitalActive ? 'Switch to Mobile Mode' : 'Smart Board Mode'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audioFX.playClick();
+                      setIsMoreOpen(false);
+                      onTogglePresentation();
+                    }}
+                    className="w-full px-3 py-2 rounded-lg text-left text-xs font-hud font-semibold flex items-center gap-2.5 hover:bg-white/5 cursor-pointer"
+                  >
+                    {isPresentationMode ? (
+                      <Minimize2 className="w-4 h-4" style={{ color: 'var(--nexora-accent)' }} />
+                    ) : (
+                      <Maximize2 className="w-4 h-4" style={{ color: 'var(--nexora-accent)' }} />
+                    )}
+                    <span>{isPresentationMode ? 'Exit HUD Mode' : 'Present 16:9'}</span>
+                  </button>
+
+                  <div className="pt-1 border-t flex items-center justify-between px-2 py-1" style={{ borderColor: 'var(--nexora-border)' }}>
+                    <span className="text-[11px] font-mono-code" style={{ color: 'var(--nexora-text-muted)' }}>
+                      App / APK
+                    </span>
+                    <PWAInstallButton />
+                  </div>
+                </div>
               )}
-              <span className="hidden lg:inline font-hud">
-                {isOrbitalActive ? 'MOBILE' : 'SMART BOARD'}
-              </span>
-            </button>
-
-            {/* 16:9 Presentation Mode */}
-            <button
-              onClick={() => {
-                audioFX.playClick();
-                onTogglePresentation();
-              }}
-              title={isPresentationMode ? 'Exit Presentation Mode' : '16:9 Presentation Mode'}
-              className={`p-2 sm:px-3 sm:py-2 rounded-lg border transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${
-                isPresentationMode
-                  ? 'bg-[#c9a24d]/20 border-[#c9a24d] text-[#e0be6f]'
-                  : 'bg-gradient-to-r from-[#153929] to-[#1f4f39] border-[#789c80]/40 text-[#f3efe6] hover:border-[#c9a24d]/60'
-              }`}
-            >
-              {isPresentationMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-              <span className="hidden md:inline font-hud">
-                {isPresentationMode ? 'EXIT HUD' : 'PRESENT 16:9'}
-              </span>
-            </button>
+            </div>
           </div>
         </div>
       </div>

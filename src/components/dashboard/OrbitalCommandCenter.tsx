@@ -85,8 +85,8 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
     const updateDimensions = () => {
       const rect = el.getBoundingClientRect();
       setDimensions({
-        width: Math.max(Math.round(rect.width), 360),
-        height: Math.max(Math.round(rect.height), 360),
+        width: Math.max(Math.round(rect.width), 280),
+        height: Math.max(Math.round(rect.height), 280),
       });
     };
 
@@ -144,28 +144,31 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
   const isCompact = dimensions.height < 600 || dimensions.width < 840 || isMobileLandscape;
   const isLargeScreen = dimensions.width >= 1400 && dimensions.height >= 820;
 
-  const nodeSize = isCompact ? 54 : isLargeScreen ? 74 : 64;
+  const nodeSize = isCompact ? 50 : isLargeScreen ? 74 : 64;
   const nodeRadius = nodeSize / 2;
 
   // Bounded core diameter scaled from available stage dimensions so it never collides with nodes or overflows
   const minDim = Math.min(dimensions.width, dimensions.height);
   const coreDiameter = isDeployed
-    ? clamp(Math.round(minDim * 0.44), 236, isLargeScreen ? 344 : 316)
-    : clamp(Math.round(minDim * 0.66), 275, isLargeScreen ? 470 : 420);
+    ? clamp(Math.round(minDim * 0.44), 210, isLargeScreen ? 344 : 316)
+    : clamp(Math.round(minDim * 0.66), 240, isLargeScreen ? 470 : 420);
   const coreRadius = coreDiameter / 2;
 
   // Safe edge padding guarantees nodes and their labels below stay completely inside the viewport
-  const padX = isCompact ? 80 : 104;
-  const padY = isCompact ? 62 : 76;
-  const maxRx = Math.max(150, dimensions.width / 2 - padX);
-  const maxRy = Math.max(120, dimensions.height / 2 - padY);
+  const padX = isCompact ? 64 : 104;
+  const padY = isCompact ? 54 : 76;
+  const maxRx = Math.max(120, dimensions.width / 2 - padX);
+  const maxRy = Math.max(105, dimensions.height / 2 - padY);
 
-  const clearanceRadius = coreRadius + nodeRadius + (isCompact ? 22 : 34);
+  const clearanceRadius = coreRadius + nodeRadius + (isCompact ? 18 : 34);
   const radiusX = Math.min(maxRx, Math.max(clearanceRadius, dimensions.width * 0.36));
   const radiusY = Math.min(maxRy, Math.max(clearanceRadius * 0.84, dimensions.height * 0.34));
 
   return (
-    <div className="w-full h-[100dvh] flex flex-col bg-transparent relative text-[#f3efe6] overflow-hidden select-none">
+    <div
+      className="w-full h-[100dvh] flex flex-col bg-transparent relative overflow-hidden select-none"
+      style={{ color: 'var(--nexora-text-primary)' }}
+    >
       {/* Top HUD Control Strip */}
       <div
         className={`transition-opacity duration-500 z-30 shrink-0 ${
@@ -208,7 +211,8 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
                 rx={radiusX}
                 ry={radiusY}
                 fill="none"
-                stroke="rgba(120, 156, 128, 0.22)"
+                stroke="var(--nexora-secondary)"
+                strokeOpacity="0.24"
                 strokeWidth="1.2"
                 strokeDasharray="5 8"
               />
@@ -218,7 +222,8 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
                 rx={radiusX * 0.72}
                 ry={radiusY * 0.72}
                 fill="none"
-                stroke="rgba(201, 162, 77, 0.14)"
+                stroke="var(--nexora-accent)"
+                strokeOpacity="0.16"
                 strokeWidth="1"
               />
             </svg>
@@ -230,13 +235,13 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
           <svg className="absolute inset-0 w-full h-full pointer-events-none z-0">
             <defs>
               <linearGradient id="orbitLineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#c9a24d" stopOpacity="0.65" />
-                <stop offset="55%" stopColor="#2d6a4f" stopOpacity="0.55" />
-                <stop offset="100%" stopColor="#789c80" stopOpacity="0.7" />
+                <stop offset="0%" stopColor="var(--nexora-accent)" stopOpacity="0.65" />
+                <stop offset="55%" stopColor="var(--nexora-main-bright)" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="var(--nexora-secondary)" stopOpacity="0.7" />
               </linearGradient>
               <linearGradient id="orbitLineActiveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#f3efe6" stopOpacity="0.95" />
-                <stop offset="100%" stopColor="#c9a24d" stopOpacity="0.95" />
+                <stop offset="0%" stopColor="var(--nexora-text-primary)" stopOpacity="0.95" />
+                <stop offset="100%" stopColor="var(--nexora-accent)" stopOpacity="0.95" />
               </linearGradient>
             </defs>
 
@@ -275,7 +280,7 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
                     cx={startX + (endX - startX) * 0.55}
                     cy={startY + (endY - startY) * 0.55}
                     r={isSelected ? 3.2 : 2}
-                    fill={isSelected ? '#e0be6f' : '#789c80'}
+                    fill={isSelected ? 'var(--nexora-accent)' : 'var(--nexora-secondary)'}
                   />
                 </g>
               );
@@ -325,14 +330,29 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
             >
               {/* Outer Circular Node Container */}
               <div
-                style={{ width: `${nodeSize}px`, height: `${nodeSize}px` }}
-                className={`relative rounded-full flex items-center justify-center transition-all duration-200 ${
-                  isSelected
-                    ? 'bg-[#c9a24d] text-[#050507] border-2 border-[#f3efe6] shadow-[0_0_24px_rgba(201,162,77,0.6)]'
-                    : 'bg-gradient-to-br from-[#1b221e]/95 via-[#111513]/95 to-[#080a09]/98 border-2 border-[#789c80]/50 text-[#e0be6f] group-hover:border-[#c9a24d] group-hover:text-[#f3efe6] shadow-[0_8px_22px_rgba(0,0,0,0.65)] group-hover:shadow-[0_10px_28px_rgba(45,106,79,0.45)] group-hover:scale-105 backdrop-blur-md'
-                }`}
+                style={{
+                  width: `${nodeSize}px`,
+                  height: `${nodeSize}px`,
+                  ...(isSelected
+                    ? {
+                        backgroundColor: 'var(--nexora-accent)',
+                        color: 'var(--nexora-on-accent)',
+                        borderColor: 'var(--nexora-text-primary)',
+                        boxShadow: '0 0 24px color-mix(in srgb, var(--nexora-accent) 60%, transparent)',
+                      }
+                    : {
+                        background:
+                          'linear-gradient(135deg, color-mix(in srgb, var(--nexora-surface-elevated) 96%, transparent), color-mix(in srgb, var(--nexora-bg) 98%, transparent))',
+                        borderColor: 'color-mix(in srgb, var(--nexora-secondary) 55%, transparent)',
+                        color: 'var(--nexora-accent)',
+                      }),
+                }}
+                className="relative rounded-full border-2 flex items-center justify-center transition-all duration-200 shadow-[0_8px_22px_rgba(0,0,0,0.45)] group-hover:scale-105 backdrop-blur-md"
               >
-                <div className="absolute inset-[-4px] rounded-full border border-dashed border-[#c9a24d]/25 group-hover:border-[#c9a24d]/60 pointer-events-none" />
+                <div
+                  className="absolute inset-[-4px] rounded-full border border-dashed pointer-events-none"
+                  style={{ borderColor: 'color-mix(in srgb, var(--nexora-accent) 32%, transparent)' }}
+                />
 
                 <Icon
                   className={`${
@@ -342,11 +362,10 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
               </div>
 
               {/* Node Label Below */}
-              <div className="mt-1.5 text-center max-w-[116px] sm:max-w-[136px] pointer-events-none">
+              <div className="mt-1.5 text-center max-w-[92px] sm:max-w-[136px] pointer-events-none">
                 <span
-                  className={`font-hud font-bold tracking-wider leading-tight block text-[10px] sm:text-xs transition-colors duration-200 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] ${
-                    isSelected ? 'text-[#e0be6f]' : 'text-[#f3efe6] group-hover:text-[#e0be6f]'
-                  }`}
+                  className="font-hud font-bold tracking-wider leading-tight block text-[9.5px] sm:text-xs transition-colors duration-200 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"
+                  style={{ color: isSelected ? 'var(--nexora-accent)' : 'var(--nexora-text-primary)' }}
                 >
                   {node.label}
                 </span>

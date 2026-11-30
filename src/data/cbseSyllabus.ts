@@ -440,7 +440,7 @@ export const CBSE_CURRICULUM: Record<string, SubjectCurriculum> = {
 
   /**
    * 2. Fine Arts (Painting) (CBSE Subject Code: 049)
-   * Course in NEXORA: Fine Arts (Painting, taught by Parul Mam)
+   * Course in NEXORA: Fine Arts (Painting)
    * Source: Official CBSE Class 12 Fine Arts (Painting) Curriculum & NCERT Textbook "An Introduction to Indian Art - Part II"
    * Evaluation: Theory (30 Marks) + Practical (70 Marks) = 100 Marks
    */

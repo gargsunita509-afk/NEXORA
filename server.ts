@@ -53,7 +53,6 @@ app.get('/api/health', (_req, res) => {
     geminiConfigured: isConfigured,
     school: 'THE ABHINAV SCHOOL',
     class: 'CLASS 11TH',
-    inCharge: 'Diksha Mam',
     timetableReadOnly: true,
     timestamp: new Date().toISOString()
   });
@@ -92,13 +91,13 @@ app.post('/api/gemini/chat', async (req, res) => {
         },
       },
     });
-    const systemInstruction = `You are NEXSOLVE, the smart command-center academic copilot for The Abhinav School (Class In-charge: Diksha Mam).
+    const systemInstruction = `You are NEXSOLVE, the smart command-center academic copilot for The Abhinav School (Class 11th).
 You support students across all four streams:
 - PCM (Physics, Chemistry, Mathematics)
 - PCB (Physics, Chemistry, Biology)
 - Commerce (Economics, Accountancy, Business Studies)
 - Humanities (Economics, History, Political Science, Geography)
-- Common & Elective Subjects: English (Nancy Mam), Physical Education (Code 048), Artificial Intelligence (Code 843), Fine Arts (Painting, Code 049).
+- Common & Elective Subjects: English, Physical Education (Code 048), Artificial Intelligence (Code 843), Fine Arts (Painting, Code 049).
 
 OFFICIAL CBSE CURRICULUM ALLOCATION RULES:
 1. Physical Education (PE, Code 048), Artificial Intelligence (AI, Code 843), and Fine Arts (Painting, Code 049) STRICTLY follow the official CBSE Class 12 NCERT / Skill curriculum (Academic Session 2024-25 / 2025-26).
@@ -237,7 +236,7 @@ function getSubjectClassLevel(subjectName?: string): 'Class 11' | 'Class 12' {
   return 'Class 11';
 }
 
-const ACADEMIC_SYSTEM_INSTRUCTION = `You are the Official CBSE Academic Assessment Generator for The Abhinav School (NEXORA Command Center, Class In-Charge: Diksha Mam).
+const ACADEMIC_SYSTEM_INSTRUCTION = `You are the Official CBSE Academic Assessment Generator for The Abhinav School (NEXORA Command Center, Class 11th).
 You generate rigorous, authentic, NCERT/CBSE-grounded examination questions for students across PCM, PCB, Humanities, and Commerce.
 
 OFFICIAL SYLLABUS GROUNDING RULES:
@@ -270,7 +269,7 @@ app.post('/api/gemini/quiz', async (req, res) => {
     difficulty = 'Medium',
     questionType = 'mixed',
     instructions = '',
-    teacherName = 'Diksha Mam',
+    teacherName = '',
     recentQuestions = [],
     studentName,
     // Assigned students metadata
@@ -1580,6 +1579,161 @@ app.delete('/api/backgrounds/preferences', (req, res) => {
   } catch (err: any) {
     return res.status(500).json({
       error: err?.message || 'Failed to reset background preferences.',
+    });
+  }
+});
+
+// 4c. Website Theme Studio Persistence & Cross-Device Sync API
+const THEME_PREFS_PATH = path.resolve(__dirname, 'data/theme-preferences.json');
+
+interface StoredThemePreferences {
+  presetId: string;
+  name: string;
+  mainColor: string;
+  secondaryColor: string;
+  accentColor: string;
+  canvasMode: 'default' | 'solid' | 'image';
+  backgroundColor: string;
+  surfaceColor: string;
+  textPrimary: string;
+  textSecondary: string;
+  syncKey: string;
+  updatedAt: number;
+}
+
+const DEFAULT_THEME_PREFS: StoredThemePreferences = {
+  presetId: 'emerald-gold',
+  name: 'Original NEXORA Emerald & Gold',
+  mainColor: '#1f4f39',
+  secondaryColor: '#789c80',
+  accentColor: '#c9a24d',
+  canvasMode: 'default',
+  backgroundColor: '#050507',
+  surfaceColor: '#111315',
+  textPrimary: '#f3efe6',
+  textSecondary: '#c9c2b6',
+  syncKey: DEFAULT_BG_SYNC_KEY,
+  updatedAt: 0,
+};
+
+function sanitizeHexColor(raw: unknown, fallback: string): string {
+  if (typeof raw !== 'string') return fallback;
+  const cleaned = raw.trim().toLowerCase();
+  if (/^#[0-9a-f]{6}$/.test(cleaned)) return cleaned;
+  return fallback;
+}
+
+function readAllThemePreferences(): Record<string, StoredThemePreferences> {
+  try {
+    if (fs.existsSync(THEME_PREFS_PATH)) {
+      const parsed = JSON.parse(fs.readFileSync(THEME_PREFS_PATH, 'utf8'));
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed;
+      }
+    }
+  } catch (e) {
+    console.warn('[Theme Studio] Failed to read preferences:', e);
+  }
+  return {};
+}
+
+function writeAllThemePreferences(prefsMap: Record<string, StoredThemePreferences>): void {
+  const dir = path.dirname(THEME_PREFS_PATH);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  const tmpPath = `${THEME_PREFS_PATH}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(prefsMap, null, 2), 'utf8');
+  fs.renameSync(tmpPath, THEME_PREFS_PATH);
+}
+
+app.get('/api/theme/preferences', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const syncKey = sanitizeBgSyncKey(req.query.syncKey);
+  const all = readAllThemePreferences();
+  const prefs = all[syncKey] || { ...DEFAULT_THEME_PREFS, syncKey };
+  return res.json({
+    success: true,
+    syncKey,
+    preferences: prefs,
+  });
+});
+
+app.put('/api/theme/preferences', (req, res) => {
+  try {
+    const body = req.body || {};
+    const syncKey = sanitizeBgSyncKey(body.syncKey);
+    const validPresets = new Set([
+      'emerald-gold',
+      'midnight-black',
+      'forest-green',
+      'ocean-blue',
+      'royal-purple',
+      'crimson',
+      'sunset-orange',
+      'minimal-light',
+      'custom',
+    ]);
+    const presetId = validPresets.has(String(body.presetId))
+      ? String(body.presetId)
+      : DEFAULT_THEME_PREFS.presetId;
+    const canvasMode: 'default' | 'solid' | 'image' =
+      body.canvasMode === 'solid' || body.canvasMode === 'image' ? body.canvasMode : 'default';
+
+    const updated: StoredThemePreferences = {
+      presetId,
+      name:
+        typeof body.name === 'string' && body.name.trim()
+          ? body.name.trim().slice(0, 60)
+          : DEFAULT_THEME_PREFS.name,
+      mainColor: sanitizeHexColor(body.mainColor, DEFAULT_THEME_PREFS.mainColor),
+      secondaryColor: sanitizeHexColor(body.secondaryColor, DEFAULT_THEME_PREFS.secondaryColor),
+      accentColor: sanitizeHexColor(body.accentColor, DEFAULT_THEME_PREFS.accentColor),
+      canvasMode,
+      backgroundColor: sanitizeHexColor(body.backgroundColor, DEFAULT_THEME_PREFS.backgroundColor),
+      surfaceColor: sanitizeHexColor(body.surfaceColor, DEFAULT_THEME_PREFS.surfaceColor),
+      textPrimary: sanitizeHexColor(body.textPrimary, DEFAULT_THEME_PREFS.textPrimary),
+      textSecondary: sanitizeHexColor(body.textSecondary, DEFAULT_THEME_PREFS.textSecondary),
+      syncKey,
+      updatedAt: Date.now(),
+    };
+
+    const all = readAllThemePreferences();
+    all[syncKey] = updated;
+    writeAllThemePreferences(all);
+
+    return res.json({
+      success: true,
+      syncKey,
+      preferences: updated,
+    });
+  } catch (err: any) {
+    return res.status(500).json({
+      error: err?.message || 'Failed to save theme preferences.',
+    });
+  }
+});
+
+app.delete('/api/theme/preferences', (req, res) => {
+  try {
+    const syncKey = sanitizeBgSyncKey(req.query.syncKey || req.body?.syncKey);
+    const all = readAllThemePreferences();
+    const resetPrefs: StoredThemePreferences = {
+      ...DEFAULT_THEME_PREFS,
+      syncKey,
+      updatedAt: Date.now(),
+    };
+    all[syncKey] = resetPrefs;
+    writeAllThemePreferences(all);
+
+    return res.json({
+      success: true,
+      syncKey,
+      preferences: resetPrefs,
+    });
+  } catch (err: any) {
+    return res.status(500).json({
+      error: err?.message || 'Failed to reset theme preferences.',
     });
   }
 });

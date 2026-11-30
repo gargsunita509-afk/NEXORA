@@ -128,19 +128,17 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
             <div className="flex items-center gap-2 text-xs text-[#c9c2b6] mt-1 font-sans flex-wrap">
               <span>Class 11th</span>
               <span aria-hidden="true">·</span>
-              <span>
-                Class In-Charge: <strong className="text-[#e0be6f]">Diksha Mam</strong>
-              </span>
+              <span>The Abhinav School</span>
             </div>
           </div>
         </div>
 
-        {/* Main Body: Confirmed Subjects & Teachers */}
+        {/* Main Body: Confirmed Subjects */}
         <div className="py-5 space-y-4 relative z-10">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-mono-code text-[#9ab8a0] uppercase tracking-widest font-bold flex items-center gap-2">
               <BookOpen className="w-3.5 h-3.5 text-[#c9a24d]" />
-              <span>CONFIRMED SUBJECTS &amp; FACULTY</span>
+              <span>CONFIRMED SUBJECTS</span>
             </h3>
             <span className="text-xs font-mono-code text-[#9c968a] tabular-nums">
               {profile.subjects.length} {profile.subjects.length === 1 ? 'Subject' : 'Subjects'}
@@ -166,18 +164,9 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                 </div>
 
                 <div className="text-right shrink-0">
-                  {sub.teacher ? (
-                    <div className="text-xs font-mono-code text-[#c9c2b6] bg-[#171a1c] border border-[#2c3339] px-2.5 py-1 rounded-lg">
-                      <span className="text-[#9c968a] text-[10px] block sm:inline sm:mr-1">Faculty:</span>
-                      <strong className={sub.teacher === 'Diksha Mam' ? 'text-[#e0be6f] font-semibold' : 'text-[#f3efe6] font-medium'}>
-                        {sub.teacher}
-                      </strong>
-                    </div>
-                  ) : (
-                    <div className="text-[11px] font-mono-code text-[#9c968a] px-2 py-0.5">
-                      —
-                    </div>
-                  )}
+                  <div className="text-[11px] font-mono-code text-[#9ab8a0] px-2 py-0.5">
+                    Enrolled
+                  </div>
                 </div>
               </div>
             ))}

@@ -299,14 +299,14 @@ export const YouTubeModule: React.FC = () => {
       )}
 
       {/* Verified Classroom Video Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">
         {videos.map((vid) => (
           <div
             key={vid.id}
-            className="p-4 sm:p-5 rounded-xl jarvis-panel border border-[#2c3339] hover:border-[#c9a24d]/45 transition flex flex-col justify-between group"
+            className="p-4 sm:p-5 rounded-xl jarvis-panel border border-[#2c3339] hover:border-[#c9a24d]/45 transition flex flex-col justify-between group min-w-0"
           >
-            <div>
-              <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded bg-[#1f2428] text-[#e0be6f] border border-[#c9a24d]/30">
                   {vid.subject} • {vid.stream}
                 </span>
@@ -325,11 +325,11 @@ export const YouTubeModule: React.FC = () => {
                 </div>
               </div>
 
-              <h3 className="font-hud font-bold text-base text-[#f3efe6] mt-2 group-hover:text-[#e0be6f] transition">
+              <h3 className="font-hud font-bold text-base text-[#f3efe6] mt-2 group-hover:text-[#e0be6f] transition break-words">
                 {vid.title}
               </h3>
 
-              <p className="text-xs text-[#c9c2b6] font-sans mt-1">
+              <p className="text-xs text-[#c9c2b6] font-sans mt-1 break-words">
                 {vid.description}
               </p>
 
@@ -338,7 +338,7 @@ export const YouTubeModule: React.FC = () => {
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-[#2c3339] flex items-center justify-between">
+            <div className="mt-4 pt-3 border-t border-[#2c3339] flex flex-wrap items-center justify-between gap-2">
               <button
                 onClick={() => handleOpenVideoUrl(vid.url)}
                 className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-red-900/35 hover:bg-red-700 border border-red-500/45 text-red-200 hover:text-white text-xs font-hud font-bold transition cursor-pointer"

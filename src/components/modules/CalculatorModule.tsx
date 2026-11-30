@@ -305,13 +305,13 @@ export const CalculatorModule: React.FC = () => {
         </div>
 
         {/* Mobile Tab Switcher */}
-        <div className="flex lg:hidden items-center p-1 rounded-xl bg-[#111315] border border-[#789c80]/25">
+        <div className="flex lg:hidden items-center p-1 rounded-xl bg-[#111315] border border-[#789c80]/25 w-full sm:w-auto gap-1">
           <button
             onClick={() => {
               audioFX.playClick();
               setMobileTab('calculator');
             }}
-            className={`px-4 py-2 rounded-lg font-hud text-xs font-bold transition cursor-pointer ${
+            className={`flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-lg font-hud text-xs font-bold transition cursor-pointer ${
               mobileTab === 'calculator'
                 ? 'bg-[#c9a24d] text-[#050507]'
                 : 'text-[#9c968a] hover:text-[#f3efe6]'
@@ -324,7 +324,7 @@ export const CalculatorModule: React.FC = () => {
               audioFX.playClick();
               setMobileTab('notepad');
             }}
-            className={`px-4 py-2 rounded-lg font-hud text-xs font-bold transition cursor-pointer ${
+            className={`flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-lg font-hud text-xs font-bold transition cursor-pointer ${
               mobileTab === 'notepad'
                 ? 'bg-[#c9a24d] text-[#050507]'
                 : 'text-[#9c968a] hover:text-[#f3efe6]'
@@ -336,14 +336,14 @@ export const CalculatorModule: React.FC = () => {
       </div>
 
       {/* Main Connected Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0">
         {/* LEFT COLUMN: SCIENTIFIC CALCULATOR */}
         <div
-          className={`lg:col-span-6 xl:col-span-6 space-y-4 ${
+          className={`lg:col-span-6 xl:col-span-6 space-y-4 min-w-0 ${
             mobileTab === 'notepad' ? 'hidden lg:block' : 'block'
           }`}
         >
-          <div className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-[#789c80]/30 space-y-3">
+          <div className="p-3 sm:p-5 rounded-2xl jarvis-panel border border-[#789c80]/30 space-y-3 min-w-0">
             {/* Display Screen */}
             <div className="p-3.5 sm:p-4 rounded-xl bg-[#050507] border border-[#789c80]/35 relative shadow-inner">
               <div className="flex items-center justify-between text-xs font-mono-code mb-2">
@@ -421,7 +421,7 @@ export const CalculatorModule: React.FC = () => {
             </div>
 
             {/* Calculator Keypad */}
-            <div className="grid grid-cols-5 sm:grid-cols-6 gap-1.5 pt-2">
+            <div className="grid grid-cols-6 gap-1 sm:gap-1.5 pt-2 min-w-0 [&_button]:min-w-0 [&_button]:px-1 [&_button]:py-2 sm:[&_button]:p-2.5 [&_button]:text-[11px] sm:[&_button]:text-xs [&_button]:truncate">
               <button
                 onClick={handleToggleAngleMode}
                 className="p-2.5 rounded-xl bg-[#153929]/80 border border-[#789c80]/35 text-[#e0be6f] font-mono-code text-xs font-bold hover:bg-[#1f4f39] cursor-pointer"
@@ -850,8 +850,8 @@ export const CalculatorModule: React.FC = () => {
 
       {/* Rename Note Modal */}
       {isRenameNoteOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-sm rounded-2xl jarvis-panel border border-[#c9a24d]/40 p-5 space-y-3 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
+          <div className="w-full max-w-[calc(100vw-1rem)] sm:max-w-sm rounded-2xl jarvis-panel border border-[#c9a24d]/40 p-5 space-y-3 shadow-2xl">
             <h4 className="font-hud font-bold text-sm text-[#f3efe6] uppercase">
               Rename Note
             </h4>

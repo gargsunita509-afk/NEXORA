@@ -1,0 +1,16 @@
+{
+  "nexora-class11-default": {
+    "presetId": "emerald-gold",
+    "name": "Original NEXORA Emerald & Gold",
+    "mainColor": "#1f4f39",
+    "secondaryColor": "#789c80",
+    "accentColor": "#c9a24d",
+    "canvasMode": "default",
+    "backgroundColor": "#050507",
+    "surfaceColor": "#111315",
+    "textPrimary": "#f3efe6",
+    "textSecondary": "#c9c2b6",
+    "syncKey": "nexora-class11-default",
+    "updatedAt": 1796030438757
+  }
+}

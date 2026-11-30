@@ -15,19 +15,8 @@ export interface StudentProfileData {
   specialNote?: string;
 }
 
-// Confirmed Authoritative Subject-Teacher Directory
-// Note: Chemistry teacher is intentionally left blank until officially assigned.
-export const CONFIRMED_TEACHER_MAPPING: Record<string, string> = {
-  Physics: 'Diksha Mam',
-  Mathematics: 'Anita Mam',
-  English: 'Nancy Mam',
-  Economics: 'Alka Mam',
-  'Political Science': 'Ritu Mam',
-  History: 'Ritu Mam',
-  'Business Studies': 'Alka Mam',
-  Accountancy: 'Alka Mam',
-  Biology: 'Shalini Mam',
-};
+// Subject list directory (teacher names omitted globally per display policy)
+export const CONFIRMED_TEACHER_MAPPING: Record<string, string> = {};
 
 /**
  * Normalizes student name for exact matching across variations (e.g. "Lakshit/Shivam" vs "Lakshit / Shivam")

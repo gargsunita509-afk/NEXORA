@@ -1,24 +1,57 @@
 @import "tailwindcss";
 
 @layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
   :root {
+    --nexora-bg: #050507;
     --nexora-black: #050507;
+    --nexora-surface: #111315;
     --nexora-graphite: #111315;
+    --nexora-surface-deep: #0b0d0f;
+    --nexora-surface-elevated: #171a1c;
     --nexora-graphite-elevated: #171a1c;
+    --nexora-surface-hover: rgba(255, 255, 255, 0.06);
+    --nexora-main: #1f4f39;
     --nexora-forest: #1f4f39;
+    --nexora-main-deep: #153627;
+    --nexora-main-bright: #2d6a4f;
     --nexora-forest-bright: #2d6a4f;
+    --nexora-secondary: #789c80;
     --nexora-sage: #789c80;
+    --nexora-secondary-light: #a5c3ab;
+    --nexora-accent: #c9a24d;
     --nexora-gold: #c9a24d;
+    --nexora-accent-hover: #d8b566;
+    --nexora-on-main: #f3efe6;
+    --nexora-on-accent: #050507;
+    --nexora-text-primary: #f3efe6;
     --nexora-ivory: #f3efe6;
+    --nexora-text-secondary: #c9c2b6;
+    --nexora-text-muted: #9c968a;
     --nexora-muted: #9c968a;
     --nexora-border: rgba(120, 156, 128, 0.24);
+    --nexora-border-strong: rgba(201, 162, 77, 0.36);
+    --nexora-glass-bg: linear-gradient(145deg, rgba(23, 26, 28, 0.86) 0%, rgba(11, 13, 15, 0.92) 100%);
+    --nexora-glass-glow-bg: linear-gradient(145deg, rgba(24, 30, 27, 0.9) 0%, rgba(12, 15, 14, 0.94) 100%);
+    --nexora-radial-glow: radial-gradient(circle at 50% 0%, rgba(31, 79, 57, 0.14) 0%, transparent 58%);
+  }
+
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #050507;
-    color: #f3efe6;
-    overflow-x: hidden;
+    background-color: var(--nexora-bg);
+    color: var(--nexora-text-primary);
+    -webkit-text-size-adjust: 100%;
   }
 
   /* Futuristic display font for headers and HUD numbers */
@@ -31,21 +64,23 @@
   }
 }
 
-/* Glassmorphism & Graphite/Forest HUD Styling */
+/* Glassmorphism & Dynamic Theme HUD Styling */
 .jarvis-panel {
-  background: linear-gradient(145deg, rgba(23, 26, 28, 0.86) 0%, rgba(11, 13, 15, 0.92) 100%);
+  background: var(--nexora-glass-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(120, 156, 128, 0.24);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(243, 239, 230, 0.04);
+  border: 1px solid var(--nexora-border);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  color: var(--nexora-text-primary);
 }
 
 .jarvis-panel-glow {
-  background: linear-gradient(145deg, rgba(24, 30, 27, 0.9) 0%, rgba(12, 15, 14, 0.94) 100%);
+  background: var(--nexora-glass-glow-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(201, 162, 77, 0.34);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(45, 106, 79, 0.16), inset 0 0 18px rgba(201, 162, 77, 0.05);
+  border: 1px solid var(--nexora-border-strong);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.32), 0 0 24px color-mix(in srgb, var(--nexora-main) 22%, transparent), inset 0 0 18px color-mix(in srgb, var(--nexora-accent) 8%, transparent);
+  color: var(--nexora-text-primary);
 }
 
 .jarvis-panel-interactive {
@@ -53,12 +88,12 @@
 }
 
 .jarvis-panel-interactive:hover {
-  border-color: rgba(201, 162, 77, 0.52);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 20px rgba(45, 106, 79, 0.2);
+  border-color: var(--nexora-accent);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.26), 0 0 20px color-mix(in srgb, var(--nexora-main) 22%, transparent);
   transform: translateY(-2px);
 }
 
-/* Precision corner brackets in Warm Gold */
+/* Precision corner brackets in active Accent colour */
 .corner-bracket {
   position: relative;
 }
@@ -70,8 +105,8 @@
   left: 0;
   width: 10px;
   height: 10px;
-  border-top: 2px solid #c9a24d;
-  border-left: 2px solid #c9a24d;
+  border-top: 2px solid var(--nexora-accent);
+  border-left: 2px solid var(--nexora-accent);
   pointer-events: none;
 }
 
@@ -82,9 +117,50 @@
   right: 0;
   width: 10px;
   height: 10px;
-  border-bottom: 2px solid #c9a24d;
-  border-right: 2px solid #c9a24d;
+  border-bottom: 2px solid var(--nexora-accent);
+  border-right: 2px solid var(--nexora-accent);
   pointer-events: none;
+}
+
+/* Light-theme semantic mapping so Minimal Light / bright custom themes stay crisp across all modules */
+:root[data-nexora-theme-mode='light'] .jarvis-panel,
+:root[data-nexora-theme-mode='light'] .jarvis-panel-glow {
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+:root[data-nexora-theme-mode='light'] .text-\[\#f3efe6\],
+:root[data-nexora-theme-mode='light'] .text-white {
+  color: var(--nexora-text-primary) !important;
+}
+
+:root[data-nexora-theme-mode='light'] .text-\[\#c9c2b6\],
+:root[data-nexora-theme-mode='light'] .text-\[\#9c968a\],
+:root[data-nexora-theme-mode='light'] .text-slate-300,
+:root[data-nexora-theme-mode='light'] .text-slate-400 {
+  color: var(--nexora-text-secondary) !important;
+}
+
+:root[data-nexora-theme-mode='light'] .bg-\[\#050507\],
+:root[data-nexora-theme-mode='light'] .bg-\[\#080a0c\],
+:root[data-nexora-theme-mode='light'] .bg-\[\#0b0d0f\],
+:root[data-nexora-theme-mode='light'] .bg-\[\#0d1012\],
+:root[data-nexora-theme-mode='light'] .bg-\[\#111315\],
+:root[data-nexora-theme-mode='light'] .bg-\[\#14171a\],
+:root[data-nexora-theme-mode='light'] .bg-\[\#171a1c\],
+:root[data-nexora-theme-mode='light'] .bg-\[\#050507\]\/95,
+:root[data-nexora-theme-mode='light'] .bg-\[\#080a0c\]\/95,
+:root[data-nexora-theme-mode='light'] .bg-\[\#0d1012\]\/95,
+:root[data-nexora-theme-mode='light'] .bg-\[\#111315\]\/90 {
+  background-color: var(--nexora-surface) !important;
+}
+
+/* Keep solid main/accent buttons readable in light mode */
+:root[data-nexora-theme-mode='light'] .nexora-keep-on-main {
+  color: var(--nexora-on-main) !important;
+}
+
+:root[data-nexora-theme-mode='light'] .nexora-keep-on-accent {
+  color: var(--nexora-on-accent) !important;
 }
 
 /* Ambient scan line animation */
@@ -97,23 +173,23 @@
   animation: scanline 8s linear infinite;
 }
 
-/* Custom scrollbars for Graphite & Sage HUD */
+/* Custom scrollbars synced with active theme */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(11, 13, 15, 0.75);
+  background: var(--nexora-surface-deep);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(120, 156, 128, 0.3);
+  background: var(--nexora-border);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(201, 162, 77, 0.55);
+  background: var(--nexora-accent);
 }
 
 /* Ensure canvas takes full touch event control */

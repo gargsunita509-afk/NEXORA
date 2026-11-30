@@ -53,7 +53,7 @@ export const GamesModule: React.FC = () => {
     'Period 4: Physics',
     'Period 5: AI & PE',
     'Period 6: Chemistry',
-    'Diksha Mam’s Bonus Trivia',
+    'Bonus Class Trivia',
     'Fruit Break',
   ]);
   const [wheelWinner, setWheelWinner] = useState<string | null>(null);
@@ -294,7 +294,7 @@ export const GamesModule: React.FC = () => {
         </div>
 
         {/* Activity Switcher */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
           {[
             { id: 'picker', label: 'Student Picker' },
             { id: 'wheel', label: 'Spinning Wheel' },
@@ -358,8 +358,8 @@ export const GamesModule: React.FC = () => {
             </button>
           </div>
 
-          <div className="p-6 rounded-2xl jarvis-panel border border-[#789c80]/30">
-            <div className="flex items-center justify-between mb-4">
+          <div className="p-4 sm:p-6 rounded-2xl jarvis-panel border border-[#789c80]/30 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <h3 className="font-hud font-bold text-base text-[#c9a24d] uppercase">
                   Class 11 Team Divider
@@ -427,7 +427,7 @@ export const GamesModule: React.FC = () => {
               Classroom Activity Wheel
             </h3>
 
-            <div className="relative w-[340px] h-[340px] sm:w-[380px] sm:h-[380px] flex items-center justify-center">
+            <div className="relative w-full max-w-[280px] sm:max-w-[380px] aspect-square flex items-center justify-center">
               <canvas
                 ref={canvasRef}
                 width={380}
@@ -524,13 +524,13 @@ export const GamesModule: React.FC = () => {
             )}
           </div>
 
-          <div className="flex items-center justify-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={() => {
                 audioFX.playClick();
                 setQuickFireShowAnswer(!quickFireShowAnswer);
               }}
-              className="px-6 py-2.5 rounded-xl bg-[#153929]/80 hover:bg-[#1f4f39] border border-[#789c80]/40 text-[#f3efe6] font-hud text-xs font-bold cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#153929]/80 hover:bg-[#1f4f39] border border-[#789c80]/40 text-[#f3efe6] font-hud text-xs font-bold cursor-pointer"
             >
               {quickFireShowAnswer ? 'HIDE ANSWER' : 'REVEAL ANSWER'}
             </button>
@@ -541,7 +541,7 @@ export const GamesModule: React.FC = () => {
                 setQuickFireIndex((prev) => (prev + 1) % quickFireQuestions.length);
                 setQuickFireShowAnswer(false);
               }}
-              className="px-6 py-2.5 rounded-xl bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud text-xs font-bold cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud text-xs font-bold cursor-pointer"
             >
               NEXT FLASHCARD →
             </button>
@@ -551,8 +551,8 @@ export const GamesModule: React.FC = () => {
 
       {/* 4. MEMORY MATCH */}
       {activeGame === 'memory' && (
-        <div className="p-6 rounded-2xl jarvis-panel border border-[#789c80]/30 space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="p-4 sm:p-6 rounded-2xl jarvis-panel border border-[#789c80]/30 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-hud font-bold text-base text-[#c9a24d] uppercase">
                 Physics &amp; Mathematics Formula Match

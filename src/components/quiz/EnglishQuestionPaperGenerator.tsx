@@ -74,7 +74,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
   const [examDate, setExamDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
   const [durationMinutes, setDurationMinutes] = useState<number>(180);
   const [selectedStream, setSelectedStream] = useState<StreamType>('PCM');
-  const [teacherName, setTeacherName] = useState<string>('Nancy Mam');
+  const [teacherName] = useState<string>('');
   const [difficulty, setDifficulty] = useState<QuizDifficulty>('Mixed');
   const [teacherNotes, setTeacherNotes] = useState<string>('');
 
@@ -535,7 +535,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
               </span>
             </div>
             <p className="text-xs text-[#9c968a] font-sans mt-0.5">
-              Teacher In-Charge: <strong className="text-[#9ab8a0]">Nancy Mam</strong> • NCERT Hornbill, Snapshots, Reading &amp; Grammar
+              NCERT Hornbill, Snapshots, Reading &amp; Grammar
             </p>
           </div>
         </div>
@@ -671,7 +671,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
       )}
 
       {/* Navigation Tabs for Configuration Panels */}
-      <div className="flex border-b border-[#2c3339] overflow-x-auto gap-2 pb-1 text-xs">
+      <div className="flex flex-wrap border-b border-[#2c3339] gap-1.5 sm:gap-2 pb-1 text-xs">
         {[
           { id: 'syllabus', label: '1. Textbooks & Chapters' },
           { id: 'reading', label: '2. Section A: Reading' },
@@ -1483,7 +1483,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                   <div>
                     <h4 className="font-bold text-[#f3efe6] text-sm">{paper.title}</h4>
                     <p className="text-[#9c968a] text-[11px] mt-0.5">
-                      Subject: {paper.subject} • {paper.questions.length} Questions • Created by {paper.createdBy || 'Nancy Mam'}
+                      Subject: {paper.subject} • {paper.questions.length} Questions
                     </p>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">

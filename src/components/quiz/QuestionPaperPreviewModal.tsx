@@ -210,7 +210,7 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
             className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#171a1c] border border-[#789c80]/40 text-[#9ab8a0] hover:text-[#f3efe6] hover:bg-[#153929]/50 text-xs font-hud font-bold transition cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>BACK TO TEACHER STUDIO</span>
+            <span>BACK TO STUDIO</span>
           </button>
 
           <div className="hidden md:block">
@@ -237,7 +237,7 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
                 ? 'bg-[#c9a24d]/20 border-[#c9a24d] text-[#e0be6f]'
                 : 'bg-[#171a1c] border-[#2c3339] text-[#e2dcd0] hover:text-[#f3efe6]'
             }`}
-            title="Toggle solutions and marking rubric for teacher reference"
+            title="Toggle solutions and marking rubric reference"
           >
             {showMarkingScheme ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             <span className="hidden sm:inline">
@@ -275,7 +275,7 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
               onClick={() => handleDownloadPdf(true)}
               disabled={isExportingPdf || !activePaper || isLoadingPaper}
               className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#c9a24d]/20 border border-[#c9a24d] hover:bg-[#c9a24d]/30 text-[#e0be6f] font-hud font-bold text-xs uppercase tracking-wider transition cursor-pointer disabled:opacity-50"
-              title="Download separate teacher marking scheme with solutions and explanations"
+              title="Download separate marking scheme with solutions and explanations"
             >
               <Download className="w-4 h-4 text-[#c9a24d]" />
               <span>KEY PDF</span>
@@ -354,7 +354,7 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
               Loading Question Paper...
             </h3>
             <p className="text-xs font-mono-code text-[#9c968a]">
-              Retrieving saved questions, section structure, and marking scheme from Teacher Studio.
+              Retrieving saved questions, section structure, and marking scheme from Assessment Studio.
             </p>
           </div>
         ) : loadError || !activePaper || !Array.isArray(activePaper.questions) || activePaper.questions.length === 0 ? (
@@ -381,7 +381,7 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
                 className="px-4 py-2 rounded-xl bg-[#1f2428] hover:bg-[#2c3339] text-[#e2dcd0] font-hud font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>BACK TO TEACHER STUDIO</span>
+                <span>BACK TO STUDIO</span>
               </button>
             </div>
           </div>
@@ -412,14 +412,14 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
               </div>
 
               {/* Exam Metadata Grid */}
-              <div className="mt-2 pt-2 border-t border-slate-300 grid grid-cols-3 text-[11px] font-semibold text-slate-700 uppercase">
+              <div className="mt-2 pt-2 border-t border-slate-300 grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-1 text-[11px] font-semibold text-slate-700 uppercase">
                 <div className="text-left">
                   Time Allowed: <span className="font-normal font-mono">{duration} Minutes</span>
                 </div>
-                <div className="text-center">
+                <div className="text-left sm:text-center print:text-center">
                   Date: <span className="font-normal font-mono">{examDate}</span>
                 </div>
-                <div className="text-right">
+                <div className="text-left sm:text-right print:text-right">
                   Stream: <span className="font-normal font-mono">{activePaper.stream || 'ALL'}</span>
                 </div>
               </div>

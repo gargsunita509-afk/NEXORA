@@ -2201,7 +2201,7 @@ export function synthesizeEnglishPaper(
     examName = 'English Core Annual Examination 2026–27',
     examDate = new Date().toISOString().split('T')[0],
     durationMinutes = 180,
-    teacherName = 'Nancy Mam',
+    teacherName = '',
     readingConfig = {},
     grammarConfig = {},
     writingConfig = {},
@@ -2661,7 +2661,7 @@ export function synthesizeCbseAssessment(
     difficulty = 'Medium',
     questionType = 'mixed',
     instructions = '',
-    teacherName = 'Diksha Mam',
+    teacherName = '',
     recentQuestions = [],
     assignedStudentIds,
     assignedStudentNames,
@@ -3021,7 +3021,7 @@ export function synthesizeAcademicChatReply(payload: any): { status: number; bod
 2. **Step-by-Step Academic Breakdown:**
    - **Principle & Definition:** Begin every board answer with the precise NCERT statement, defining all symbols and their SI units.
    - **Analytical / Mathematical Formulation:** State the governing formula clearly, verify dimensional homogeneity, and substitute values in standard units.
-   - **Exam Tip (Diksha Mam's Guidelines):** Highlight the final result inside a box and include a labeled schematic diagram wherever applicable for full CBSE step-marking credit.`;
+   - **Exam Tip:** Highlight the final result inside a box and include a labeled schematic diagram wherever applicable for full CBSE step-marking credit.`;
 
   return {
     status: 200,

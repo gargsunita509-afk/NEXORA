@@ -284,17 +284,17 @@ export const QuickNotesModule: React.FC<QuickNotesModuleProps> = ({
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#2c3339]">
         <div>
-          <div className="flex items-center gap-2.5">
-            <StickyNote className="w-6 h-6 text-[#c9a24d]" />
-            <h2 className="text-2xl font-bold font-display tracking-tight text-[#f3efe6]">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+            <StickyNote className="w-6 h-6 text-[#c9a24d] shrink-0" />
+            <h2 className="text-xl sm:text-2xl font-bold font-display tracking-tight text-[#f3efe6]">
               Staff Quick Notes — Shared Internal Feed
             </h2>
             <span className="px-2.5 py-0.5 rounded-md bg-[#1f4f39]/60 border border-[#789c80]/40 text-[#b6cfb9] text-[11px] font-mono">
-              Private: Teacher/In-Charge ↔ Developer
+              Private: Staff / In-Charge ↔ Developer
             </span>
           </div>
           <p className="text-[#9c968a] text-sm mt-1">
-            Write, edit, and synchronize private internal operational notes between Diksha Mam (In-Charge) and the Developer across Website &amp; APK
+            Write, edit, and synchronize private internal operational notes between Authorized Staff / In-Charge and the Developer across Website &amp; APK
           </p>
         </div>
 
@@ -368,10 +368,10 @@ export const QuickNotesModule: React.FC<QuickNotesModuleProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Quick Note Composer */}
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-5 min-w-0">
           <form
             onSubmit={handleSubmitNote}
-            className="rounded-2xl bg-[#111315]/95 border border-[#c9a24d]/35 p-5 space-y-4 shadow-[0_12px_36px_rgba(0,0,0,0.45)] sticky top-24"
+            className="rounded-2xl bg-[#111315]/95 border border-[#c9a24d]/35 p-4 sm:p-5 space-y-4 shadow-[0_12px_36px_rgba(0,0,0,0.45)] lg:sticky lg:top-24 min-w-0"
           >
             <div className="flex items-center justify-between border-b border-[#2c3339] pb-3">
               <div className="flex items-center gap-2">
@@ -422,7 +422,7 @@ export const QuickNotesModule: React.FC<QuickNotesModuleProps> = ({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs text-[#9c968a] mb-1">Category</label>
                 <select
@@ -489,7 +489,7 @@ export const QuickNotesModule: React.FC<QuickNotesModuleProps> = ({
         </div>
 
         {/* Right Column: Shared Staff Feed */}
-        <div className="lg:col-span-7 space-y-4">
+        <div className="lg:col-span-7 space-y-4 min-w-0">
           {/* Search & Filters */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#111315]/90 p-3.5 rounded-2xl border border-[#2c3339]">
             <div className="relative sm:col-span-1">
@@ -662,8 +662,8 @@ export const QuickNotesModule: React.FC<QuickNotesModuleProps> = ({
 
       {/* Delete Confirmation Modal */}
       {confirmDeleteNote && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-2xl bg-[#111315] border border-rose-500/40 p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md">
+          <div className="w-full max-w-[calc(100vw-1rem)] sm:max-w-md rounded-2xl bg-[#111315] border border-rose-500/40 p-5 sm:p-6 space-y-4">
             <div className="flex items-center gap-3 text-rose-400">
               <Trash2 className="w-6 h-6" />
               <h3 className="text-base font-bold text-[#f3efe6]">Delete Staff Quick Note?</h3>

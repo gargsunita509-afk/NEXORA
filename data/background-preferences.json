@@ -1,1 +1,12 @@
-{}
+{
+  "nexora-class11-default": {
+    "mode": "default",
+    "solidColor": "#050507",
+    "fit": "cover",
+    "position": "center",
+    "brightness": 100,
+    "overlayOpacity": 45,
+    "syncKey": "nexora-class11-default",
+    "updatedAt": 1796030438759
+  }
+}

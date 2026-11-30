@@ -148,16 +148,16 @@ export const GeminiModule: React.FC = () => {
       )}
 
       {/* Quick Prompts Carousel */}
-      <div className="space-y-1.5">
+      <div className="space-y-1.5 min-w-0 max-w-full">
         <div className="text-[11px] font-mono-code text-[#c9a24d] uppercase font-bold">
           Quick Study Prompts
         </div>
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:overflow-x-auto pb-1 scrollbar-none max-w-full">
           {QUICK_PROMPTS.map((prompt, idx) => (
             <button
               key={idx}
               onClick={() => handleSendMessage(prompt)}
-              className="px-3 py-1.5 rounded-lg bg-[#111315]/90 hover:bg-[#153929]/70 border border-[#789c80]/25 hover:border-[#c9a24d]/50 text-[#e2dcd0] hover:text-[#e0be6f] text-xs font-sans whitespace-nowrap transition cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-[#111315]/90 hover:bg-[#153929]/70 border border-[#789c80]/25 hover:border-[#c9a24d]/50 text-[#e2dcd0] hover:text-[#e0be6f] text-xs font-sans text-left sm:whitespace-nowrap max-w-full transition cursor-pointer"
             >
               ⚡ {prompt}
             </button>
@@ -166,19 +166,19 @@ export const GeminiModule: React.FC = () => {
       </div>
 
       {/* Main Chat Interface */}
-      <div className="rounded-2xl jarvis-panel border border-[#789c80]/30 overflow-hidden flex flex-col h-[520px]">
+      <div className="rounded-2xl jarvis-panel border border-[#789c80]/30 overflow-hidden flex flex-col h-[520px] min-w-0 max-w-full">
         {/* Chat Header */}
-        <div className="px-4 py-3 border-b border-[#789c80]/20 bg-[#0b0d0e]/90 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Bot className="w-4 h-4 text-[#c9a24d]" />
-            <span className="font-hud font-bold text-xs text-[#f3efe6] uppercase tracking-wider">
+        <div className="px-3 sm:px-4 py-3 border-b border-[#789c80]/20 bg-[#0b0d0e]/90 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <Bot className="w-4 h-4 text-[#c9a24d] shrink-0" />
+            <span className="font-hud font-bold text-xs text-[#f3efe6] uppercase tracking-wider truncate">
               NEXSOLVE ACADEMIC COPILOT
             </span>
           </div>
 
           <button
             onClick={handleClearHistory}
-            className="flex items-center gap-1 text-[11px] font-mono-code text-[#9c968a] hover:text-red-400 transition cursor-pointer"
+            className="flex items-center gap-1 text-[11px] font-mono-code text-[#9c968a] hover:text-red-400 transition cursor-pointer shrink-0"
             title="Clear Chat History"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -187,13 +187,13 @@ export const GeminiModule: React.FC = () => {
         </div>
 
         {/* Message Stream */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 min-w-0">
           {messages.map((m) => {
             const isUser = m.role === 'user';
             return (
               <div
                 key={m.id}
-                className={`flex gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}
+                className={`flex gap-2.5 sm:gap-3 min-w-0 ${isUser ? 'justify-end' : 'justify-start'}`}
               >
                 {!isUser && (
                   <div className="w-7 h-7 rounded-lg bg-[#153929] border border-[#789c80]/40 flex items-center justify-center shrink-0 mt-0.5">
@@ -202,7 +202,7 @@ export const GeminiModule: React.FC = () => {
                 )}
 
                 <div
-                  className={`p-3.5 sm:p-4 rounded-2xl max-w-[85%] text-xs sm:text-sm font-sans leading-relaxed whitespace-pre-wrap ${
+                  className={`p-3 sm:p-4 rounded-2xl max-w-[88%] sm:max-w-[85%] min-w-0 break-words overflow-x-auto text-xs sm:text-sm font-sans leading-relaxed whitespace-pre-wrap ${
                     isUser
                       ? 'bg-[#c9a24d] text-[#050507] font-semibold rounded-tr-none shadow-md'
                       : 'bg-[#171a1c]/95 border border-[#789c80]/25 text-[#f3efe6] rounded-tl-none shadow-md'
@@ -228,7 +228,7 @@ export const GeminiModule: React.FC = () => {
           {errorMessage && (
             <div className="p-3.5 rounded-xl bg-red-950/40 border border-red-500/40 text-red-300 text-xs font-mono-code flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <div>
+              <div className="min-w-0 break-words">
                 <strong>Error:</strong> {errorMessage}
               </div>
             </div>
@@ -243,7 +243,7 @@ export const GeminiModule: React.FC = () => {
             e.preventDefault();
             handleSendMessage();
           }}
-          className="p-3 border-t border-[#789c80]/20 bg-[#0b0d0e]/90 flex items-center gap-2"
+          className="p-2.5 sm:p-3 border-t border-[#789c80]/20 bg-[#0b0d0e]/90 flex items-center gap-2 min-w-0"
         >
           <input
             type="text"
@@ -251,13 +251,13 @@ export const GeminiModule: React.FC = () => {
             onChange={(e) => setInputPrompt(e.target.value)}
             placeholder="Ask NEXSOLVE in Physics, Chemistry, Maths, Economics, English..."
             disabled={isLoading}
-            className="flex-1 px-4 py-2.5 rounded-xl bg-[#171a1c] border border-[#789c80]/30 text-[#f3efe6] placeholder:text-[#9c968a] text-xs sm:text-sm outline-none focus:border-[#c9a24d] disabled:opacity-50"
+            className="flex-1 min-w-0 px-3 sm:px-4 py-2.5 rounded-xl bg-[#171a1c] border border-[#789c80]/30 text-[#f3efe6] placeholder:text-[#9c968a] text-xs sm:text-sm outline-none focus:border-[#c9a24d] disabled:opacity-50"
           />
 
           <button
             type="submit"
             disabled={isLoading || !inputPrompt.trim()}
-            className="px-5 py-2.5 rounded-xl bg-[#c9a24d] hover:bg-[#e0be6f] disabled:opacity-40 text-[#050507] font-hud text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 sm:px-5 py-2.5 rounded-xl bg-[#c9a24d] hover:bg-[#e0be6f] disabled:opacity-40 text-[#050507] font-hud text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <span>SEND</span>
             <Send className="w-3.5 h-3.5" />

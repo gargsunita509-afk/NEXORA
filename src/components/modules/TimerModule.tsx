@@ -232,14 +232,14 @@ export const TimerModule: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="flex items-center p-1 rounded-xl bg-[#111315] border border-[#789c80]/25">
+          <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+            <div className="flex flex-wrap items-center p-1 rounded-xl bg-[#111315] border border-[#789c80]/25 gap-1 max-w-full">
               <button
                 onClick={() => {
                   audioFX.playClick();
                   setActiveTab('timer');
                 }}
-                className={`px-4 py-2 rounded-lg font-hud text-xs font-bold transition cursor-pointer ${
+                className={`px-3 sm:px-4 py-2 rounded-lg font-hud text-xs font-bold transition cursor-pointer ${
                   activeTab === 'timer'
                     ? 'bg-[#c9a24d] text-[#050507]'
                     : 'text-[#9c968a] hover:text-[#f3efe6]'
@@ -252,7 +252,7 @@ export const TimerModule: React.FC = () => {
                   audioFX.playClick();
                   setActiveTab('stopwatch');
                 }}
-                className={`px-4 py-2 rounded-lg font-hud text-xs font-bold transition cursor-pointer ${
+                className={`px-3 sm:px-4 py-2 rounded-lg font-hud text-xs font-bold transition cursor-pointer ${
                   activeTab === 'stopwatch'
                     ? 'bg-[#c9a24d] text-[#050507]'
                     : 'text-[#9c968a] hover:text-[#f3efe6]'
@@ -288,10 +288,10 @@ export const TimerModule: React.FC = () => {
             </div>
 
             <div
-              className={`font-mono-code font-black tracking-wider transition-all ${
+              className={`font-mono-code font-black tracking-wider transition-all max-w-full break-all ${
                 isTimerFullScreen
-                  ? 'text-7xl sm:text-9xl md:text-[14rem]'
-                  : 'text-6xl sm:text-8xl md:text-9xl'
+                  ? 'text-5xl sm:text-8xl md:text-[11rem]'
+                  : 'text-5xl sm:text-8xl md:text-9xl'
               } ${timerRemainingMs <= 10000 && timerRemainingMs > 0 ? 'text-[#e0be6f]' : 'text-[#f3efe6]'}`}
             >
               {formatTimerDisplay(timerRemainingMs)}
@@ -430,12 +430,12 @@ export const TimerModule: React.FC = () => {
       {/* STOPWATCH VIEW */}
       {activeTab === 'stopwatch' && (
         <div className="space-y-6">
-          <div className="p-8 sm:p-12 rounded-3xl jarvis-panel border border-[#789c80]/30 text-center flex flex-col items-center justify-center">
+          <div className="p-5 sm:p-12 rounded-3xl jarvis-panel border border-[#789c80]/30 text-center flex flex-col items-center justify-center overflow-hidden">
             <div className="text-xs font-mono-code text-[#c9a24d] uppercase tracking-widest mb-3">
               STOPWATCH &amp; HIGH-PRECISION LAP TIMER
             </div>
 
-            <div className="text-6xl sm:text-8xl md:text-9xl font-mono-code font-black text-[#f3efe6] tracking-wider">
+            <div className="text-5xl sm:text-8xl md:text-9xl font-mono-code font-black text-[#f3efe6] tracking-wider max-w-full">
               {formatStopwatchDisplay(stopwatchElapsedMs)}
             </div>
 
@@ -486,7 +486,7 @@ export const TimerModule: React.FC = () => {
                 {laps.map((lap) => (
                   <div
                     key={lap.lap}
-                    className="p-3 rounded-xl bg-[#0b0d0e]/85 border border-[#789c80]/20 flex items-center justify-between text-xs font-mono-code"
+                    className="p-3 rounded-xl bg-[#0b0d0e]/85 border border-[#789c80]/20 flex flex-wrap items-center justify-between gap-1.5 text-xs font-mono-code"
                   >
                     <span className="font-hud font-bold text-[#c9a24d]">
                       LAP #{String(lap.lap).padStart(2, '0')}

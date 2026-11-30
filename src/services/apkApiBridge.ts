@@ -367,10 +367,10 @@ const INITIAL_SEED_ACCOUNTS: EmbeddedStaffAccount[] = [
   },
   {
     id: 'staff-tch-4d948c6f328c',
-    username: 'alka.mam',
-    displayName: 'Alka Mam (Economics Faculty)',
+    username: 'staff.faculty',
+    displayName: 'Class 11 Faculty',
     role: 'teacher_in_charge',
-    title: 'Economics & Commerce Faculty',
+    title: 'Academic Staff',
     passwordHash:
       'scrypt:2bd1f31ecc5d3e241a55c01a88e9ca52:3d9aaa0428a8ec02502e82a01fa7c44d607890c2377a14f61d47899c3871183035410de57f1108c270fcd6ba13535a7f30e8c9f38bc558b026012b791abbde6a',
     active: true,
@@ -486,6 +486,12 @@ function readAccounts(): EmbeddedStaffAccount[] {
     for (const acc of loaded) {
       if (acc.username === 'alka.mam' && acc.passwordHash.startsWith('scrypt:46140825cecf62faf38e38af13538ac2')) {
         acc.passwordHash = INITIAL_SEED_ACCOUNTS[1].passwordHash;
+        migrated = true;
+      }
+      if (acc.username === 'alka.mam' || acc.displayName.toLowerCase().includes('alka mam')) {
+        acc.username = 'staff.faculty';
+        acc.displayName = 'Class 11 Faculty';
+        acc.title = 'Academic Staff';
         migrated = true;
       }
       if (acc.username === 'nexora.7' && acc.passwordHash.startsWith('scrypt:f40a7e447dc4b1e3eac8b82ce247f185')) {
@@ -794,7 +800,6 @@ export async function handleEmbeddedApiRequest(
       geminiConfigured: false,
       school: 'THE ABHINAV SCHOOL',
       class: 'CLASS 11TH',
-      inCharge: 'Diksha Mam',
       timetableReadOnly: true,
       timestamp: new Date().toISOString(),
     });
@@ -950,6 +955,9 @@ export async function handleEmbeddedApiRequest(
         a.active &&
         (a.username === cleanUsername ||
           a.displayName.toLowerCase() === cleanUsername ||
+          (cleanUsername === 'staff.faculty' && a.role === 'teacher_in_charge') ||
+          (cleanUsername === 'faculty' && a.role === 'teacher_in_charge') ||
+          (cleanUsername === 'teacher' && a.role === 'teacher_in_charge') ||
           (cleanUsername === 'alka' && a.role === 'teacher_in_charge') ||
           (cleanUsername === 'alka mam' && a.role === 'teacher_in_charge') ||
           (cleanUsername === 'alkamam' && a.role === 'teacher_in_charge') ||
@@ -1409,9 +1417,9 @@ export async function handleEmbeddedApiRequest(
           updatedAt: ts,
           publishedAt: cycleInfo.cycleStartMs,
           authorId: 'staff-tch-4d948c6f328c',
-          authorName: 'Diksha Mam (In-Charge)',
+          authorName: 'Academic Coordination',
           authorRole: 'teacher_in_charge',
-          authorRoleLabel: 'Class In-Charge',
+          authorRoleLabel: 'Academic Staff',
           status: 'published',
           attachments: [],
           version: 1,
@@ -1861,6 +1869,76 @@ export async function handleEmbeddedApiRequest(
         'Cache-Control': 'no-store',
       },
     });
+  }
+
+  // 16c. Theme Preferences persistence for standalone offline APK parity (/api/theme/preferences)
+  if (pathname === '/api/theme/preferences') {
+    const syncKey = String(
+      searchParams.get('syncKey') || parsedBody?.syncKey || 'nexora-class11-default'
+    )
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, '') || 'nexora-class11-default';
+    const storeKey = `nexora_embedded_theme_prefs_v1_${syncKey}`;
+
+    if (method === 'GET') {
+      const saved = readStore<any>(storeKey, null);
+      return makeJsonResponse(200, {
+        success: true,
+        syncKey,
+        preferences: saved || {
+          presetId: 'emerald-gold',
+          name: 'Original NEXORA Emerald & Gold',
+          mainColor: '#1f4f39',
+          secondaryColor: '#789c80',
+          accentColor: '#c9a24d',
+          canvasMode: 'default',
+          backgroundColor: '#050507',
+          surfaceColor: '#111315',
+          textPrimary: '#f3efe6',
+          textSecondary: '#c9c2b6',
+          syncKey,
+          updatedAt: 0,
+        },
+      });
+    }
+
+    if (method === 'PUT' || method === 'POST') {
+      const nextPrefs = {
+        ...(parsedBody || {}),
+        syncKey,
+        updatedAt: Date.now(),
+      };
+      writeStore(storeKey, nextPrefs);
+      return makeJsonResponse(200, {
+        success: true,
+        syncKey,
+        preferences: nextPrefs,
+      });
+    }
+
+    if (method === 'DELETE') {
+      const defaults = {
+        presetId: 'emerald-gold',
+        name: 'Original NEXORA Emerald & Gold',
+        mainColor: '#1f4f39',
+        secondaryColor: '#789c80',
+        accentColor: '#c9a24d',
+        canvasMode: 'default',
+        backgroundColor: '#050507',
+        surfaceColor: '#111315',
+        textPrimary: '#f3efe6',
+        textSecondary: '#c9c2b6',
+        syncKey,
+        updatedAt: Date.now(),
+      };
+      writeStore(storeKey, defaults);
+      return makeJsonResponse(200, {
+        success: true,
+        syncKey,
+        preferences: defaults,
+      });
+    }
   }
 
   // 17. Unmatched / Removed API endpoints (e.g. /api/staff/auth/setup-key, /api/updates/nonexistent-endpoint-404)

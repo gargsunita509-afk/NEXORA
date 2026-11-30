@@ -635,7 +635,7 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
 
           {/* Current Student Performance Metrics */}
           {currentStudentEntry && currentStudentEntry.rank !== null ? (
-            <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full md:w-auto">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 w-full md:w-auto">
               <div className="px-3 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-center">
                 <div className="text-[10px] font-mono-code text-[#9c968a] uppercase">Points</div>
                 <div className="font-hud font-bold text-sm sm:text-base text-[#f3efe6]">

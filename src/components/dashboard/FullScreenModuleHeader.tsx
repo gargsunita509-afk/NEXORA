@@ -47,19 +47,35 @@ export const FullScreenModuleHeader: React.FC<FullScreenModuleHeaderProps> = ({
   };
 
   return (
-    <div className="no-print print:hidden sticky top-0 z-40 w-full px-3 sm:px-6 py-2 sm:py-2.5 bg-[#0b0d0e]/95 backdrop-blur-md border-b border-[#789c80]/25 flex items-center justify-between gap-3 shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
-      {/* Top Warm Gold accent line */}
-      <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#c9a24d] to-transparent opacity-75" />
+    <div
+      className="no-print print:hidden sticky top-0 z-40 w-full max-w-full px-2.5 sm:px-6 py-2 sm:py-2.5 backdrop-blur-md border-b flex items-center justify-between gap-2 sm:gap-3 shadow-[0_4px_20px_rgba(0,0,0,0.4)] min-w-0"
+      style={{
+        backgroundColor: 'color-mix(in srgb, var(--nexora-surface-deep) 95%, transparent)',
+        borderColor: 'var(--nexora-border)',
+      }}
+    >
+      {/* Top Accent line */}
+      <div
+        className="absolute top-0 left-0 right-0 h-[2px] opacity-75 pointer-events-none"
+        style={{
+          background: 'linear-gradient(90deg, transparent 0%, var(--nexora-accent) 50%, transparent 100%)',
+        }}
+      />
 
       {/* Left: Drawer Button + Home Button + Module Title */}
-      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         {onToggleSidebar && (
           <button
             onClick={() => {
               audioFX.playClick();
               onToggleSidebar();
             }}
-            className="p-1.5 sm:p-2 rounded-lg bg-[#171a1c] border border-[#789c80]/30 text-[#c9a24d] hover:text-[#f3efe6] hover:bg-[#153929]/70 transition cursor-pointer shrink-0"
+            style={{
+              backgroundColor: 'var(--nexora-surface-elevated)',
+              borderColor: 'var(--nexora-border)',
+              color: 'var(--nexora-accent)',
+            }}
+            className="p-1.5 sm:p-2 rounded-lg border hover:brightness-110 transition cursor-pointer shrink-0"
             title="Open Modules Drawer"
             aria-label="Open Modules Drawer"
           >
@@ -72,35 +88,58 @@ export const FullScreenModuleHeader: React.FC<FullScreenModuleHeaderProps> = ({
             audioFX.playClick();
             onGoHome();
           }}
-          className="px-3 py-1.5 rounded-xl bg-[#153929]/80 hover:bg-[#1f4f39] border border-[#c9a24d]/45 text-[#e0be6f] hover:text-[#f3efe6] font-hud font-bold text-xs tracking-wider transition flex items-center gap-1.5 cursor-pointer group shrink-0"
+          style={{
+            backgroundColor: 'var(--nexora-main-deep)',
+            borderColor: 'var(--nexora-border-strong)',
+            color: 'var(--nexora-on-main)',
+          }}
+          className="px-2.5 sm:px-3 py-1.5 rounded-xl border hover:brightness-110 font-hud font-bold text-xs tracking-wider transition flex items-center gap-1.5 cursor-pointer group shrink-0"
           title="Return to NEXORA Orbital Command Center"
         >
-          <Home className="w-4 h-4 sm:w-5 sm:h-5 text-[#c9a24d] group-hover:scale-110 transition" />
+          <Home className="w-4 h-4 sm:w-5 sm:h-5 group-hover:scale-110 transition" style={{ color: 'var(--nexora-accent)' }} />
           <span className="hidden sm:inline">HOME</span>
         </button>
 
-        <div className="h-4 w-px bg-[#789c80]/30 hidden sm:block shrink-0" />
+        <div
+          className="h-4 w-px hidden sm:block shrink-0"
+          style={{ backgroundColor: 'var(--nexora-border)' }}
+        />
 
         <div className="flex items-center gap-2 min-w-0">
-          <span className="font-hud font-bold text-sm sm:text-base text-[#f3efe6] tracking-wide truncate">
+          <span
+            className="font-hud font-bold text-xs sm:text-base tracking-wide truncate"
+            style={{ color: 'var(--nexora-text-primary)' }}
+          >
             {moduleTitle}
           </span>
-          <span className="text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded bg-[#171a1c] border border-[#789c80]/30 text-[#789c80] hidden md:inline shrink-0">
+          <span
+            className="text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded border hidden md:inline shrink-0"
+            style={{
+              backgroundColor: 'var(--nexora-surface-elevated)',
+              borderColor: 'var(--nexora-border)',
+              color: 'var(--nexora-secondary)',
+            }}
+          >
             FULL SCREEN
           </span>
         </div>
       </div>
 
       {/* Right: Quick actions */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         {onOpenBackgroundStudio && (
           <button
             onClick={() => {
               audioFX.playClick();
               onOpenBackgroundStudio();
             }}
-            title="Custom Background Studio"
-            className="p-1.5 sm:p-2 rounded-lg bg-[#171a1c] border border-[#c9a24d]/35 text-[#e0be6f] hover:text-[#f3efe6] hover:bg-[#153929]/70 transition cursor-pointer"
+            title="Theme & Appearance Studio"
+            style={{
+              backgroundColor: 'var(--nexora-surface-elevated)',
+              borderColor: 'var(--nexora-border-strong)',
+              color: 'var(--nexora-accent)',
+            }}
+            className="p-1.5 sm:p-2 rounded-lg border hover:brightness-110 transition cursor-pointer"
           >
             <Palette className="w-4 h-4" />
           </button>
@@ -109,7 +148,12 @@ export const FullScreenModuleHeader: React.FC<FullScreenModuleHeaderProps> = ({
         <button
           onClick={handleMuteToggle}
           title={isMuted ? 'Unmute Sound Effects' : 'Mute Sound Effects'}
-          className="p-1.5 sm:p-2 rounded-lg bg-[#171a1c] border border-[#789c80]/30 text-[#b6cfb9] hover:text-[#f3efe6] transition cursor-pointer"
+          style={{
+            backgroundColor: 'var(--nexora-surface-elevated)',
+            borderColor: 'var(--nexora-border)',
+            color: 'var(--nexora-secondary-light)',
+          }}
+          className="p-1.5 sm:p-2 rounded-lg border hover:brightness-110 transition cursor-pointer"
         >
           {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
         </button>
@@ -121,7 +165,12 @@ export const FullScreenModuleHeader: React.FC<FullScreenModuleHeaderProps> = ({
               onTogglePresentation();
             }}
             title={isPresentationMode ? 'Exit Presentation Mode' : '16:9 Presentation Mode'}
-            className="p-1.5 sm:p-2 rounded-lg bg-[#171a1c] border border-[#789c80]/30 text-[#c9c2b6] hover:text-[#e0be6f] transition cursor-pointer hidden sm:block"
+            style={{
+              backgroundColor: 'var(--nexora-surface-elevated)',
+              borderColor: 'var(--nexora-border)',
+              color: 'var(--nexora-text-secondary)',
+            }}
+            className="p-1.5 sm:p-2 rounded-lg border hover:brightness-110 transition cursor-pointer hidden sm:block"
           >
             {isPresentationMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
@@ -130,7 +179,12 @@ export const FullScreenModuleHeader: React.FC<FullScreenModuleHeaderProps> = ({
         <button
           onClick={handleFullscreenToggle}
           title={isFullscreen ? 'Exit Full Screen' : 'Enter Full Screen'}
-          className="p-1.5 sm:p-2 rounded-lg bg-[#171a1c] border border-[#789c80]/30 text-[#c9c2b6] hover:text-[#e0be6f] transition cursor-pointer"
+          style={{
+            backgroundColor: 'var(--nexora-surface-elevated)',
+            borderColor: 'var(--nexora-border)',
+            color: 'var(--nexora-text-secondary)',
+          }}
+          className="p-1.5 sm:p-2 rounded-lg border hover:brightness-110 transition cursor-pointer"
         >
           {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
         </button>

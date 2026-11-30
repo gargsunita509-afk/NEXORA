@@ -70,10 +70,19 @@ export const PresentationMode: React.FC<PresentationModeProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#050507] text-[#f3efe6] flex flex-col overflow-hidden animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden animate-in fade-in duration-200"
+      style={{ backgroundColor: 'var(--nexora-bg)', color: 'var(--nexora-text-primary)' }}
+    >
       {/* High-tech Top Bar for 16:9 Presentation */}
-      <div className="flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3 border-b border-[#2c3339] bg-[#111315]/95 backdrop-blur-md gap-2">
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+      <div
+        className="flex flex-wrap items-center justify-between px-2.5 sm:px-6 py-2.5 sm:py-3 border-b backdrop-blur-md gap-2 min-w-0"
+        style={{
+          borderColor: 'var(--nexora-border)',
+          backgroundColor: 'color-mix(in srgb, var(--nexora-surface) 95%, transparent)',
+        }}
+      >
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
           <UniversalBackButton
             label="BACK"
             sublabel="Exit HUD"
@@ -83,16 +92,16 @@ export const PresentationMode: React.FC<PresentationModeProps> = ({
           <div className="hidden sm:inline-block px-2.5 py-1 rounded bg-[#153929]/70 border border-[#789c80]/40 text-[#9ab8a0] font-mono-code text-[11px] sm:text-xs font-bold tracking-widest uppercase shrink-0">
             16:9 SMART-BOARD HUD
           </div>
-          <h2 className="text-base sm:text-xl md:text-2xl font-bold font-hud tracking-wide text-[#f3efe6] truncate flex items-center gap-2">
-            <span>{title}</span>
-            <span className="text-xs font-normal text-[#e0be6f] font-mono-code hidden lg:inline">
+          <h2 className="text-sm sm:text-xl md:text-2xl font-bold font-hud tracking-wide truncate flex items-center gap-2 min-w-0">
+            <span className="truncate">{title}</span>
+            <span className="text-xs font-normal text-[#e0be6f] font-mono-code hidden lg:inline shrink-0">
               — THE ABHINAV SCHOOL • CLASS 11TH
             </span>
           </h2>
         </div>
 
         {/* Right Action Bar: Install Action + Fullscreen + Exit */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Smart Board Installation Option */}
           <button
             onClick={handleSmartBoardInstallClick}
@@ -103,7 +112,7 @@ export const PresentationMode: React.FC<PresentationModeProps> = ({
                 ? 'Install NEXORA app directly on this Smart Board'
                 : 'Smart Board installation guide'
             }
-            className={`px-2.5 py-1.5 rounded-lg border text-xs font-hud font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+            className={`px-2 sm:px-2.5 py-1.5 rounded-lg border text-xs font-hud font-semibold flex items-center gap-1.5 transition cursor-pointer ${
               isInstalled
                 ? 'bg-[#153929]/60 border-[#789c80]/40 text-[#9ab8a0] hover:bg-[#1f4f39]'
                 : isInstallable
@@ -146,7 +155,7 @@ export const PresentationMode: React.FC<PresentationModeProps> = ({
               audioFX.playClick();
               onClose();
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-red-950/40 hover:bg-red-900/60 border border-red-500/40 text-red-300 hover:text-white font-hud font-bold text-xs sm:text-sm tracking-wider shadow-[0_0_15px_rgba(239,68,68,0.25)] transition cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-red-950/40 hover:bg-red-900/60 border border-red-500/40 text-red-300 hover:text-white font-hud font-bold text-xs sm:text-sm tracking-wider shadow-[0_0_15px_rgba(239,68,68,0.25)] transition cursor-pointer whitespace-nowrap"
           >
             <X className="w-4 h-4" />
             <span>EXIT HUD</span>
@@ -155,7 +164,7 @@ export const PresentationMode: React.FC<PresentationModeProps> = ({
       </div>
 
       {/* Presentation Content Workspace */}
-      <div className="flex-1 overflow-auto p-3 sm:p-6 md:p-8 flex flex-col">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 md:p-8 flex flex-col min-w-0">
         {children}
       </div>
 

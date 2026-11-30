@@ -92,8 +92,8 @@ export const BackupModal: React.FC<BackupModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg rounded-2xl jarvis-panel border border-[#c9a24d]/40 p-6 shadow-[0_0_40px_rgba(201,162,77,0.16)]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="relative w-full max-w-[calc(100vw-1rem)] sm:max-w-lg max-h-[92dvh] overflow-y-auto rounded-2xl jarvis-panel border border-[#c9a24d]/40 p-4 sm:p-6 shadow-[0_0_40px_rgba(201,162,77,0.16)]">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-[#2c3339]">
           <div className="flex items-center gap-2">
@@ -195,7 +195,7 @@ export const BackupModal: React.FC<BackupModalProps> = ({
                   Reset to Original School Timetable
                 </h4>
                 <p className="text-xs text-[#9c968a] mt-0.5">
-                  Restores Diksha Mam&apos;s standard Class 11 schedule and initial student list.
+                  Restores the standard Class 11 schedule and initial student list.
                 </p>
               </div>
               {!isResetConfirmOpen ? (

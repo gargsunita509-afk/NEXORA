@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   Clock,
   Filter,
-  User,
   Lock,
   CalendarDays,
   Printer,
@@ -24,7 +23,6 @@ import {
   getActiveTimetableVersion,
   setActiveTimetableVersion,
   subscribeTimetableVersion,
-  getActiveClassInCharge,
   getActiveTimetableMetadata,
 } from '../../data/initialTimetable';
 import {
@@ -70,7 +68,6 @@ export const TimetableModule: React.FC = () => {
 
   const schedule: TimetableSchedule =
     timetableVersion === 'summer' ? getSummerTimetable() : getWinterTimetable();
-  const activeInCharge = getActiveClassInCharge(timetableVersion);
   const timetableMeta = getActiveTimetableMetadata(timetableVersion);
 
   const isSundayToday = isSunday(currentDate);
@@ -155,16 +152,9 @@ export const TimetableModule: React.FC = () => {
               CLASS TIMETABLE &amp; STREAM MATRIX
             </h2>
 
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs sm:text-sm text-[#e2dcd0] font-sans mt-0.5">
-              <span>Class In-Charge:</span>
-              <strong className="text-[#c9a24d] text-sm font-semibold tracking-wide">
-                {activeInCharge}
-              </strong>
-              <span className="text-[#9c968a] hidden sm:inline">•</span>
-              <span className="text-[#9c968a]">
-                {timetableMeta.description}
-              </span>
-            </div>
+            <p className="text-xs sm:text-sm text-[#9c968a] font-sans mt-0.5">
+              {timetableMeta.description}
+            </p>
 
             {/* WINTER TIMETABLE / SUMMER TIMETABLE Switcher */}
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -324,9 +314,9 @@ export const TimetableModule: React.FC = () => {
         )}
 
         {/* Weekday Tabs & Stream Selector */}
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 min-w-0">
           {/* Monday - Saturday Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
             {DAYS_OF_WEEK.map((day) => {
               const isSelected = selectedDay === day;
               const isToday = !isSundayToday && todayDayOfWeek === day;
@@ -337,7 +327,7 @@ export const TimetableModule: React.FC = () => {
                     audioFX.playClick();
                     setSelectedDay(day);
                   }}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-hud font-bold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-hud font-bold whitespace-nowrap transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-[#153929] border border-[#c9a24d] text-[#f3efe6]'
                       : 'bg-[#111315]/80 border border-[#789c80]/20 text-[#9c968a] hover:text-[#f3efe6] hover:border-[#789c80]/45'
@@ -351,7 +341,7 @@ export const TimetableModule: React.FC = () => {
           </div>
 
           {/* Stream Filter Switcher */}
-          <div className="flex items-center gap-1 bg-[#111315]/90 border border-[#789c80]/25 rounded-xl p-1 overflow-x-auto">
+          <div className="flex flex-wrap items-center gap-1 bg-[#111315]/90 border border-[#789c80]/25 rounded-xl p-1 min-w-0 max-w-full">
             <Filter className="w-3.5 h-3.5 text-[#c9a24d] ml-2 mr-1 shrink-0" />
             {STREAMS.map((s) => {
               const isSel = selectedStream === s.id;
@@ -442,7 +432,7 @@ export const TimetableModule: React.FC = () => {
               return (
                 <div
                   key={period.id}
-                  className={`p-3.5 sm:p-4 rounded-xl border flex items-center justify-between gap-4 transition-all ${
+                  className={`p-3.5 sm:p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 transition-all min-w-0 ${
                     isCurrent
                       ? 'bg-[#1f1c14]/85 border-[#c9a24d]'
                       : 'bg-[#111315]/80 border-[#c9a24d]/25'
@@ -565,8 +555,8 @@ export const TimetableModule: React.FC = () => {
                 }`}
               >
                 {/* Header: Period Title & Time */}
-                <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#789c80]/15">
-                  <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#789c80]/15">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
                     <span className="px-2 py-0.5 rounded bg-[#153929]/80 border border-[#789c80]/35 text-[#e0be6f] font-hud text-xs font-bold">
                       {period.periodNumber === 0 ? 'ZERO' : `P${period.periodNumber}`}
                     </span>
@@ -601,14 +591,6 @@ export const TimetableModule: React.FC = () => {
                     const alloc: SubjectAllocation = period.allocations[st];
                     const isUnassigned = alloc.unassigned;
                     const isFree = alloc.isFree || alloc.subject.toLowerCase() === 'free';
-                    const showTeacher =
-                      !isFree &&
-                      Boolean(
-                        alloc.teacher &&
-                          alloc.teacher.trim() !== '' &&
-                          alloc.teacher !== '—' &&
-                          alloc.teacher !== 'Unconfirmed'
-                      );
 
                     let weekdayVariationNote: string | null = null;
                     if (period.periodNumber === 3 && st === 'HUMANITIES') {
@@ -629,7 +611,7 @@ export const TimetableModule: React.FC = () => {
                     return (
                       <div
                         key={st}
-                        className={`p-3 rounded-lg border text-left transition ${
+                        className={`p-3 rounded-lg border text-left transition min-w-0 ${
                           isUnassigned
                             ? 'bg-[#0b0d0e]/60 border-[#2c3339] text-[#9c968a]'
                             : isFree
@@ -653,21 +635,6 @@ export const TimetableModule: React.FC = () => {
                         <div className="font-hud font-bold text-sm text-[#f3efe6] truncate" title={isFree ? 'Free' : alloc.subject}>
                           {isFree ? 'Free' : alloc.subject}
                         </div>
-
-                        {showTeacher && (
-                          <div className="text-xs text-[#9c968a] flex items-center gap-1 mt-1 truncate">
-                            <User className="w-3 h-3 text-[#789c80] shrink-0" />
-                            <span
-                              className={
-                                alloc.teacher === activeInCharge
-                                  ? 'font-semibold text-[#c9a24d]'
-                                  : 'text-[#e2dcd0]'
-                              }
-                            >
-                              {alloc.teacher}
-                            </span>
-                          </div>
-                        )}
 
                         {weekdayVariationNote && (
                           <div className="text-[10px] text-[#9c968a] font-mono-code mt-1 truncate" title={weekdayVariationNote}>

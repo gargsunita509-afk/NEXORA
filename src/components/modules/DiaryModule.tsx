@@ -375,11 +375,11 @@ export const DiaryModule: React.FC<DiaryModuleProps> = ({
               Restricted Staff Module
             </span>
             <h2 className="text-xl font-bold text-[#f3efe6]">
-              Teacher / In-Charge &amp; Developer Access Only
+              Staff / In-Charge &amp; Developer Access Only
             </h2>
             <p className="text-xs text-[#9c968a] leading-relaxed">
               The Protected Class Diary and document upload vault are restricted to authenticated{' '}
-              <strong className="text-[#e2dcd0]">Teacher / In-Charge</strong> and{' '}
+              <strong className="text-[#e2dcd0]">Staff / In-Charge</strong> and{' '}
               <strong className="text-[#e2dcd0]">Developer</strong> accounts. Students and unauthorized users are blocked from viewing or downloading protected diary records.
             </p>
           </div>
@@ -403,9 +403,9 @@ export const DiaryModule: React.FC<DiaryModuleProps> = ({
       {/* Header Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#2c3339]">
         <div>
-          <div className="flex items-center gap-2.5">
-            <BookMarked className="w-6 h-6 text-[#c9a24d]" />
-            <h2 className="text-2xl font-bold font-display tracking-tight text-[#f3efe6]">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+            <BookMarked className="w-6 h-6 text-[#c9a24d] shrink-0" />
+            <h2 className="text-xl sm:text-2xl font-bold font-display tracking-tight text-[#f3efe6]">
               Protected Digital Class Diary &amp; Vault
             </h2>
             <span className="px-2.5 py-0.5 rounded-md bg-[#1f4f39]/60 border border-[#789c80]/40 text-[#b6cfb9] text-[11px] font-mono">
@@ -689,7 +689,7 @@ export const DiaryModule: React.FC<DiaryModuleProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-[#e0be6f] mb-1">
-                Teacher Remarks
+                Staff Remarks
               </label>
               <textarea
                 value={remarks}
@@ -1101,7 +1101,7 @@ export const DiaryModule: React.FC<DiaryModuleProps> = ({
                     </span>
                     <span className="px-2 py-0.5 rounded bg-[#1f2428] text-[#e0be6f] font-mono">
                       {entry.authorRoleLabel ||
-                        (entry.authorRole === 'developer' ? 'Developer' : 'Teacher / In-Charge')}
+                        (entry.authorRole === 'developer' ? 'Developer' : 'Staff / In-Charge')}
                     </span>
                   </div>
                   <div className="font-mono">
@@ -1121,8 +1121,8 @@ export const DiaryModule: React.FC<DiaryModuleProps> = ({
 
       {/* Preview Before Publishing Modal */}
       {showPreviewModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-2xl rounded-2xl bg-[#111315] border border-[#c9a24d]/40 p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md">
+          <div className="w-full max-w-[calc(100vw-1rem)] sm:max-w-2xl rounded-2xl bg-[#111315] border border-[#c9a24d]/40 p-4 sm:p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#2c3339] pb-3">
               <div className="flex items-center gap-2">
                 <Eye className="w-5 h-5 text-[#c9a24d]" />
@@ -1229,8 +1229,8 @@ export const DiaryModule: React.FC<DiaryModuleProps> = ({
 
       {/* Delete Confirmation Modal */}
       {confirmDeleteEntry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-2xl bg-[#111315] border border-rose-500/40 p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md">
+          <div className="w-full max-w-[calc(100vw-1rem)] sm:max-w-md rounded-2xl bg-[#111315] border border-rose-500/40 p-5 sm:p-6 space-y-4">
             <div className="flex items-center gap-3 text-rose-400">
               <Trash2 className="w-6 h-6" />
               <h3 className="text-base font-bold text-[#f3efe6]">Delete Protected Diary Entry?</h3>
@@ -1264,8 +1264,8 @@ export const DiaryModule: React.FC<DiaryModuleProps> = ({
 
       {/* Protected Attachment Inline Preview Modal */}
       {previewAttachment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-          <div className="w-full max-w-3xl rounded-2xl bg-[#111315] border border-[#c9a24d]/40 overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md">
+          <div className="w-full max-w-[calc(100vw-1rem)] sm:max-w-3xl rounded-2xl bg-[#111315] border border-[#c9a24d]/40 overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-4 border-b border-[#2c3339] flex items-center justify-between">
               <div>
                 <h4 className="text-sm font-bold text-[#f3efe6]">

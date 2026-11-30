@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
     <script>
       (function() {
         if (typeof window === 'undefined') return;
@@ -82,9 +82,9 @@
       })();
     </script>
     <title>NEXORA — THE ABHINAV SCHOOL</title>
-    <meta name="description" content="NEXORA Smart-Board Classroom Operating System for Class 11th at The Abhinav School, led by Class In-Charge Diksha Mam. Includes live Winter & Summer timetables, digital sketchboard, persistent daily diary, quiz arena, NEXSOLVE AI, scientific calculator, activities, and student showcase." />
+    <meta name="description" content="NEXORA Smart-Board Classroom Operating System for Class 11th at The Abhinav School. Includes live Winter & Summer timetables, digital sketchboard, persistent daily diary, quiz arena, NEXSOLVE AI, scientific calculator, activities, and student showcase." />
     <meta property="og:title" content="NEXORA — THE ABHINAV SCHOOL" />
-    <meta property="og:description" content="NEXORA Smart-Board Classroom Operating System for Class 11th at The Abhinav School, led by Class In-Charge Diksha Mam." />
+    <meta property="og:description" content="NEXORA Smart-Board Classroom Operating System for Class 11th at The Abhinav School." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#050507" />
@@ -99,7 +99,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-[#050507] text-[#f3efe6] antialiased selection:bg-[#c9a24d] selection:text-[#050507] min-h-screen overflow-x-hidden">
+  <body class="bg-[var(--nexora-bg,#050507)] text-[var(--nexora-text-primary,#f3efe6)] antialiased selection:bg-[var(--nexora-accent,#c9a24d)] selection:text-[var(--nexora-on-accent,#050507)] min-h-[100dvh] w-full max-w-full overflow-x-clip">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

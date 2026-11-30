@@ -98,9 +98,9 @@ export const ClassIntroModule: React.FC<ClassIntroModuleProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center flex-wrap gap-2">
+        <div className="flex items-center flex-wrap gap-2 max-w-full">
           {/* Stream Filter Pills */}
-          <div className="flex items-center gap-1 bg-[#111315] border border-[#2c3339] p-1 rounded-xl overflow-x-auto">
+          <div className="flex items-center flex-wrap gap-1 bg-[#111315] border border-[#2c3339] p-1 rounded-xl max-w-full">
             {(['ALL', 'PCM', 'PCB', 'HUMANITIES', 'COMMERCE'] as (StreamType | 'ALL')[]).map((st) => (
               <button
                 key={st}
@@ -175,7 +175,7 @@ export const ClassIntroModule: React.FC<ClassIntroModuleProps> = ({
       {/* Glowing Divider & Instructions */}
       <div className="relative flex flex-col items-center justify-center py-2">
         <div className="w-full h-px bg-gradient-to-r from-transparent via-[#c9a24d]/45 to-transparent" />
-        <span className="bg-[#050507] px-4 text-xs font-hud font-bold text-[#e0be6f] uppercase tracking-widest border border-[#c9a24d]/35 rounded-full py-0.5">
+        <span className="bg-[#050507] px-3 sm:px-4 text-[11px] sm:text-xs font-hud font-bold text-[#e0be6f] uppercase tracking-wider sm:tracking-widest border border-[#c9a24d]/35 rounded-xl py-1 text-center max-w-full">
           ALL STUDENTS ({students.length}) • CLICK ANY STUDENT TO VIEW PROFILE
         </span>
       </div>

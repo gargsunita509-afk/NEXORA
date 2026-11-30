@@ -1,14 +1,14 @@
 {
   "version": "1.8.3",
   "versionCode": 11,
-  "releaseDate": "2026-10-30",
+  "releaseDate": "2026-11-30",
   "minSupportedVersion": "1.0.0",
   "apkUrl": "/downloads/nexora-release.apk",
   "versionedApkUrl": "/downloads/nexora-v1.8.3.apk",
-  "apkSize": "5429K",
-  "sha256": "222c1c4b1034269210a3420487429aeeebe48bb3292193f7e96577d76d57e780",
+  "apkSize": "3616K",
+  "sha256": "c79d76a6b2222fe6bd3ddcf1813bb53ecf7318bb91e93f4d15fc61639ffe162b",
   "packageName": "com.theabhinavschool.nexora",
   "appName": "NEXORA",
-  "releaseNotes": "NEXORA v1.8.3 Production Release: Futuristic Radial-Orbital Command Center with live deployment animation, 9 radial feature nodes, full-screen module navigation, and mobile Smart Board Landscape Mode.",
+  "releaseNotes": "NEXORA v1.7.0 Production Release: Default WINTER TIMETABLE with instant SUMMER TIMETABLE switcher, 1-page A4 landscape PDF & Print export, Theme Studio, mobile responsive APK header, and Android APK native PDF download bridge.",
   "platform": "android"
 }

@@ -149,7 +149,7 @@ export const WelcomeAnimation: React.FC<WelcomeAnimationProps> = ({ onComplete }
         </div>
 
         <h1
-          className="font-hud font-extrabold tracking-[0.24em] text-[#f3efe6] text-4xl sm:text-6xl uppercase"
+          className="font-hud font-extrabold tracking-[0.16em] sm:tracking-[0.24em] text-[#f3efe6] text-3xl sm:text-6xl uppercase px-4"
           style={{
             textShadow: '0 4px 24px rgba(201, 162, 77, 0.35), 0 0 40px rgba(45, 106, 79, 0.35)',
           }}
@@ -158,18 +158,18 @@ export const WelcomeAnimation: React.FC<WelcomeAnimationProps> = ({ onComplete }
         </h1>
 
         <div
-          className="transition-all duration-400 ease-out mt-3"
+          className="transition-all duration-400 ease-out mt-3 px-4 max-w-full"
           style={{
             opacity: isDocking ? 0 : 1,
             transform: isDocking ? 'translateY(12px) scale(0.95)' : 'translateY(0) scale(1)',
             pointerEvents: isDocking ? 'none' : 'auto',
           }}
         >
-          <p className="font-hud text-base sm:text-xl text-[#e2dcd0] font-medium tracking-[0.16em]">
+          <p className="font-hud text-sm sm:text-xl text-[#e2dcd0] font-medium tracking-[0.12em] sm:tracking-[0.16em]">
             “A New Beginning of Life”
           </p>
 
-          <p className="font-mono-code uppercase font-semibold tracking-[0.28em] text-[#c9a24d] text-xs mt-2 opacity-90">
+          <p className="font-mono-code uppercase font-semibold tracking-[0.16em] sm:tracking-[0.28em] text-[#c9a24d] text-[10px] sm:text-xs mt-2 opacity-90">
             CLASS 11 COMMAND CENTER • THE ABHINAV SCHOOL
           </p>
         </div>

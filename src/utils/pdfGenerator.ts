@@ -826,7 +826,7 @@ export function buildTimetablePdfDocument(version?: TimetableVersion | 'current'
   doc.setFontSize(7.5);
   doc.setTextColor(201, 194, 182);
   doc.text(
-    `Class In-Charge: ${activeInCharge}   |   Academic Session: 2026–2027   |   Hours: ${meta.hoursLabel}   |   Monday to Saturday`,
+    `Academic Session: 2026–2027   |   Hours: ${meta.hoursLabel}   |   Monday to Saturday`,
     marginX + 3,
     16.5
   );
@@ -1007,7 +1007,7 @@ export function buildTimetablePdfDocument(version?: TimetableVersion | 'current'
     drawSpanningRow(
       'Zero Lecture',
       '8:20 AM – 8:30 AM',
-      `Class Meeting, Attendance & Morning Announcements — ${activeInCharge} (All Streams)`,
+      'Class Meeting, Attendance & Morning Announcements (All Streams)',
       9,
       [241, 245, 249]
     );
@@ -1023,20 +1023,20 @@ export function buildTimetablePdfDocument(version?: TimetableVersion | 'current'
     drawStreamRow(
       'First Lecture',
       '9:00 AM – 9:40 AM',
-      { subject: 'Physics', teacher: 'Diksha Mam' },
-      { subject: 'Physics', teacher: 'Diksha Mam' },
+      { subject: 'Physics' },
+      { subject: 'Physics' },
       { subject: 'Free' },
-      { subject: 'Business Studies', teacher: 'Parul Mam' },
+      { subject: 'Business Studies' },
       11
     );
 
     drawStreamRow(
       'Second Lecture',
       '9:40 AM – 10:20 AM',
-      { subject: 'English', teacher: 'Nancy Mam' },
-      { subject: 'English', teacher: 'Nancy Mam' },
-      { subject: 'English', teacher: 'Nancy Mam' },
-      { subject: 'English', teacher: 'Nancy Mam' },
+      { subject: 'English' },
+      { subject: 'English' },
+      { subject: 'English' },
+      { subject: 'English' },
       11
     );
 
@@ -1056,17 +1056,16 @@ export function buildTimetablePdfDocument(version?: TimetableVersion | 'current'
       {
         subject: '[M-W] Political Science',
         secondLine: '[Th-S] History',
-        teacher: 'Ritu Mam',
       },
-      { subject: 'Accountancy', teacher: 'Alka Mam' },
+      { subject: 'Accountancy' },
       12
     );
 
     drawStreamRow(
       'Fourth Lecture',
       '11:10 AM – 11:50 AM',
-      { subject: 'Mathematics', teacher: 'Anita Mam' },
-      { subject: 'Biology', teacher: 'Shalini Mam' },
+      { subject: 'Mathematics' },
+      { subject: 'Biology' },
       { subject: 'Free' },
       { subject: 'Free' },
       11
@@ -1085,8 +1084,8 @@ export function buildTimetablePdfDocument(version?: TimetableVersion | 'current'
       '12:15 PM – 12:55 PM',
       { subject: 'Free' },
       { subject: 'Free' },
-      { subject: 'Economics', teacher: 'Alka Mam' },
-      { subject: 'Economics', teacher: 'Alka Mam' },
+      { subject: 'Economics' },
+      { subject: 'Economics' },
       12
     );
 
@@ -1128,7 +1127,7 @@ export function buildTimetablePdfDocument(version?: TimetableVersion | 'current'
     drawSpanningRow(
       'Zero Lecture',
       '8:20 AM – 8:30 AM',
-      `Class Meeting, Attendance & Morning Announcements — ${activeInCharge} (All Streams)`,
+      'Class Meeting, Attendance & Morning Announcements (All Streams)',
       9,
       [241, 245, 249]
     );
@@ -1136,20 +1135,20 @@ export function buildTimetablePdfDocument(version?: TimetableVersion | 'current'
     drawStreamRow(
       'First Lecture',
       '8:30 AM – 9:10 AM',
-      { subject: 'Physics', teacher: 'Diksha Mam' },
-      { subject: 'Physics', teacher: 'Diksha Mam' },
+      { subject: 'Physics' },
+      { subject: 'Physics' },
       { subject: 'Free' },
-      { subject: 'Business Studies', teacher: 'Parul Mam' },
+      { subject: 'Business Studies' },
       11
     );
 
     drawStreamRow(
       'Second Lecture',
       '9:10 AM – 9:50 AM',
-      { subject: 'English', teacher: 'Nancy Mam' },
-      { subject: 'English', teacher: 'Nancy Mam' },
-      { subject: 'English', teacher: 'Nancy Mam' },
-      { subject: 'English', teacher: 'Nancy Mam' },
+      { subject: 'English' },
+      { subject: 'English' },
+      { subject: 'English' },
+      { subject: 'English' },
       11
     );
 
@@ -1169,17 +1168,16 @@ export function buildTimetablePdfDocument(version?: TimetableVersion | 'current'
       {
         subject: '[M-W] Political Science',
         secondLine: '[Th-S] History',
-        teacher: 'Ritu Mam',
       },
-      { subject: 'Accountancy', teacher: 'Alka Mam' },
+      { subject: 'Accountancy' },
       12
     );
 
     drawStreamRow(
       'Fourth Lecture',
       '10:40 AM – 11:20 AM',
-      { subject: 'Mathematics', teacher: 'Anita Mam' },
-      { subject: 'Biology', teacher: 'Shalini Mam' },
+      { subject: 'Mathematics' },
+      { subject: 'Biology' },
       { subject: 'Free' },
       { subject: 'Free' },
       11
@@ -1198,8 +1196,8 @@ export function buildTimetablePdfDocument(version?: TimetableVersion | 'current'
       '11:45 AM – 12:25 PM',
       { subject: '[M-W] Physics', secondLine: '[Th-S] Chemistry' },
       { subject: '[M-W] Physics', secondLine: '[Th-S] Chemistry' },
-      { subject: 'Economics', teacher: 'Alka Mam' },
-      { subject: 'Economics', teacher: 'Alka Mam' },
+      { subject: 'Economics' },
+      { subject: 'Economics' },
       12
     );
 

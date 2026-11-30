@@ -399,7 +399,7 @@ export const QuizArenaModule: React.FC = () => {
         difficulty: quizToRegen.difficulty || 'Medium',
         questionType: quizToRegen.questionType || 'mixed',
         instructions: quizToRegen.instructions || '',
-        teacherName: quizToRegen.createdBy || 'Diksha Mam',
+        teacherName: '',
         recentQuestions: recentItems.slice(-40),
         generationNonce: `${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
         assignedStudentIds: quizToRegen.assignedStudentIds,
@@ -727,8 +727,8 @@ export const QuizArenaModule: React.FC = () => {
         </div>
 
         {/* Tab switcher */}
-        <div className="flex items-center gap-2">
-          <div className="flex items-center p-1 rounded-xl bg-[#111315] border border-[#2c3339] overflow-x-auto">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+          <div className="flex flex-wrap items-center p-1 rounded-xl bg-[#111315] border border-[#2c3339] gap-1 max-w-full">
             <button
               onClick={() => {
                 audioFX.playClick();
@@ -754,7 +754,7 @@ export const QuizArenaModule: React.FC = () => {
               }`}
             >
               <Sparkles className={`w-3.5 h-3.5 ${activeTab === 'teacher_studio' ? 'text-[#050507]' : 'text-[#c9a24d]'}`} />
-              <span>TEACHER GENERATOR</span>
+              <span>QUIZ &amp; PAPER STUDIO</span>
             </button>
             <button
               onClick={() => {
@@ -976,10 +976,10 @@ export const QuizArenaModule: React.FC = () => {
                     setActiveTab('teacher_studio');
                   }}
                   className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#1f2428] border border-[#c9a24d]/40 hover:border-[#e0be6f] text-[#e0be6f] hover:text-[#f3efe6] font-hud text-xs font-bold transition cursor-pointer"
-                  title="Open Teacher AI Quiz Studio"
+                  title="Open AI Quiz & Paper Studio"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#c9a24d]" />
-                  <span>TEACHER STUDIO</span>
+                  <span>QUIZ STUDIO</span>
                 </button>
 
                 <button
@@ -1227,7 +1227,7 @@ export const QuizArenaModule: React.FC = () => {
                       <span>
                         {showSubjectiveSolution
                           ? 'HIDE MARKING SCHEME'
-                          : 'VIEW TEACHER MARKING SCHEME & RUBRIC'}
+                          : 'VIEW MARKING SCHEME & RUBRIC'}
                       </span>
                     </button>
                   </div>
@@ -1626,7 +1626,7 @@ export const QuizArenaModule: React.FC = () => {
                               </span>
                               {quiz.source === 'teacher' ? (
                                 <span className="px-2 py-0.5 rounded bg-[#c9a24d]/15 border border-[#c9a24d]/40 text-[#e0be6f] text-[9px] font-mono-code font-bold flex items-center gap-1">
-                                  <Sparkles className="w-2.5 h-2.5 text-[#e0be6f]" /> TEACHER ({quiz.createdBy || 'Class 11'})
+                                  <Sparkles className="w-2.5 h-2.5 text-[#e0be6f]" /> STUDIO QUIZ
                                 </span>
                               ) : isAi ? (
                                 <span className="px-2 py-0.5 rounded bg-[#153929]/70 border border-[#789c80]/40 text-[#9ab8a0] text-[9px] font-mono-code font-bold flex items-center gap-1">

@@ -134,10 +134,10 @@ export function createWinterDaySchedule(day: DayOfWeek): Period[] {
       endTime: '08:30',
       notes: 'Class meeting, attendance & morning announcements',
       allocations: {
-        PCM: { subject: 'Class Meeting & Announcements', teacher: 'Diksha Mam' },
-        PCB: { subject: 'Class Meeting & Announcements', teacher: 'Diksha Mam' },
-        HUMANITIES: { subject: 'Class Meeting & Announcements', teacher: 'Diksha Mam' },
-        COMMERCE: { subject: 'Class Meeting & Announcements', teacher: 'Diksha Mam' },
+        PCM: { subject: 'Class Meeting & Announcements' },
+        PCB: { subject: 'Class Meeting & Announcements' },
+        HUMANITIES: { subject: 'Class Meeting & Announcements' },
+        COMMERCE: { subject: 'Class Meeting & Announcements' },
       },
     },
 
@@ -168,9 +168,9 @@ export function createWinterDaySchedule(day: DayOfWeek): Period[] {
       startTime: '09:00',
       endTime: '09:40',
       allocations: {
-        PCM: { subject: 'Physics', teacher: 'Diksha Mam' },
-        PCB: { subject: 'Physics', teacher: 'Diksha Mam' },
-        COMMERCE: { subject: 'Business Studies', teacher: 'Parul Mam' },
+        PCM: { subject: 'Physics' },
+        PCB: { subject: 'Physics' },
+        COMMERCE: { subject: 'Business Studies' },
         HUMANITIES: { subject: 'Free', isFree: true },
       },
     },
@@ -183,10 +183,10 @@ export function createWinterDaySchedule(day: DayOfWeek): Period[] {
       startTime: '09:40',
       endTime: '10:20',
       allocations: {
-        PCM: { subject: 'English', teacher: 'Nancy Mam' },
-        PCB: { subject: 'English', teacher: 'Nancy Mam' },
-        COMMERCE: { subject: 'English', teacher: 'Nancy Mam' },
-        HUMANITIES: { subject: 'English', teacher: 'Nancy Mam' },
+        PCM: { subject: 'English' },
+        PCB: { subject: 'English' },
+        COMMERCE: { subject: 'English' },
+        HUMANITIES: { subject: 'English' },
       },
     },
 
@@ -214,12 +214,12 @@ export function createWinterDaySchedule(day: DayOfWeek): Period[] {
       startTime: '10:30',
       endTime: '11:10',
       allocations: {
-        PCM: { subject: 'Chemistry', teacher: '' },
-        PCB: { subject: 'Chemistry', teacher: '' },
-        COMMERCE: { subject: 'Accountancy', teacher: 'Alka Mam' },
+        PCM: { subject: 'Chemistry' },
+        PCB: { subject: 'Chemistry' },
+        COMMERCE: { subject: 'Accountancy' },
         HUMANITIES: isFirstHalfOfWeek
-          ? { subject: 'Political Science', teacher: 'Ritu Mam' }
-          : { subject: 'History', teacher: 'Ritu Mam' },
+          ? { subject: 'Political Science' }
+          : { subject: 'History' },
       },
     },
 
@@ -231,8 +231,8 @@ export function createWinterDaySchedule(day: DayOfWeek): Period[] {
       startTime: '11:10',
       endTime: '11:50',
       allocations: {
-        PCM: { subject: 'Mathematics', teacher: 'Anita Mam' },
-        PCB: { subject: 'Biology', teacher: 'Shalini Mam' },
+        PCM: { subject: 'Mathematics' },
+        PCB: { subject: 'Biology' },
         COMMERCE: { subject: 'Free', isFree: true },
         HUMANITIES: { subject: 'Free', isFree: true },
       },
@@ -264,8 +264,8 @@ export function createWinterDaySchedule(day: DayOfWeek): Period[] {
       allocations: {
         PCM: { subject: 'Free', isFree: true },
         PCB: { subject: 'Free', isFree: true },
-        COMMERCE: { subject: 'Economics', teacher: 'Alka Mam' },
-        HUMANITIES: { subject: 'Economics', teacher: 'Alka Mam' },
+        COMMERCE: { subject: 'Economics' },
+        HUMANITIES: { subject: 'Economics' },
       },
     },
 
@@ -311,7 +311,6 @@ export function createWinterDaySchedule(day: DayOfWeek): Period[] {
 
 /**
  * SUMMER CLASS 11 TIMETABLE (Preserved 7:30 AM – 2:00 PM schedule)
- * Class In-Charge: Diksha Mam
  */
 export function createSummerDaySchedule(day: DayOfWeek): Period[] {
   const isFirstHalfOfWeek = day === 'Monday' || day === 'Tuesday' || day === 'Wednesday';
@@ -364,10 +363,10 @@ export function createSummerDaySchedule(day: DayOfWeek): Period[] {
       endTime: '08:30',
       notes: 'Class meeting, attendance & morning announcements',
       allocations: {
-        PCM: { subject: 'Class Meeting & Announcements', teacher: 'Diksha Mam' },
-        PCB: { subject: 'Class Meeting & Announcements', teacher: 'Diksha Mam' },
-        HUMANITIES: { subject: 'Class Meeting & Announcements', teacher: 'Diksha Mam' },
-        COMMERCE: { subject: 'Class Meeting & Announcements', teacher: 'Diksha Mam' },
+        PCM: { subject: 'Class Meeting & Announcements' },
+        PCB: { subject: 'Class Meeting & Announcements' },
+        HUMANITIES: { subject: 'Class Meeting & Announcements' },
+        COMMERCE: { subject: 'Class Meeting & Announcements' },
       },
     },
 
@@ -379,9 +378,9 @@ export function createSummerDaySchedule(day: DayOfWeek): Period[] {
       startTime: '08:30',
       endTime: '09:10',
       allocations: {
-        PCM: { subject: 'Physics', teacher: 'Diksha Mam' },
-        PCB: { subject: 'Physics', teacher: 'Diksha Mam' },
-        COMMERCE: { subject: 'Business Studies', teacher: 'Parul Mam' },
+        PCM: { subject: 'Physics' },
+        PCB: { subject: 'Physics' },
+        COMMERCE: { subject: 'Business Studies' },
         HUMANITIES: { subject: 'Free', isFree: true },
       },
     },
@@ -394,10 +393,10 @@ export function createSummerDaySchedule(day: DayOfWeek): Period[] {
       startTime: '09:10',
       endTime: '09:50',
       allocations: {
-        PCM: { subject: 'English', teacher: 'Nancy Mam' },
-        PCB: { subject: 'English', teacher: 'Nancy Mam' },
-        COMMERCE: { subject: 'English', teacher: 'Nancy Mam' },
-        HUMANITIES: { subject: 'English', teacher: 'Nancy Mam' },
+        PCM: { subject: 'English' },
+        PCB: { subject: 'English' },
+        COMMERCE: { subject: 'English' },
+        HUMANITIES: { subject: 'English' },
       },
     },
 
@@ -425,12 +424,12 @@ export function createSummerDaySchedule(day: DayOfWeek): Period[] {
       startTime: '10:00',
       endTime: '10:40',
       allocations: {
-        PCM: { subject: 'Chemistry', teacher: '' },
-        PCB: { subject: 'Chemistry', teacher: '' },
-        COMMERCE: { subject: 'Accountancy', teacher: 'Alka Mam' },
+        PCM: { subject: 'Chemistry' },
+        PCB: { subject: 'Chemistry' },
+        COMMERCE: { subject: 'Accountancy' },
         HUMANITIES: isFirstHalfOfWeek
-          ? { subject: 'Political Science', teacher: 'Ritu Mam' }
-          : { subject: 'History', teacher: 'Ritu Mam' },
+          ? { subject: 'Political Science' }
+          : { subject: 'History' },
       },
     },
 
@@ -442,8 +441,8 @@ export function createSummerDaySchedule(day: DayOfWeek): Period[] {
       startTime: '10:40',
       endTime: '11:20',
       allocations: {
-        PCM: { subject: 'Mathematics', teacher: 'Anita Mam' },
-        PCB: { subject: 'Biology', teacher: 'Shalini Mam' },
+        PCM: { subject: 'Mathematics' },
+        PCB: { subject: 'Biology' },
         COMMERCE: { subject: 'Free', isFree: true },
         HUMANITIES: { subject: 'Free', isFree: true },
       },
@@ -475,8 +474,8 @@ export function createSummerDaySchedule(day: DayOfWeek): Period[] {
       allocations: {
         PCM: isFirstHalfOfWeek ? { subject: 'Physics' } : { subject: 'Chemistry' },
         PCB: isFirstHalfOfWeek ? { subject: 'Physics' } : { subject: 'Chemistry' },
-        COMMERCE: { subject: 'Economics', teacher: 'Alka Mam' },
-        HUMANITIES: { subject: 'Economics', teacher: 'Alka Mam' },
+        COMMERCE: { subject: 'Economics' },
+        HUMANITIES: { subject: 'Economics' },
       },
     },
 

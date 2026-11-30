@@ -87,7 +87,7 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
       throw new Error(`Expected Winter School Entry Time 08:00 - 08:20, got ${resEntry.current.startTime} - ${resEntry.current.endTime}`);
     }
 
-    // 2. 08:25 AM -> Zero Lecture (08:20 AM to 08:30 AM, Diksha Mam)
+    // 2. 08:25 AM -> Zero Lecture (08:20 AM to 08:30 AM)
     const resZero = getCurrentAndNextPeriod(mondaySchedule, 8 * 60 + 25);
     if (!resZero.current || resZero.current.periodNumber !== 0) {
       throw new Error('Expected Winter Zero Lecture at 8:25 AM');
@@ -106,14 +106,14 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
     const monL1 = getCurrentAndNextPeriod(mondaySchedule, 9 * 60 + 15).current;
     if (!monL1 || monL1.periodNumber !== 1) throw new Error('Expected Winter First Lecture on Monday');
     if (monL1.startTime !== '09:00' || monL1.endTime !== '09:40') throw new Error('Winter First Lecture timing mismatch');
-    if (monL1.allocations.PCM.subject !== 'Physics' || monL1.allocations.PCM.teacher !== 'Diksha Mam') {
-      throw new Error('Expected Winter First Lecture PCM to be Physics (Diksha Mam)');
+    if (monL1.allocations.PCM.subject !== 'Physics' || monL1.allocations.PCM.teacher) {
+      throw new Error('Expected Winter First Lecture PCM to be Physics with no teacher name');
     }
-    if (monL1.allocations.PCB.subject !== 'Physics' || monL1.allocations.PCB.teacher !== 'Diksha Mam') {
-      throw new Error('Expected Winter First Lecture PCB to be Physics (Diksha Mam)');
+    if (monL1.allocations.PCB.subject !== 'Physics' || monL1.allocations.PCB.teacher) {
+      throw new Error('Expected Winter First Lecture PCB to be Physics with no teacher name');
     }
-    if (monL1.allocations.COMMERCE.subject !== 'Business Studies' || monL1.allocations.COMMERCE.teacher !== 'Parul Mam') {
-      throw new Error('Expected Winter First Lecture Commerce to be Business Studies (Parul Mam)');
+    if (monL1.allocations.COMMERCE.subject !== 'Business Studies' || monL1.allocations.COMMERCE.teacher) {
+      throw new Error('Expected Winter First Lecture Commerce to be Business Studies with no teacher name');
     }
     if (monL1.allocations.HUMANITIES.subject !== 'Free' || !monL1.allocations.HUMANITIES.isFree || monL1.allocations.HUMANITIES.teacher) {
       throw new Error('Expected Winter First Lecture Humanities to be Free with no teacher');
@@ -124,8 +124,8 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
     if (!monL2 || monL2.periodNumber !== 2) throw new Error('Expected Winter Second Lecture on Monday');
     const streams: ('PCM' | 'PCB' | 'HUMANITIES' | 'COMMERCE')[] = ['PCM', 'PCB', 'HUMANITIES', 'COMMERCE'];
     for (const st of streams) {
-      if (monL2.allocations[st].subject !== 'English' || monL2.allocations[st].teacher !== 'Nancy Mam') {
-        throw new Error(`Expected Winter Second Lecture ${st} to be English (Nancy Mam)`);
+      if (monL2.allocations[st].subject !== 'English' || monL2.allocations[st].teacher) {
+        throw new Error(`Expected Winter Second Lecture ${st} to be English with no teacher name`);
       }
     }
 
@@ -147,24 +147,24 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
     if (monL3.allocations.PCB.subject !== 'Chemistry' || Boolean(monL3.allocations.PCB.teacher)) {
       throw new Error('Expected Winter Third Lecture PCB to be Chemistry with blank teacher');
     }
-    if (monL3.allocations.COMMERCE.subject !== 'Accountancy' || monL3.allocations.COMMERCE.teacher !== 'Alka Mam') {
-      throw new Error('Expected Winter Third Lecture Commerce to be Accountancy (Alka Mam)');
+    if (monL3.allocations.COMMERCE.subject !== 'Accountancy' || monL3.allocations.COMMERCE.teacher) {
+      throw new Error('Expected Winter Third Lecture Commerce to be Accountancy with no teacher name');
     }
-    if (monL3.allocations.HUMANITIES.subject !== 'Political Science' || monL3.allocations.HUMANITIES.teacher !== 'Ritu Mam') {
-      throw new Error('Expected Winter Mon-Wed Third Lecture Humanities to be Political Science (Ritu Mam)');
+    if (monL3.allocations.HUMANITIES.subject !== 'Political Science' || monL3.allocations.HUMANITIES.teacher) {
+      throw new Error('Expected Winter Mon-Wed Third Lecture Humanities to be Political Science with no teacher name');
     }
-    if (thuL3.allocations.HUMANITIES.subject !== 'History' || thuL3.allocations.HUMANITIES.teacher !== 'Ritu Mam') {
-      throw new Error('Expected Winter Thu-Sat Third Lecture Humanities to be History (Ritu Mam)');
+    if (thuL3.allocations.HUMANITIES.subject !== 'History' || thuL3.allocations.HUMANITIES.teacher) {
+      throw new Error('Expected Winter Thu-Sat Third Lecture Humanities to be History with no teacher name');
     }
 
     // --- WINTER TIMETABLE: FOURTH LECTURE (11:10 AM – 11:50 AM) ---
     const monL4 = getCurrentAndNextPeriod(mondaySchedule, 11 * 60 + 25).current;
     if (!monL4 || monL4.periodNumber !== 4) throw new Error('Expected Winter Fourth Lecture on Monday');
-    if (monL4.allocations.PCM.subject !== 'Mathematics' || monL4.allocations.PCM.teacher !== 'Anita Mam') {
-      throw new Error('Expected Winter Fourth Lecture PCM to be Mathematics (Anita Mam)');
+    if (monL4.allocations.PCM.subject !== 'Mathematics' || monL4.allocations.PCM.teacher) {
+      throw new Error('Expected Winter Fourth Lecture PCM to be Mathematics with no teacher name');
     }
-    if (monL4.allocations.PCB.subject !== 'Biology' || monL4.allocations.PCB.teacher !== 'Shalini Mam') {
-      throw new Error('Expected Winter Fourth Lecture PCB to be Biology (Shalini Mam)');
+    if (monL4.allocations.PCB.subject !== 'Biology' || monL4.allocations.PCB.teacher) {
+      throw new Error('Expected Winter Fourth Lecture PCB to be Biology with no teacher name');
     }
     for (const freeSt of ['COMMERCE', 'HUMANITIES'] as const) {
       if (monL4.allocations[freeSt].subject !== 'Free' || !monL4.allocations[freeSt].isFree || monL4.allocations[freeSt].teacher) {
@@ -183,11 +183,11 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
     if (monL5.allocations.PCB.subject !== 'Free' || !monL5.allocations.PCB.isFree || monL5.allocations.PCB.teacher) {
       throw new Error('Expected Winter Fifth Lecture PCB to be Free');
     }
-    if (monL5.allocations.COMMERCE.subject !== 'Economics' || monL5.allocations.COMMERCE.teacher !== 'Alka Mam') {
-      throw new Error('Expected Winter Fifth Lecture Commerce to be Economics (Alka Mam)');
+    if (monL5.allocations.COMMERCE.subject !== 'Economics' || monL5.allocations.COMMERCE.teacher) {
+      throw new Error('Expected Winter Fifth Lecture Commerce to be Economics with no teacher name');
     }
-    if (monL5.allocations.HUMANITIES.subject !== 'Economics' || monL5.allocations.HUMANITIES.teacher !== 'Alka Mam') {
-      throw new Error('Expected Winter Fifth Lecture Humanities to be Economics (Alka Mam)');
+    if (monL5.allocations.HUMANITIES.subject !== 'Economics' || monL5.allocations.HUMANITIES.teacher) {
+      throw new Error('Expected Winter Fifth Lecture Humanities to be Economics with no teacher name');
     }
 
     // --- WINTER TIMETABLE: SIXTH LECTURE (12:55 PM – 1:35 PM) ---
@@ -310,7 +310,7 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
       subject: 'Physics',
       type: 'Homework',
       targetStream: 'PCM',
-      authorName: 'Alka Mam',
+      authorName: 'Class 11 Faculty',
       title: 'Class 11 Test Entry',
       content: 'Physics kinematics formulas practiced.',
       homework: 'NCERT Ch 3 exercises 1 to 10',
@@ -344,7 +344,7 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
       subject: 'Chemistry',
       type: 'Homework',
       targetStream: 'ALL',
-      authorName: 'Alka Mam',
+      authorName: 'Class 11 Faculty',
       title: 'Yesterday Archive',
       content: 'Chemistry lab experiment',
       homework: 'Complete lab report',
@@ -828,7 +828,7 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
     pcmStudents.forEach((s, idx) => {
       records[s.id] = idx < 4 ? 'present' : 'absent';
     });
-    storage.saveBulkAttendance(testDate, records, 'Alka Mam');
+    storage.saveBulkAttendance(testDate, records, 'Class 11 Faculty');
 
     const recordedCheck = storage.getPresentStudents(testDate, 'PCM');
     if (!recordedCheck.configured) {
@@ -1949,7 +1949,7 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
           generalInstructions: ['All questions are compulsory.'],
         },
         instructions: 'NCERT Exemplar Based, Formula & Derivation Concepts',
-        teacherName: 'Diksha Mam',
+        teacherName: '',
         assignedStudentIds: ['std-1', 'std-2', 'std-3'],
         assignedStudentNames: ['Vansh', 'Keshav', 'Dikshit'],
         assignmentMode: 'all_in_stream',
@@ -2465,41 +2465,17 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
     }
   });
 
-  // 45. AUTHORITATIVE SUBJECT-TO-TEACHER MAPPING & TEACHER DIRECTORY
-  await test(45, 'Subject-to-Teacher Mapping & Teacher In-Charge Directory', 'Teacher & Quiz', () => {
-    // 1. Verify all assigned subject mappings (Chemistry is intentionally blank until assigned)
-    const expectedMappings: Record<string, string> = {
-      Physics: 'Diksha Mam',
-      Mathematics: 'Anita Mam',
-      English: 'Nancy Mam',
-      Economics: 'Alka Mam',
-      'Political Science': 'Ritu Mam',
-      History: 'Ritu Mam',
-      'Business Studies': 'Alka Mam',
-      Accountancy: 'Alka Mam',
-      Biology: 'Shalini Mam',
-    };
-
-    for (const [subj, expectedTeacher] of Object.entries(expectedMappings)) {
-      const actual = SUBJECT_TO_TEACHER_MAPPING[subj];
-      if (actual !== expectedTeacher) {
-        throw new Error(`Mapping mismatch for "${subj}": expected "${expectedTeacher}", got "${actual}"`);
-      }
+  // 45. TEACHER-TO-SUBJECT PRIVACY SANITIZATION CHECK
+  await test(45, 'Global Teacher Name Removal & Cleared Teacher Directory', 'Teacher & Quiz', () => {
+    if (Object.keys(SUBJECT_TO_TEACHER_MAPPING).length !== 0) {
+      throw new Error(
+        `Expected SUBJECT_TO_TEACHER_MAPPING to be cleared globally, found keys: ${Object.keys(SUBJECT_TO_TEACHER_MAPPING).join(', ')}`
+      );
     }
-
-    if (SUBJECT_TO_TEACHER_MAPPING['Chemistry']) {
-      throw new Error(`Expected Chemistry teacher mapping to be blank/unassigned, got "${SUBJECT_TO_TEACHER_MAPPING['Chemistry']}"`);
-    }
-
-    // 2. Verify authoritative faculty list excludes removed Chemistry placeholder and retains core faculty
-    if (AUTHORITATIVE_TEACHER_LIST.some((t) => t.toLowerCase().includes('harshu'))) {
-      throw new Error('Removed placeholder Chemistry teacher should not appear in AUTHORITATIVE_TEACHER_LIST');
-    }
-    if (!AUTHORITATIVE_TEACHER_LIST.includes('Nancy Mam')) {
-      throw new Error('Nancy Mam is missing from AUTHORITATIVE_TEACHER_LIST');
-    }
-    if (!AUTHORITATIVE_TEACHER_LIST.includes('Diksha Mam') || !AUTHORITATIVE_TEACHER_LIST.includes('Anita Mam')) {
-      throw new Error('Core faculty missing from AUTHORITATIVE_TEACHER_LIST');
+    if (AUTHORITATIVE_TEACHER_LIST.length !== 0) {
+      throw new Error(
+        `Expected AUTHORITATIVE_TEACHER_LIST to be empty globally, found: ${AUTHORITATIVE_TEACHER_LIST.join(', ')}`
+      );
     }
   });
 
@@ -3362,11 +3338,11 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
           p1.startTime !== '09:00' ||
           p1.endTime !== '09:40' ||
           p1.allocations.PCM.subject !== 'Physics' ||
-          p1.allocations.PCM.teacher !== 'Diksha Mam' ||
+          Boolean(p1.allocations.PCM.teacher) ||
           p1.allocations.PCB.subject !== 'Physics' ||
-          p1.allocations.PCB.teacher !== 'Diksha Mam' ||
+          Boolean(p1.allocations.PCB.teacher) ||
           p1.allocations.COMMERCE.subject !== 'Business Studies' ||
-          p1.allocations.COMMERCE.teacher !== 'Parul Mam' ||
+          Boolean(p1.allocations.COMMERCE.teacher) ||
           p1.allocations.HUMANITIES.subject !== 'Free' ||
           !p1.allocations.HUMANITIES.isFree ||
           Boolean(p1.allocations.HUMANITIES.teacher)
@@ -3376,12 +3352,12 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
 
         // 2nd Lecture (09:40 - 10:20)
         for (const st of ['PCM', 'PCB', 'COMMERCE', 'HUMANITIES'] as const) {
-          if (p2.allocations[st].subject !== 'English' || p2.allocations[st].teacher !== 'Nancy Mam') {
+          if (p2.allocations[st].subject !== 'English' || Boolean(p2.allocations[st].teacher)) {
             throw new Error(`Winter 2nd Lecture ${st} mismatch on ${day}`);
           }
         }
 
-        // 3rd Lecture (10:30 - 11:10) — Chemistry teacher intentionally blank
+        // 3rd Lecture (10:30 - 11:10)
         const expectedHumP3 = isMonWed ? 'Political Science' : 'History';
         if (
           p3.allocations.PCM.subject !== 'Chemistry' ||
@@ -3389,9 +3365,9 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
           p3.allocations.PCB.subject !== 'Chemistry' ||
           Boolean(p3.allocations.PCB.teacher) ||
           p3.allocations.COMMERCE.subject !== 'Accountancy' ||
-          p3.allocations.COMMERCE.teacher !== 'Alka Mam' ||
+          Boolean(p3.allocations.COMMERCE.teacher) ||
           p3.allocations.HUMANITIES.subject !== expectedHumP3 ||
-          p3.allocations.HUMANITIES.teacher !== 'Ritu Mam'
+          Boolean(p3.allocations.HUMANITIES.teacher)
         ) {
           throw new Error(`Winter 3rd Lecture mismatch on ${day}`);
         }
@@ -3399,9 +3375,9 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
         // 4th Lecture (11:10 - 11:50)
         if (
           p4.allocations.PCM.subject !== 'Mathematics' ||
-          p4.allocations.PCM.teacher !== 'Anita Mam' ||
+          Boolean(p4.allocations.PCM.teacher) ||
           p4.allocations.PCB.subject !== 'Biology' ||
-          p4.allocations.PCB.teacher !== 'Shalini Mam' ||
+          Boolean(p4.allocations.PCB.teacher) ||
           p4.allocations.COMMERCE.subject !== 'Free' ||
           !p4.allocations.COMMERCE.isFree ||
           Boolean(p4.allocations.COMMERCE.teacher) ||
@@ -3419,9 +3395,9 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
           p5.allocations.PCB.subject !== 'Free' ||
           !p5.allocations.PCB.isFree ||
           p5.allocations.COMMERCE.subject !== 'Economics' ||
-          p5.allocations.COMMERCE.teacher !== 'Alka Mam' ||
+          Boolean(p5.allocations.COMMERCE.teacher) ||
           p5.allocations.HUMANITIES.subject !== 'Economics' ||
-          p5.allocations.HUMANITIES.teacher !== 'Alka Mam'
+          Boolean(p5.allocations.HUMANITIES.teacher)
         ) {
           throw new Error(`Winter 5th Lecture mismatch on ${day}`);
         }
@@ -3537,11 +3513,11 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
           throw new Error(`Summer Fourth Lecture timing mismatch on ${day}: ${sFourth?.startTime} - ${sFourth?.endTime}`);
         }
         for (const fourthPeriod of [wFourth, sFourth]) {
-          if (fourthPeriod.allocations.PCB.subject !== 'Biology' || fourthPeriod.allocations.PCB.teacher !== 'Shalini Mam') {
-            throw new Error(`Expected PCB 4th lecture on ${day} to be Biology (Shalini Mam), got ${fourthPeriod.allocations.PCB.subject}`);
+          if (fourthPeriod.allocations.PCB.subject !== 'Biology' || Boolean(fourthPeriod.allocations.PCB.teacher)) {
+            throw new Error(`Expected PCB 4th lecture on ${day} to be Biology with no teacher name, got ${fourthPeriod.allocations.PCB.subject}`);
           }
-          if (fourthPeriod.allocations.PCM.subject !== 'Mathematics' || fourthPeriod.allocations.PCM.teacher !== 'Anita Mam') {
-            throw new Error(`Expected PCM 4th lecture on ${day} to remain Mathematics (Anita Mam)`);
+          if (fourthPeriod.allocations.PCM.subject !== 'Mathematics' || Boolean(fourthPeriod.allocations.PCM.teacher)) {
+            throw new Error(`Expected PCM 4th lecture on ${day} to remain Mathematics with no teacher name`);
           }
           if (fourthPeriod.allocations.COMMERCE.subject !== 'Free' || fourthPeriod.allocations.HUMANITIES.subject !== 'Free') {
             throw new Error(`Expected Commerce and Humanities 4th lecture on ${day} to remain Free`);
@@ -3639,6 +3615,69 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
       const introCard = ALL_MODULE_CARDS.find((c) => c.id === 'intro');
       if (!introCard || introCard.title !== 'Class Showcase') {
         throw new Error('Class Showcase card is missing from Dashboard ALL_MODULE_CARDS');
+      }
+      if (CLASS_METADATA.classInCharge !== 'Diksha Mam') {
+        throw new Error(`Expected CLASS_METADATA.classInCharge to be Diksha Mam, got ${CLASS_METADATA.classInCharge}`);
+      }
+    }
+  );
+
+  // 57. ADVANCED THEME STUDIO PRESETS, COLOR CONVERSIONS & WCAG CONTRAST VALIDATION
+  await test(
+    57,
+    'Theme Studio Presets, HEX/RGB/HSL Conversions & WCAG 2.1 Contrast Safety',
+    'Theme & UI',
+    async () => {
+      const {
+        THEME_PRESETS,
+        DEFAULT_THEME_CONFIG,
+        hexToRgb,
+        rgbToHex,
+        hexToHsl,
+        hslToHex,
+        getContrastRatio,
+        ensureAccessibleTextColor,
+        themeService,
+      } = await import('../services/themeService');
+
+      if (THEME_PRESETS.length !== 9) {
+        throw new Error(`Expected 9 Theme Studio presets, got ${THEME_PRESETS.length}`);
+      }
+      if (DEFAULT_THEME_CONFIG.presetId !== 'emerald-gold') {
+        throw new Error(`Expected default preset id to be emerald-gold, got ${DEFAULT_THEME_CONFIG.presetId}`);
+      }
+
+      const rgb = hexToRgb('#1F4F39');
+      if (rgb.r !== 31 || rgb.g !== 79 || rgb.b !== 57 || rgbToHex(rgb.r, rgb.g, rgb.b) !== '#1f4f39') {
+        throw new Error('HEX <-> RGB conversion mismatch');
+      }
+
+      const hsl = hexToHsl('#c9a24d');
+      const roundtrip = hslToHex(hsl.h, hsl.s, hsl.l);
+      if (!roundtrip.startsWith('#') || roundtrip.length !== 7) {
+        throw new Error(`Invalid HSL -> HEX roundtrip: ${roundtrip}`);
+      }
+
+      const ratio = getContrastRatio('#050507', '#f3efe6');
+      if (ratio < 15) {
+        throw new Error(`Expected high WCAG AAA contrast on default dark theme, got ${ratio}`);
+      }
+
+      const fixedText = ensureAccessibleTextColor('#ffffff', '#f4f4f6');
+      if (getContrastRatio('#ffffff', fixedText) < 4.5) {
+        throw new Error('ensureAccessibleTextColor failed to enforce WCAG AA >= 4.5:1');
+      }
+
+      for (const preset of THEME_PRESETS) {
+        const bgRatio = getContrastRatio(preset.backgroundColor, preset.textPrimary);
+        if (bgRatio < 4.5) {
+          throw new Error(`Preset "${preset.name}" fails WCAG AA text contrast (${bgRatio.toFixed(2)})`);
+        }
+      }
+
+      const currentPrefs = themeService.getConfig();
+      if (!currentPrefs.mainColor || !currentPrefs.backgroundColor) {
+        throw new Error('themeService did not return valid color tokens');
       }
     }
   );

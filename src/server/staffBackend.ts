@@ -249,10 +249,10 @@ export function registerStaffBackendRoutes(app: express.Application, rootDir: st
     },
     {
       id: 'staff-tch-4d948c6f328c',
-      username: 'alka.mam',
-      displayName: 'Alka Mam (Economics Faculty)',
+      username: 'staff.faculty',
+      displayName: 'Class 11 Faculty',
       role: 'teacher_in_charge',
-      title: 'Economics & Commerce Faculty',
+      title: 'Academic Staff',
       passwordHash:
         'scrypt:2bd1f31ecc5d3e241a55c01a88e9ca52:3d9aaa0428a8ec02502e82a01fa7c44d607890c2377a14f61d47899c3871183035410de57f1108c270fcd6ba13535a7f30e8c9f38bc558b026012b791abbde6a',
       active: true,
@@ -270,6 +270,12 @@ export function registerStaffBackendRoutes(app: express.Application, rootDir: st
       for (const acc of loaded) {
         if (acc.username === 'alka.mam' && acc.passwordHash.startsWith('scrypt:46140825cecf62faf38e38af13538ac2')) {
           acc.passwordHash = INITIAL_SEED_ACCOUNTS[1].passwordHash;
+          migrated = true;
+        }
+        if (acc.username === 'alka.mam' || acc.displayName.toLowerCase().includes('alka mam')) {
+          acc.username = 'staff.faculty';
+          acc.displayName = 'Class 11 Faculty';
+          acc.title = 'Academic Staff';
           migrated = true;
         }
         if (acc.username === 'nexora.7' && acc.passwordHash.startsWith('scrypt:f40a7e447dc4b1e3eac8b82ce247f185')) {
@@ -329,8 +335,8 @@ export function registerStaffBackendRoutes(app: express.Application, rootDir: st
     }
 
     const teacherPassword = process.env.NEXORA_TEACHER_PASSWORD?.trim();
-    const teacherUsername = (process.env.NEXORA_TEACHER_USERNAME || 'alka.mam').trim().toLowerCase();
-    const teacherDisplayName = (process.env.NEXORA_TEACHER_DISPLAY_NAME || 'Alka Mam (Economics Faculty)').trim();
+    const teacherUsername = (process.env.NEXORA_TEACHER_USERNAME || 'staff.faculty').trim().toLowerCase();
+    const teacherDisplayName = (process.env.NEXORA_TEACHER_DISPLAY_NAME || 'Class 11 Faculty').trim();
 
     if (teacherPassword && teacherPassword.length >= 6) {
       const existingIdx = accounts.findIndex((a) => a.username === teacherUsername);
@@ -726,7 +732,7 @@ export function registerStaffBackendRoutes(app: express.Application, rootDir: st
       developerDisplayName = 'Vansh (NEXORA Developer)',
       developerPassword,
       teacherUsername,
-      teacherDisplayName = 'Alka Mam (Economics Faculty)',
+      teacherDisplayName = 'Class 11 Faculty',
       teacherPassword,
       signInAs = 'developer',
     } = req.body || {};
@@ -791,7 +797,7 @@ export function registerStaffBackendRoutes(app: express.Application, rootDir: st
       teacherAccount = {
         id: `staff-tch-${crypto.randomBytes(6).toString('hex')}`,
         username: cleanTeacherUser,
-        displayName: String(teacherDisplayName).trim() || 'Alka Mam (Economics Faculty)',
+        displayName: String(teacherDisplayName).trim() || 'Class 11 Faculty',
         role: 'teacher_in_charge',
         title: 'Economics & Commerce Faculty',
         passwordHash: hashPassword(String(teacherPassword).trim()),
@@ -865,6 +871,9 @@ export function registerStaffBackendRoutes(app: express.Application, rootDir: st
         a.active &&
         (a.username === cleanUsername ||
           a.displayName.toLowerCase() === cleanUsername ||
+          (cleanUsername === 'staff.faculty' && a.role === 'teacher_in_charge') ||
+          (cleanUsername === 'faculty' && a.role === 'teacher_in_charge') ||
+          (cleanUsername === 'teacher' && a.role === 'teacher_in_charge') ||
           (cleanUsername === 'alka' && a.role === 'teacher_in_charge') ||
           (cleanUsername === 'alka mam' && a.role === 'teacher_in_charge') ||
           (cleanUsername === 'alkamam' && a.role === 'teacher_in_charge') ||
@@ -1546,9 +1555,9 @@ export function registerStaffBackendRoutes(app: express.Application, rootDir: st
         updatedAt: entryTimestamp,
         publishedAt: cycleInfo.cycleStartMs,
         authorId: 'staff-tch-4d948c6f328c',
-        authorName: 'Diksha Mam (In-Charge)',
+        authorName: 'Academic Coordination',
         authorRole: 'teacher_in_charge',
-        authorRoleLabel: 'Class In-Charge',
+        authorRoleLabel: 'Academic Staff',
         status: 'published',
         attachments: [],
         version: 1,

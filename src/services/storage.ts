@@ -1303,7 +1303,7 @@ class StorageService {
     dateKey: string,
     studentId: string,
     status: AttendanceStatus,
-    markedBy = 'Diksha Mam'
+    markedBy = 'Staff'
   ): DailyAttendanceRecord {
     const all = this.getAllAttendanceRecords();
     const current = all[dateKey] || {
@@ -1336,7 +1336,7 @@ class StorageService {
   saveBulkAttendance(
     dateKey: string,
     statuses: Record<string, AttendanceStatus>,
-    markedBy = 'Diksha Mam'
+    markedBy = 'Staff'
   ): DailyAttendanceRecord {
     const all = this.getAllAttendanceRecords();
     const current = all[dateKey] || {

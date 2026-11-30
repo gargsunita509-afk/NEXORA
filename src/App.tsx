@@ -16,6 +16,11 @@ import { BackgroundStudioModal } from './components/BackgroundStudioModal';
 import { syncService } from './services/syncService';
 import { staffContentService } from './services/staffContentService';
 import { backgroundService, BackgroundConfig } from './services/backgroundService';
+import {
+  themeService,
+  ThemeConfig,
+  applyThemeToDocument,
+} from './services/themeService';
 import { resolveApiUrl } from './services/updateService';
 
 // Modules
@@ -72,7 +77,8 @@ export default function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { isOrbitalActive } = useDeviceMode();
 
-  // Global Custom Background Studio State (persisted locally + synced with backend)
+  // Global Theme Studio & Custom Background State (persisted locally + synced with backend)
+  const [themeConfig, setThemeConfig] = useState<ThemeConfig>(() => themeService.getConfig());
   const [bgConfig, setBgConfig] = useState<BackgroundConfig>(() => backgroundService.getConfig());
   const [isBackgroundStudioOpen, setIsBackgroundStudioOpen] = useState(false);
 
@@ -100,8 +106,15 @@ export default function App() {
     const unsubBg = backgroundService.subscribe((nextBg) => {
       setBgConfig(nextBg);
     });
+    const unsubTheme = themeService.subscribe((nextTheme) => {
+      setThemeConfig(nextTheme);
+    });
+
     backgroundService.fetchSyncedPreferences().then((syncedBg) => {
       setBgConfig(syncedBg);
+    });
+    themeService.fetchSyncedPreferences().then((syncedTheme) => {
+      setThemeConfig(syncedTheme);
     });
 
     const unsubStaff = staffContentService.subscribe(() => {
@@ -116,9 +129,14 @@ export default function App() {
 
     return () => {
       unsubBg();
+      unsubTheme();
       unsubStaff();
     };
   }, []);
+
+  useEffect(() => {
+    applyThemeToDocument(themeConfig, bgConfig);
+  }, [themeConfig, bgConfig]);
 
   // Guard against direct URL hash attempts (#diary, #quick_notes)
   useEffect(() => {
@@ -258,15 +276,25 @@ export default function App() {
         : resolveApiUrl(bgConfig.imageUrl)
       : null;
 
+  const activeBackdropColor =
+    bgConfig.mode === 'solid' && bgConfig.solidColor
+      ? bgConfig.solidColor
+      : themeConfig.backgroundColor;
+
   return (
-    <div className="min-h-screen bg-[#050507] print:bg-white print:min-h-0 print:h-auto text-[#f3efe6] print:text-slate-900 flex flex-col font-sans relative selection:bg-[#c9a24d] selection:text-[#050507]">
+    <div
+      className="min-h-[100dvh] w-full max-w-full overflow-x-clip print:bg-white print:min-h-0 print:h-auto print:text-slate-900 flex flex-col font-sans relative selection:bg-[var(--nexora-accent,#c9a24d)] selection:text-[var(--nexora-on-accent,#050507)]"
+      style={{
+        backgroundColor: activeBackdropColor,
+        color: 'var(--nexora-text-primary, #f3efe6)',
+      }}
+    >
       {/* Global Custom Background Render Layer */}
       <div
         aria-hidden="true"
         className="fixed inset-0 z-0 pointer-events-none no-print print:hidden overflow-hidden"
         style={{
-          backgroundColor:
-            bgConfig.mode === 'solid' && bgConfig.solidColor ? bgConfig.solidColor : '#050507',
+          backgroundColor: activeBackdropColor,
         }}
       >
         {resolvedBgImage && (
@@ -325,7 +353,7 @@ export default function App() {
       )}
 
       {/* Main Application Body */}
-      <div className="flex-1 flex w-full relative z-10 print:block print:w-full">
+      <div className="flex-1 flex w-full relative print:block print:w-full">
         {/* Navigation Sidebar (Fixed overlay drawerOnly in Orbital/Smart Board mode so modules get 100% width) */}
         <div className="no-print print:hidden">
           <Navigation
@@ -344,12 +372,12 @@ export default function App() {
 
         {/* Dynamic Content Workspace */}
         <main
-          className={`flex-1 min-w-0 print:p-0 print:m-0 print:max-w-none print:w-full print:pb-0 print:border-none print:shadow-none ${
+          className={`flex-1 min-w-0 w-full max-w-full print:p-0 print:m-0 print:max-w-none print:w-full print:pb-0 print:border-none print:shadow-none ${
             isOrbitalActive && activeModule === 'dashboard'
               ? 'p-0 m-0 w-full max-w-none pb-0'
               : isOrbitalActive
               ? 'p-3 sm:p-5 md:p-6 w-full max-w-[1920px] mx-auto pb-12'
-              : 'p-3 sm:p-6 md:p-8 max-w-7xl mx-auto w-full pb-20 md:pb-12'
+              : 'p-3 sm:p-6 md:p-8 max-w-7xl mx-auto w-full pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-12'
           }`}
         >
           {!isOrbitalActive && activeModule !== 'dashboard' && (
@@ -367,7 +395,7 @@ export default function App() {
 
       {/* Footer with 'By Vansh' branding */}
       {!isOrbitalActive && (
-        <div className="no-print print:hidden relative z-10">
+        <div className="no-print print:hidden relative z-0 pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0">
           <Footer />
         </div>
       )}

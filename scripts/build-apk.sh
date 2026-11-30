@@ -3,7 +3,7 @@ set -e
 
 VERSION_NAME="${1:-1.7.0}"
 VERSION_CODE="${2:-7}"
-RELEASE_NOTES="${3:-NEXORA v1.7.0 Production Release: Default CURRENT TIMETABLE (Class In-Charge: Diksha Mam) with instant OLD TIMETABLE switcher, 1-page A4 landscape PDF & Print export, Android APK native PDF download bridge, and Node.js production server ESM startup fix.}"
+RELEASE_NOTES="${3:-NEXORA v1.7.0 Production Release: Default WINTER TIMETABLE with instant SUMMER TIMETABLE switcher, 1-page A4 landscape PDF & Print export, Theme Studio, mobile responsive APK header, and Android APK native PDF download bridge.}"
 
 echo "=== Building Genuine NEXORA Android Release APK v${VERSION_NAME} (code ${VERSION_CODE}) ==="
 
