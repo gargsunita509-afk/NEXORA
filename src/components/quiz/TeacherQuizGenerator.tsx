@@ -75,7 +75,7 @@ interface TeacherQuizGeneratorProps {
 // Authoritative Subject-to-Teacher Directory
 export const SUBJECT_TO_TEACHER_MAPPING: Record<string, string> = {
   Physics: 'Diksha Mam',
-  Chemistry: 'Harshu Mam',
+  Chemistry: '',
   Mathematics: 'Anita Mam',
   English: 'Nancy Mam',
   Economics: 'Alka Mam',
@@ -86,10 +86,9 @@ export const SUBJECT_TO_TEACHER_MAPPING: Record<string, string> = {
   Biology: 'Shalini Mam',
 };
 
-// Complete list of authorized teachers (including Harshu Mam and Nancy Mam)
+// Complete list of authorized faculty
 export const AUTHORITATIVE_TEACHER_LIST: string[] = [
   'Diksha Mam',
-  'Harshu Mam',
   'Anita Mam',
   'Nancy Mam',
   'Alka Mam',
@@ -105,34 +104,34 @@ const STREAM_CONFIG: Record<
   PCM: {
     label: 'PCM (Physics, Chem, Math)',
     defaultTeacher: 'Diksha Mam',
-    border: 'border-cyan-500/40',
-    bg: 'bg-cyan-950/20',
-    text: 'text-cyan-300',
-    badge: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40',
+    border: 'border-[#789c80]/40',
+    bg: 'bg-[#12261c]/50',
+    text: 'text-[#9ab8a0]',
+    badge: 'bg-[#1f4f39]/40 text-[#b6cfb9] border-[#789c80]/40',
   },
   PCB: {
     label: 'PCB (Physics, Chem, Biology)',
     defaultTeacher: 'Shalini Mam',
-    border: 'border-emerald-500/40',
-    bg: 'bg-emerald-950/20',
-    text: 'text-emerald-300',
-    badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+    border: 'border-[#2d6a4f]/50',
+    bg: 'bg-[#153929]/50',
+    text: 'text-[#9ab8a0]',
+    badge: 'bg-[#255d43]/40 text-[#f3efe6] border-[#789c80]/40',
   },
   HUMANITIES: {
     label: 'Humanities (Pol Sci, History, Geo)',
     defaultTeacher: 'Ritu Mam',
-    border: 'border-purple-500/40',
-    bg: 'bg-purple-950/20',
-    text: 'text-purple-300',
-    badge: 'bg-purple-500/20 text-purple-300 border-purple-400/40',
+    border: 'border-[#c9a24d]/40',
+    bg: 'bg-[#231d12]/50',
+    text: 'text-[#e0be6f]',
+    badge: 'bg-[#c9a24d]/20 text-[#e0be6f] border-[#c9a24d]/40',
   },
   COMMERCE: {
     label: 'Commerce (Accounts, BST, Eco)',
     defaultTeacher: 'Alka Mam',
-    border: 'border-amber-500/40',
-    bg: 'bg-amber-950/20',
-    text: 'text-amber-300',
-    badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
+    border: 'border-[#c9a24d]/45',
+    bg: 'bg-[#1d1c16]/60',
+    text: 'text-[#f3efe6]',
+    badge: 'bg-[#c9a24d]/25 text-[#f3efe6] border-[#c9a24d]/50',
   },
 };
 
@@ -706,28 +705,28 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner with Studio Mode Selector */}
-      <div className="p-5 sm:p-6 rounded-3xl jarvis-panel border border-cyan-500/30 bg-gradient-to-br from-[#060e22] via-[#040814] to-[#0a142e] shadow-xl">
+      <div className="p-5 sm:p-6 rounded-3xl jarvis-panel border border-[#2c3339] bg-gradient-to-br from-[#111315] via-[#050507] to-[#171a1c] shadow-xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono-code text-xs font-bold uppercase flex items-center gap-1.5">
-                <Cpu className="w-3.5 h-3.5" />
+              <span className="px-2.5 py-0.5 rounded bg-[#153929]/70 border border-[#789c80]/40 text-[#9ab8a0] font-mono-code text-xs font-bold uppercase flex items-center gap-1.5">
+                <Cpu className="w-3.5 h-3.5 text-[#c9a24d]" />
                 TEACHER STUDIO WORKSPACE
               </span>
-              <span className="text-xs font-mono-code text-slate-400">
+              <span className="text-xs font-mono-code text-[#9c968a]">
                 POWERED BY GOOGLE GEMINI 2.5 FLASH
               </span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold font-hud text-white mt-1.5">
+            <h2 className="text-xl sm:text-2xl font-bold font-hud text-[#f3efe6] mt-1.5">
               CBSE QUESTION PAPER & QUIZ STUDIO
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 font-sans mt-0.5 max-w-3xl">
+            <p className="text-xs sm:text-sm text-[#e2dcd0] font-sans mt-0.5 max-w-3xl">
               Complete pedagogical control: craft formal CBSE question papers with MCQs, short answers, case studies, and long answers, or generate rapid practice quizzes.
             </p>
           </div>
 
           {/* Mode Switch Tabs */}
-          <div className="flex items-center p-1 rounded-2xl bg-slate-950 border border-cyan-500/30 flex-wrap gap-1">
+          <div className="flex items-center p-1 rounded-2xl bg-[#050507] border border-[#2c3339] flex-wrap gap-1">
             <button
               type="button"
               onClick={() => {
@@ -739,8 +738,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
               }}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-hud text-xs font-bold transition cursor-pointer ${
                 studioMode === 'paper' && !isEnglishSelected
-                  ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-black shadow-[0_0_15px_rgba(0,240,255,0.4)]'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-gradient-to-r from-[#1f4f39] to-[#2d6a4f] text-[#f3efe6] border border-[#789c80]/60 shadow-[0_0_15px_rgba(45,106,79,0.35)]'
+                  : 'text-[#9c968a] hover:text-[#f3efe6]'
               }`}
             >
               <FileText className="w-4 h-4" />
@@ -755,8 +754,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
               }}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-hud text-xs font-bold transition cursor-pointer ${
                 studioMode === 'paper' && isEnglishSelected
-                  ? 'bg-gradient-to-r from-amber-400 via-orange-500 to-purple-600 text-black shadow-[0_0_15px_rgba(245,158,11,0.4)]'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-gradient-to-r from-[#c9a24d] to-[#e0be6f] text-[#050507] shadow-[0_0_15px_rgba(201,162,77,0.35)]'
+                  : 'text-[#9c968a] hover:text-[#f3efe6]'
               }`}
             >
               <BookOpen className="w-4 h-4" />
@@ -770,8 +769,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
               }}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-hud text-xs font-bold transition cursor-pointer ${
                 studioMode === 'speed_quiz'
-                  ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-black shadow-[0_0_15px_rgba(0,240,255,0.4)]'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-gradient-to-r from-[#1f4f39] to-[#2d6a4f] text-[#f3efe6] border border-[#789c80]/60 shadow-[0_0_15px_rgba(45,106,79,0.35)]'
+                  : 'text-[#9c968a] hover:text-[#f3efe6]'
               }`}
             >
               <Sparkles className="w-4 h-4" />
@@ -782,32 +781,32 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
       </div>
 
       {/* MAIN GENERATION CONTROLS PANEL */}
-      <div className="p-5 sm:p-7 rounded-3xl jarvis-panel border border-cyan-500/30 space-y-6">
+      <div className="p-5 sm:p-7 rounded-3xl jarvis-panel border border-[#2c3339] space-y-6">
         {/* Row 1: Class & Stream Selector */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* 1. Class Selection */}
           <div className="lg:col-span-4 space-y-2">
-            <label className="block text-xs font-hud font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
-              <BookOpen className="w-4 h-4 text-cyan-400" />
+            <label className="block text-xs font-hud font-bold text-[#9ab8a0] uppercase tracking-wider flex items-center gap-1.5">
+              <BookOpen className="w-4 h-4 text-[#c9a24d]" />
               <span>1. Class</span>
             </label>
-            <div className="p-3 rounded-2xl bg-slate-950/80 border border-cyan-500/30 flex items-center justify-between">
+            <div className="p-3 rounded-2xl bg-[#111315] border border-[#2c3339] flex items-center justify-between">
               <div>
-                <span className="font-hud font-bold text-white text-base">
+                <span className="font-hud font-bold text-[#f3efe6] text-base">
                   {subjectClassLevel === 'Class 12' ? 'Class 12TH' : 'Class 11TH'}
                 </span>
-                <p className="text-[11px] font-mono-code text-slate-400">
+                <p className="text-[11px] font-mono-code text-[#9c968a]">
                   THE ABHINAV SCHOOL • CBSE {CURRENT_ACADEMIC_SESSION}
                   {subjectClassLevel === 'Class 12' && (
-                    <span className="text-amber-400 font-bold ml-1.5">(Class 12 Syllabus)</span>
+                    <span className="text-[#c9a24d] font-bold ml-1.5">(Class 12 Syllabus)</span>
                   )}
                 </p>
               </div>
               <span
                 className={`px-2.5 py-1 rounded-lg text-[10px] font-mono-code font-bold ${
                   subjectClassLevel === 'Class 12'
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
-                    : 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40'
+                    ? 'bg-[#c9a24d]/20 text-[#e0be6f] border border-[#c9a24d]/40'
+                    : 'bg-[#153929]/70 text-[#9ab8a0] border border-[#789c80]/40'
                 }`}
               >
                 {subjectClassLevel === 'Class 12' ? 'CLASS 12 CBSE' : 'LOCKED BY NEXORA'}
@@ -817,8 +816,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
 
           {/* 2. Stream Selection */}
           <div className="lg:col-span-8 space-y-2">
-            <label className="block text-xs font-hud font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
-              <Layers className="w-4 h-4 text-cyan-400" />
+            <label className="block text-xs font-hud font-bold text-[#9ab8a0] uppercase tracking-wider flex items-center gap-1.5">
+              <Layers className="w-4 h-4 text-[#c9a24d]" />
               <span>2. Stream</span>
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -836,12 +835,12 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                     }}
                     className={`p-3 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between ${
                       isSelected
-                        ? `${cfg.badge} border-cyan-400 shadow-[0_0_15px_rgba(0,240,255,0.25)] font-bold`
-                        : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700'
+                        ? `${cfg.badge} border-[#789c80] shadow-[0_0_15px_rgba(120,156,128,0.2)] font-bold`
+                        : 'bg-[#111315] border-[#2c3339] text-[#e2dcd0] hover:border-[#374047]'
                     }`}
                   >
-                    <div className="font-hud font-bold text-sm text-white">{st}</div>
-                    <div className="text-[10px] font-mono-code text-slate-400 mt-1 truncate">
+                    <div className="font-hud font-bold text-sm text-[#f3efe6]">{st}</div>
+                    <div className="text-[10px] font-mono-code text-[#9c968a] mt-1 truncate">
                       {st === 'PCM'
                         ? 'Physics, Math'
                         : st === 'PCB'
@@ -859,12 +858,12 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
 
         {/* Row 2: Subject Selector (Dynamic per Stream) */}
         <div className="space-y-2">
-          <label className="block text-xs font-hud font-bold text-cyan-300 uppercase tracking-wider flex items-center justify-between">
+          <label className="block text-xs font-hud font-bold text-[#9ab8a0] uppercase tracking-wider flex items-center justify-between">
             <span className="flex items-center gap-1.5">
-              <BookOpen className="w-4 h-4 text-cyan-400" />
+              <BookOpen className="w-4 h-4 text-[#c9a24d]" />
               <span>3. Subject (Available for {selectedStream})</span>
             </span>
-            <span className="text-[11px] font-mono-code text-slate-400">
+            <span className="text-[11px] font-mono-code text-[#9c968a]">
               {availableSubjects.length} subjects found
             </span>
           </label>
@@ -884,8 +883,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                   }}
                   className={`px-4 py-2.5 rounded-xl border font-hud text-xs font-bold transition cursor-pointer flex items-center gap-2 ${
                     isSelected
-                      ? 'bg-cyan-500 text-black border-cyan-400 shadow-[0_0_12px_rgba(0,240,255,0.4)]'
-                      : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white hover:border-cyan-500/40'
+                      ? 'bg-[#1f4f39] text-[#f3efe6] border-[#789c80] shadow-[0_0_12px_rgba(45,106,79,0.35)]'
+                      : 'bg-[#171a1c] border-[#2c3339] text-[#e2dcd0] hover:text-[#f3efe6] hover:border-[#789c80]/50'
                   }`}
                 >
                   <span>{subj}</span>
@@ -893,8 +892,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                     <span
                       className={`text-[9px] px-1.5 py-0.5 rounded font-mono-code uppercase font-semibold ${
                         isSelected
-                          ? 'bg-black text-amber-300'
-                          : 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
+                          ? 'bg-[#050507] text-[#e0be6f]'
+                          : 'bg-[#c9a24d]/20 text-[#e0be6f] border border-[#c9a24d]/40'
                       }`}
                     >
                       Class 12
@@ -907,7 +906,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
         </div>
 
         {studioMode === 'paper' && isEnglishSelected ? (
-          <div className="pt-2 border-t border-cyan-500/20 animate-in fade-in">
+          <div className="pt-2 border-t border-[#2c3339] animate-in fade-in">
             <EnglishQuestionPaperGenerator
               onQuizGeneratedForReview={onQuizGeneratedForReview}
               savedQuizzes={savedQuizzes}
@@ -922,11 +921,11 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
             {/* Row 3: Target Chapters */}
             <div className="space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <label className="text-xs font-hud font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
-              <Layers className="w-4 h-4 text-cyan-400" />
+            <label className="text-xs font-hud font-bold text-[#9ab8a0] uppercase tracking-wider flex items-center gap-1.5">
+              <Layers className="w-4 h-4 text-[#c9a24d]" />
               <span>4. Target Chapter(s) for {selectedSubject}</span>
               {subjectCurriculum && (
-                <span className="text-[10px] font-mono-code font-normal text-slate-400 ml-1">
+                <span className="text-[10px] font-mono-code font-normal text-[#9c968a] ml-1">
                   ({subjectCurriculum.classLevel}
                   {subjectCurriculum.subjectCode ? ` • CBSE Code ${subjectCurriculum.subjectCode}` : ''})
                 </span>
@@ -934,8 +933,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
             </label>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono-code text-slate-400">
-                Selected: <strong className="text-white">{selectedChapters.length}</strong> of{' '}
+              <span className="text-xs font-mono-code text-[#9c968a]">
+                Selected: <strong className="text-[#f3efe6]">{selectedChapters.length}</strong> of{' '}
                 {availableChapters.length}
               </span>
               <button
@@ -943,8 +942,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                 onClick={handleToggleSelectAllChapters}
                 className={`px-3 py-1 rounded-lg font-mono-code text-xs font-bold transition cursor-pointer border ${
                   isAllChaptersSelected
-                    ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300'
-                    : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
+                    ? 'bg-[#153929]/70 border-[#789c80] text-[#9ab8a0]'
+                    : 'bg-[#171a1c] border-[#2c3339] text-[#e2dcd0] hover:text-[#f3efe6]'
                 }`}
               >
                 {isAllChaptersSelected ? 'Deselect All' : 'Select Entire Syllabus'}
@@ -959,15 +958,15 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
               value={chapterSearch}
               onChange={(e) => setChapterSearch(e.target.value)}
               placeholder={`Search ${selectedSubject} chapters by name or number (e.g. Thermodynamics, Kinematics)...`}
-              className="w-full px-4 py-2 rounded-xl bg-slate-950 border border-cyan-500/30 text-white font-sans text-xs focus:border-cyan-400 outline-none pl-9"
+              className="w-full px-4 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-[#f3efe6] font-sans text-xs focus:border-[#789c80] outline-none pl-9 placeholder:text-[#6f6b63]"
             />
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-[#9c968a] absolute left-3 top-2.5" />
           </div>
 
           {/* Chapter cards list */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-52 overflow-y-auto p-1 rounded-2xl bg-slate-950/60 border border-slate-800">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-52 overflow-y-auto p-1 rounded-2xl bg-[#050507]/80 border border-[#2c3339]">
             {filteredChapters.length === 0 ? (
-              <div className="col-span-2 text-center py-6 text-xs font-mono-code text-slate-400">
+              <div className="col-span-2 text-center py-6 text-xs font-mono-code text-[#9c968a]">
                 No chapters match &quot;{chapterSearch}&quot;.
               </div>
             ) : (
@@ -980,26 +979,26 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                     onClick={() => handleToggleChapter(ch.title)}
                     className={`p-3 rounded-xl border text-left flex items-start gap-3 transition cursor-pointer ${
                       isSelected
-                        ? 'bg-cyan-950/40 border-cyan-400/80 shadow-[0_0_10px_rgba(0,240,255,0.15)] text-white'
-                        : 'bg-slate-900/50 border-slate-800/80 text-slate-300 hover:border-slate-700 hover:bg-slate-900'
+                        ? 'bg-[#153929]/50 border-[#789c80]/80 shadow-[0_0_10px_rgba(120,156,128,0.15)] text-[#f3efe6]'
+                        : 'bg-[#111315] border-[#2c3339] text-[#e2dcd0] hover:border-[#374047] hover:bg-[#171a1c]'
                     }`}
                   >
                     <div className="mt-0.5 shrink-0">
                       {isSelected ? (
-                        <CheckSquare className="w-4 h-4 text-cyan-400" />
+                        <CheckSquare className="w-4 h-4 text-[#9ab8a0]" />
                       ) : (
-                        <Square className="w-4 h-4 text-slate-500" />
+                        <Square className="w-4 h-4 text-[#6f6b63]" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-black/40 text-cyan-300 border border-cyan-500/20 font-bold shrink-0">
+                        <span className="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-[#050507]/70 text-[#c9a24d] border border-[#c9a24d]/30 font-bold shrink-0">
                           CH {ch.number}
                         </span>
                         <span className="font-hud font-bold text-xs truncate">{ch.title}</span>
                       </div>
                       {ch.keyTopics && ch.keyTopics.length > 0 && (
-                        <p className="text-[10px] text-slate-400 font-sans mt-1 line-clamp-1">
+                        <p className="text-[10px] text-[#9c968a] font-sans mt-1 line-clamp-1">
                           {ch.keyTopics.join(' • ')}
                         </p>
                       )}
@@ -1013,33 +1012,33 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
 
         {/* WORKSPACE MODE 1: CBSE QUESTION PAPER CREATOR */}
         {studioMode === 'paper' && (
-          <div className="space-y-6 pt-2 border-t border-cyan-500/20 animate-in fade-in">
+          <div className="space-y-6 pt-2 border-t border-[#2c3339] animate-in fade-in">
             {/* Exam Paper Metadata Header */}
-            <div className="p-4 rounded-2xl bg-slate-950/90 border border-cyan-500/30 space-y-4">
+            <div className="p-4 rounded-2xl bg-[#111315] border border-[#2c3339] space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs font-hud font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
-                  <Award className="w-4 h-4 text-cyan-400" />
+                <span className="text-xs font-hud font-bold text-[#9ab8a0] uppercase tracking-wider flex items-center gap-1.5">
+                  <Award className="w-4 h-4 text-[#c9a24d]" />
                   <span>5. Examination Blueprint & Metadata</span>
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleApplyPaperTemplate('periodic')}
-                    className="px-2.5 py-1 rounded-lg bg-slate-900 border border-cyan-500/30 hover:border-cyan-400 text-cyan-300 text-[11px] font-mono-code font-bold transition cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-[#171a1c] border border-[#789c80]/40 hover:border-[#789c80] text-[#9ab8a0] text-[11px] font-mono-code font-bold transition cursor-pointer"
                   >
                     + Periodic Test (20M)
                   </button>
                   <button
                     type="button"
                     onClick={() => handleApplyPaperTemplate('half_yearly')}
-                    className="px-2.5 py-1 rounded-lg bg-slate-900 border border-cyan-500/30 hover:border-cyan-400 text-cyan-300 text-[11px] font-mono-code font-bold transition cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-[#171a1c] border border-[#789c80]/40 hover:border-[#789c80] text-[#9ab8a0] text-[11px] font-mono-code font-bold transition cursor-pointer"
                   >
                     + Term Exam (70M)
                   </button>
                   <button
                     type="button"
                     onClick={() => handleApplyPaperTemplate('reset')}
-                    className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 hover:border-red-500 text-slate-400 hover:text-red-300 text-[11px] font-mono-code transition cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-[#171a1c] border border-[#2c3339] hover:border-red-500 text-[#9c968a] hover:text-red-300 text-[11px] font-mono-code transition cursor-pointer"
                   >
                     Reset (0)
                   </button>
@@ -1048,7 +1047,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                  <label className="block text-[11px] font-mono-code text-slate-400 mb-1">
+                  <label className="block text-[11px] font-mono-code text-[#9c968a] mb-1">
                     Exam Title / Name
                   </label>
                   <input
@@ -1056,26 +1055,26 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                     value={examName}
                     onChange={(e) => setExamName(e.target.value)}
                     placeholder="e.g. Periodic Assessment II"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-hud text-xs focus:border-cyan-400 outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-[#f3efe6] font-hud text-xs focus:border-[#789c80] outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono-code text-slate-400 mb-1 flex items-center gap-1">
-                    <Calendar className="w-3 h-3 text-cyan-400" />
+                  <label className="block text-[11px] font-mono-code text-[#9c968a] mb-1 flex items-center gap-1">
+                    <Calendar className="w-3 h-3 text-[#c9a24d]" />
                     <span>Exam Date</span>
                   </label>
                   <input
                     type="date"
                     value={examDate}
                     onChange={(e) => setExamDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-hud text-xs focus:border-cyan-400 outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-[#f3efe6] font-hud text-xs focus:border-[#789c80] outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono-code text-slate-400 mb-1 flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-cyan-400" />
+                  <label className="block text-[11px] font-mono-code text-[#9c968a] mb-1 flex items-center gap-1">
+                    <Clock className="w-3 h-3 text-[#c9a24d]" />
                     <span>Duration (Minutes)</span>
                   </label>
                   <input
@@ -1085,7 +1084,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                     step="5"
                     value={durationMinutes}
                     onChange={(e) => setDurationMinutes(Math.max(15, parseInt(e.target.value, 10) || 90))}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-hud text-xs focus:border-cyan-400 outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-[#f3efe6] font-hud text-xs focus:border-[#789c80] outline-none"
                   />
                 </div>
               </div>
@@ -1094,19 +1093,19 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
             {/* Question Format Quantities & Marks (Starts at 0) */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-hud font-bold text-cyan-300 uppercase tracking-wider">
+                <label className="block text-xs font-hud font-bold text-[#9ab8a0] uppercase tracking-wider">
                   6. Select Question Types & Quantities (All start at 0)
                 </label>
-                <span className="text-[11px] font-mono-code text-slate-400">
-                  Total Questions: <strong className="text-white">{totalPaperQuestions}</strong> • Total Marks:{' '}
-                  <strong className="text-cyan-300">{totalPaperMarks} M</strong>
+                <span className="text-[11px] font-mono-code text-[#9c968a]">
+                  Total Questions: <strong className="text-[#f3efe6]">{totalPaperQuestions}</strong> • Total Marks:{' '}
+                  <strong className="text-[#c9a24d]">{totalPaperMarks} M</strong>
                 </span>
               </div>
 
               {/* Guard Alert if all quantities are 0 */}
               {isAllQuantitiesZero && (
-                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/40 text-amber-300 text-xs font-mono-code flex items-center gap-2.5 animate-pulse">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
+                <div className="p-3.5 rounded-2xl bg-[#c9a24d]/10 border border-[#c9a24d]/40 text-[#e0be6f] text-xs font-mono-code flex items-center gap-2.5 animate-pulse">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-[#c9a24d]" />
                   <span>Select at least one question type and quantity to continue.</span>
                 </div>
               )}
@@ -1114,23 +1113,23 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
               {/* 5 Standard Formats Grid */}
               <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
                 {/* 1. MCQ */}
-                <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-cyan-500/30 flex flex-col justify-between">
+                <div className="p-3.5 rounded-2xl bg-[#111315] border border-[#2c3339] flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-hud font-bold text-cyan-300">Section A: MCQs</span>
-                      <span className="px-1.5 py-0.5 rounded bg-black text-[10px] font-mono-code text-cyan-400">
+                      <span className="text-xs font-hud font-bold text-[#9ab8a0]">Section A: MCQs</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[#050507] text-[10px] font-mono-code text-[#c9a24d]">
                         {paperCounts.mcq * marksConfig.mcq} M
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-0.5">Single-correct 4 options</p>
+                    <p className="text-[10px] text-[#9c968a] mt-0.5">Single-correct 4 options</p>
                   </div>
 
                   {/* Quantity Counter */}
-                  <div className="mt-3 flex items-center justify-between gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                  <div className="mt-3 flex items-center justify-between gap-1 bg-[#171a1c] p-1 rounded-xl border border-[#2c3339]">
                     <button
                       type="button"
                       onClick={() => handleCountChange('mcq', -1)}
-                      className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center text-xs font-bold transition cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-[#1f2428] hover:bg-[#2c3339] text-[#f3efe6] flex items-center justify-center text-xs font-bold transition cursor-pointer"
                     >
                       <Minus className="w-3 h-3" />
                     </button>
@@ -1140,19 +1139,19 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       max="30"
                       value={paperCounts.mcq}
                       onChange={(e) => handleDirectCountInput('mcq', e.target.value)}
-                      className="w-10 text-center bg-transparent font-mono-code text-xs font-bold text-white outline-none"
+                      className="w-10 text-center bg-transparent font-mono-code text-xs font-bold text-[#f3efe6] outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => handleCountChange('mcq', 1)}
-                      className="w-7 h-7 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black flex items-center justify-center text-xs font-bold transition cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-[#255d43] hover:bg-[#2d6a4f] text-[#f3efe6] flex items-center justify-center text-xs font-bold transition cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
                     </button>
                   </div>
 
                   {/* Marks per question */}
-                  <div className="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between text-[10px] font-mono-code text-slate-400">
+                  <div className="mt-2 pt-2 border-t border-[#2c3339] flex items-center justify-between text-[10px] font-mono-code text-[#9c968a]">
                     <span>Marks each:</span>
                     <input
                       type="number"
@@ -1160,28 +1159,28 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       max="10"
                       value={marksConfig.mcq}
                       onChange={(e) => handleMarksChange('mcq', e.target.value)}
-                      className="w-10 px-1 py-0.5 rounded bg-slate-900 border border-slate-700 text-center text-white text-[11px] font-mono-code outline-none"
+                      className="w-10 px-1 py-0.5 rounded bg-[#050507] border border-[#2c3339] text-center text-[#f3efe6] text-[11px] font-mono-code outline-none"
                     />
                   </div>
                 </div>
 
                 {/* 2. Short-2 */}
-                <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-cyan-500/30 flex flex-col justify-between">
+                <div className="p-3.5 rounded-2xl bg-[#111315] border border-[#2c3339] flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-hud font-bold text-blue-300">Section B: Short</span>
-                      <span className="px-1.5 py-0.5 rounded bg-black text-[10px] font-mono-code text-blue-400">
+                      <span className="text-xs font-hud font-bold text-[#b6cfb9]">Section B: Short</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[#050507] text-[10px] font-mono-code text-[#9ab8a0]">
                         {paperCounts.short_2 * marksConfig.short_2} M
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-0.5">2 Marks brief reasoning</p>
+                    <p className="text-[10px] text-[#9c968a] mt-0.5">2 Marks brief reasoning</p>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                  <div className="mt-3 flex items-center justify-between gap-1 bg-[#171a1c] p-1 rounded-xl border border-[#2c3339]">
                     <button
                       type="button"
                       onClick={() => handleCountChange('short_2', -1)}
-                      className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center text-xs font-bold transition cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-[#1f2428] hover:bg-[#2c3339] text-[#f3efe6] flex items-center justify-center text-xs font-bold transition cursor-pointer"
                     >
                       <Minus className="w-3 h-3" />
                     </button>
@@ -1191,18 +1190,18 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       max="20"
                       value={paperCounts.short_2}
                       onChange={(e) => handleDirectCountInput('short_2', e.target.value)}
-                      className="w-10 text-center bg-transparent font-mono-code text-xs font-bold text-white outline-none"
+                      className="w-10 text-center bg-transparent font-mono-code text-xs font-bold text-[#f3efe6] outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => handleCountChange('short_2', 1)}
-                      className="w-7 h-7 rounded-lg bg-blue-500 hover:bg-blue-400 text-white flex items-center justify-center text-xs font-bold transition cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-[#255d43] hover:bg-[#2d6a4f] text-[#f3efe6] flex items-center justify-center text-xs font-bold transition cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
                     </button>
                   </div>
 
-                  <div className="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between text-[10px] font-mono-code text-slate-400">
+                  <div className="mt-2 pt-2 border-t border-[#2c3339] flex items-center justify-between text-[10px] font-mono-code text-[#9c968a]">
                     <span>Marks each:</span>
                     <input
                       type="number"
@@ -1210,28 +1209,28 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       max="10"
                       value={marksConfig.short_2}
                       onChange={(e) => handleMarksChange('short_2', e.target.value)}
-                      className="w-10 px-1 py-0.5 rounded bg-slate-900 border border-slate-700 text-center text-white text-[11px] font-mono-code outline-none"
+                      className="w-10 px-1 py-0.5 rounded bg-[#050507] border border-[#2c3339] text-center text-[#f3efe6] text-[11px] font-mono-code outline-none"
                     />
                   </div>
                 </div>
 
                 {/* 3. Short-3 */}
-                <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-cyan-500/30 flex flex-col justify-between">
+                <div className="p-3.5 rounded-2xl bg-[#111315] border border-[#2c3339] flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-hud font-bold text-purple-300">Section C: Short</span>
-                      <span className="px-1.5 py-0.5 rounded bg-black text-[10px] font-mono-code text-purple-400">
+                      <span className="text-xs font-hud font-bold text-[#e2dcd0]">Section C: Short</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[#050507] text-[10px] font-mono-code text-[#c9a24d]">
                         {paperCounts.short_3 * marksConfig.short_3} M
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-0.5">3 Marks derivation / solve</p>
+                    <p className="text-[10px] text-[#9c968a] mt-0.5">3 Marks derivation / solve</p>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                  <div className="mt-3 flex items-center justify-between gap-1 bg-[#171a1c] p-1 rounded-xl border border-[#2c3339]">
                     <button
                       type="button"
                       onClick={() => handleCountChange('short_3', -1)}
-                      className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center text-xs font-bold transition cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-[#1f2428] hover:bg-[#2c3339] text-[#f3efe6] flex items-center justify-center text-xs font-bold transition cursor-pointer"
                     >
                       <Minus className="w-3 h-3" />
                     </button>
@@ -1241,18 +1240,18 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       max="20"
                       value={paperCounts.short_3}
                       onChange={(e) => handleDirectCountInput('short_3', e.target.value)}
-                      className="w-10 text-center bg-transparent font-mono-code text-xs font-bold text-white outline-none"
+                      className="w-10 text-center bg-transparent font-mono-code text-xs font-bold text-[#f3efe6] outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => handleCountChange('short_3', 1)}
-                      className="w-7 h-7 rounded-lg bg-purple-500 hover:bg-purple-400 text-white flex items-center justify-center text-xs font-bold transition cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-[#255d43] hover:bg-[#2d6a4f] text-[#f3efe6] flex items-center justify-center text-xs font-bold transition cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
                     </button>
                   </div>
 
-                  <div className="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between text-[10px] font-mono-code text-slate-400">
+                  <div className="mt-2 pt-2 border-t border-[#2c3339] flex items-center justify-between text-[10px] font-mono-code text-[#9c968a]">
                     <span>Marks each:</span>
                     <input
                       type="number"
@@ -1260,28 +1259,28 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       max="10"
                       value={marksConfig.short_3}
                       onChange={(e) => handleMarksChange('short_3', e.target.value)}
-                      className="w-10 px-1 py-0.5 rounded bg-slate-900 border border-slate-700 text-center text-white text-[11px] font-mono-code outline-none"
+                      className="w-10 px-1 py-0.5 rounded bg-[#050507] border border-[#2c3339] text-center text-[#f3efe6] text-[11px] font-mono-code outline-none"
                     />
                   </div>
                 </div>
 
                 {/* 4. Case-Study */}
-                <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-cyan-500/30 flex flex-col justify-between">
+                <div className="p-3.5 rounded-2xl bg-[#111315] border border-[#2c3339] flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-hud font-bold text-amber-300">Section D: Case</span>
-                      <span className="px-1.5 py-0.5 rounded bg-black text-[10px] font-mono-code text-amber-400">
+                      <span className="text-xs font-hud font-bold text-[#e0be6f]">Section D: Case</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[#050507] text-[10px] font-mono-code text-[#e0be6f]">
                         {paperCounts.case_study * marksConfig.case_study} M
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-0.5">Passage + 2-3 subquestions</p>
+                    <p className="text-[10px] text-[#9c968a] mt-0.5">Passage + 2-3 subquestions</p>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                  <div className="mt-3 flex items-center justify-between gap-1 bg-[#171a1c] p-1 rounded-xl border border-[#2c3339]">
                     <button
                       type="button"
                       onClick={() => handleCountChange('case_study', -1)}
-                      className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center text-xs font-bold transition cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-[#1f2428] hover:bg-[#2c3339] text-[#f3efe6] flex items-center justify-center text-xs font-bold transition cursor-pointer"
                     >
                       <Minus className="w-3 h-3" />
                     </button>
@@ -1291,18 +1290,18 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       max="10"
                       value={paperCounts.case_study}
                       onChange={(e) => handleDirectCountInput('case_study', e.target.value)}
-                      className="w-10 text-center bg-transparent font-mono-code text-xs font-bold text-white outline-none"
+                      className="w-10 text-center bg-transparent font-mono-code text-xs font-bold text-[#f3efe6] outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => handleCountChange('case_study', 1)}
-                      className="w-7 h-7 rounded-lg bg-amber-500 hover:bg-amber-400 text-black flex items-center justify-center text-xs font-bold transition cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] flex items-center justify-center text-xs font-bold transition cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
                     </button>
                   </div>
 
-                  <div className="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between text-[10px] font-mono-code text-slate-400">
+                  <div className="mt-2 pt-2 border-t border-[#2c3339] flex items-center justify-between text-[10px] font-mono-code text-[#9c968a]">
                     <span>Marks each:</span>
                     <input
                       type="number"
@@ -1310,28 +1309,28 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       max="10"
                       value={marksConfig.case_study}
                       onChange={(e) => handleMarksChange('case_study', e.target.value)}
-                      className="w-10 px-1 py-0.5 rounded bg-slate-900 border border-slate-700 text-center text-white text-[11px] font-mono-code outline-none"
+                      className="w-10 px-1 py-0.5 rounded bg-[#050507] border border-[#2c3339] text-center text-[#f3efe6] text-[11px] font-mono-code outline-none"
                     />
                   </div>
                 </div>
 
                 {/* 5. Long-5 */}
-                <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-cyan-500/30 flex flex-col justify-between">
+                <div className="p-3.5 rounded-2xl bg-[#111315] border border-[#2c3339] flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-hud font-bold text-rose-300">Section E: Long</span>
-                      <span className="px-1.5 py-0.5 rounded bg-black text-[10px] font-mono-code text-rose-400">
+                      <span className="px-1.5 py-0.5 rounded bg-[#050507] text-[10px] font-mono-code text-rose-400">
                         {paperCounts.long_5 * marksConfig.long_5} M
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-0.5">5 Marks detailed analysis</p>
+                    <p className="text-[10px] text-[#9c968a] mt-0.5">5 Marks detailed analysis</p>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                  <div className="mt-3 flex items-center justify-between gap-1 bg-[#171a1c] p-1 rounded-xl border border-[#2c3339]">
                     <button
                       type="button"
                       onClick={() => handleCountChange('long_5', -1)}
-                      className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center text-xs font-bold transition cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-[#1f2428] hover:bg-[#2c3339] text-[#f3efe6] flex items-center justify-center text-xs font-bold transition cursor-pointer"
                     >
                       <Minus className="w-3 h-3" />
                     </button>
@@ -1341,7 +1340,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       max="10"
                       value={paperCounts.long_5}
                       onChange={(e) => handleDirectCountInput('long_5', e.target.value)}
-                      className="w-10 text-center bg-transparent font-mono-code text-xs font-bold text-white outline-none"
+                      className="w-10 text-center bg-transparent font-mono-code text-xs font-bold text-[#f3efe6] outline-none"
                     />
                     <button
                       type="button"
@@ -1352,7 +1351,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                     </button>
                   </div>
 
-                  <div className="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between text-[10px] font-mono-code text-slate-400">
+                  <div className="mt-2 pt-2 border-t border-[#2c3339] flex items-center justify-between text-[10px] font-mono-code text-[#9c968a]">
                     <span>Marks each:</span>
                     <input
                       type="number"
@@ -1360,7 +1359,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       max="10"
                       value={marksConfig.long_5}
                       onChange={(e) => handleMarksChange('long_5', e.target.value)}
-                      className="w-10 px-1 py-0.5 rounded bg-slate-900 border border-slate-700 text-center text-white text-[11px] font-mono-code outline-none"
+                      className="w-10 px-1 py-0.5 rounded bg-[#050507] border border-[#2c3339] text-center text-[#f3efe6] text-[11px] font-mono-code outline-none"
                     />
                   </div>
                 </div>
@@ -1371,10 +1370,10 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
 
         {/* WORKSPACE MODE 2: SPEED PRACTICE QUIZ */}
         {studioMode === 'speed_quiz' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-cyan-500/20 animate-in fade-in">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-[#2c3339] animate-in fade-in">
             {/* Number of Questions */}
             <div className="space-y-2">
-              <label className="block text-xs font-hud font-bold text-cyan-300 uppercase tracking-wider">
+              <label className="block text-xs font-hud font-bold text-[#9ab8a0] uppercase tracking-wider">
                 5. Number of Questions ({speedQuestionCount})
               </label>
               <div className="flex items-center gap-1.5 flex-wrap">
@@ -1389,8 +1388,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                     }}
                     className={`px-3 py-1.5 rounded-xl border font-mono-code text-xs font-bold transition cursor-pointer ${
                       !isCustomSpeedCount && speedQuestionCount === cnt
-                        ? 'bg-cyan-500 text-black border-cyan-400 shadow-md'
-                        : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white'
+                        ? 'bg-[#1f4f39] text-[#f3efe6] border-[#789c80] shadow-md'
+                        : 'bg-[#171a1c] border-[#2c3339] text-[#e2dcd0] hover:text-[#f3efe6]'
                     }`}
                   >
                     {cnt}
@@ -1411,8 +1410,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       }
                     }}
                     placeholder="Custom"
-                    className={`w-20 px-2.5 py-1.5 rounded-xl bg-slate-950 border font-mono-code text-xs outline-none text-white ${
-                      isCustomSpeedCount ? 'border-cyan-400 ring-1 ring-cyan-400' : 'border-slate-800'
+                    className={`w-20 px-2.5 py-1.5 rounded-xl bg-[#050507] border font-mono-code text-xs outline-none text-[#f3efe6] ${
+                      isCustomSpeedCount ? 'border-[#789c80] ring-1 ring-[#789c80]' : 'border-[#2c3339]'
                     }`}
                   />
                 </div>
@@ -1421,7 +1420,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
 
             {/* Question Format */}
             <div className="space-y-2">
-              <label className="block text-xs font-hud font-bold text-cyan-300 uppercase tracking-wider">
+              <label className="block text-xs font-hud font-bold text-[#9ab8a0] uppercase tracking-wider">
                 6. Practice Format Style
               </label>
               <select
@@ -1430,7 +1429,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                   audioFX.playClick();
                   setSpeedQuestionType(e.target.value as QuestionType);
                 }}
-                className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-cyan-500/30 text-white font-hud text-xs focus:border-cyan-400 outline-none"
+                className="w-full px-3.5 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-[#f3efe6] font-hud text-xs focus:border-[#789c80] outline-none"
               >
                 {SPEED_QUESTION_TYPES.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -1443,31 +1442,31 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
         )}
 
         {/* STREAM-WISE STUDENT SELECTION & ATTENDANCE-AWARE ASSIGNMENT */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-slate-950/90 border border-cyan-500/30 space-y-4">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#111315] border border-[#2c3339] space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <label className="text-xs font-hud font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-cyan-400" />
+              <label className="text-xs font-hud font-bold text-[#9ab8a0] uppercase tracking-wider flex items-center gap-1.5">
+                <Users className="w-4 h-4 text-[#c9a24d]" />
                 <span>
                   {studioMode === 'paper' ? '7.' : '7.'} Stream-Wise Student Assignment ({selectedStream} Stream Only)
                 </span>
               </label>
-              <p className="text-[11px] font-sans text-slate-400 mt-0.5">
-                Showing only verified Class 11 students enrolled in <strong className="text-white">{selectedStream}</strong> ({streamStudents.length} students).
+              <p className="text-[11px] font-sans text-[#9c968a] mt-0.5">
+                Showing only verified Class 11 students enrolled in <strong className="text-[#f3efe6]">{selectedStream}</strong> ({streamStudents.length} students).
               </p>
             </div>
 
             {/* Live Selected Student Count Badge */}
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-3 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-mono-code text-xs font-bold flex items-center gap-1.5">
+              <span className="px-3 py-1 rounded-xl bg-[#153929]/70 border border-[#789c80]/50 text-[#e2dcd0] font-mono-code text-xs font-bold flex items-center gap-1.5">
                 {studentSelectionMode === 'skip' || (studentSelectionMode as any) === 'none' ? (
-                  <UserX className="w-3.5 h-3.5 text-amber-400" />
+                  <UserX className="w-3.5 h-3.5 text-[#c9a24d]" />
                 ) : (
-                  <UserCheck className="w-3.5 h-3.5 text-cyan-400" />
+                  <UserCheck className="w-3.5 h-3.5 text-[#9ab8a0]" />
                 )}
                 <span>
                   Selected:{' '}
-                  <strong className="text-white">
+                  <strong className="text-[#f3efe6]">
                     {studentSelectionMode === 'skip' || (studentSelectionMode as any) === 'none'
                       ? 'Skipped'
                       : selectedStudentIds.length}
@@ -1489,7 +1488,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                 className={`px-3 py-1 rounded-xl border font-mono-code text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                   showAttendanceRollCall
                     ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                    : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white hover:border-cyan-500/40'
+                    : 'bg-[#171a1c] border-[#2c3339] text-[#e2dcd0] hover:text-[#f3efe6] hover:border-[#789c80]/50'
                 }`}
               >
                 <Calendar className="w-3.5 h-3.5 text-emerald-400" />
@@ -1513,7 +1512,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
               className={`p-3 rounded-xl border text-left transition cursor-pointer flex items-center justify-between ${
                 studentSelectionMode === 'present_only'
                   ? 'bg-emerald-950/50 border-emerald-400 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.25)] font-bold'
-                  : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-700'
+                  : 'bg-[#171a1c] border-[#2c3339] text-[#e2dcd0] hover:border-[#374047]'
               }`}
             >
               <div>
@@ -1521,7 +1520,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                   <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
                   <span>All Present Students</span>
                 </div>
-                <div className="text-[10px] font-mono-code text-slate-400 mt-0.5">
+                <div className="text-[10px] font-mono-code text-[#9c968a] mt-0.5">
                   {streamAttendanceSummary.configured
                     ? `${streamAttendanceSummary.presentStudents.length} Present in ${selectedStream}`
                     : 'Requires today’s attendance'}
@@ -1540,21 +1539,21 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
               }}
               className={`p-3 rounded-xl border text-left transition cursor-pointer flex items-center justify-between ${
                 studentSelectionMode === 'individual'
-                  ? 'bg-cyan-950/50 border-cyan-400 text-cyan-200 shadow-[0_0_12px_rgba(0,240,255,0.25)] font-bold'
-                  : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-700'
+                  ? 'bg-[#153929]/70 border-[#789c80] text-[#b6cfb9] shadow-[0_0_12px_rgba(120,156,128,0.25)] font-bold'
+                  : 'bg-[#171a1c] border-[#2c3339] text-[#e2dcd0] hover:border-[#374047]'
               }`}
             >
               <div>
                 <div className="font-hud text-xs font-bold flex items-center gap-1.5">
-                  <CheckSquare className="w-3.5 h-3.5 text-cyan-400" />
+                  <CheckSquare className="w-3.5 h-3.5 text-[#9ab8a0]" />
                   <span>Select Individual Students</span>
                 </div>
-                <div className="text-[10px] font-mono-code text-slate-400 mt-0.5">
+                <div className="text-[10px] font-mono-code text-[#9c968a] mt-0.5">
                   Pick specific {selectedStream} scholars
                 </div>
               </div>
               {studentSelectionMode === 'individual' && (
-                <Check className="w-4 h-4 text-cyan-400 shrink-0" />
+                <Check className="w-4 h-4 text-[#9ab8a0] shrink-0" />
               )}
             </button>
 
@@ -1566,21 +1565,21 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
               }}
               className={`p-3 rounded-xl border text-left transition cursor-pointer flex items-center justify-between ${
                 studentSelectionMode === 'all_in_stream'
-                  ? 'bg-purple-950/50 border-purple-400 text-purple-200 shadow-[0_0_12px_rgba(168,85,247,0.25)] font-bold'
-                  : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-700'
+                  ? 'bg-[#1f2428] border-[#c9a24d] text-[#f3efe6] shadow-[0_0_12px_rgba(201,162,77,0.2)] font-bold'
+                  : 'bg-[#171a1c] border-[#2c3339] text-[#e2dcd0] hover:border-[#374047]'
               }`}
             >
               <div>
                 <div className="font-hud text-xs font-bold flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-purple-400" />
+                  <Users className="w-3.5 h-3.5 text-[#c9a24d]" />
                   <span>Select All Students</span>
                 </div>
-                <div className="text-[10px] font-mono-code text-slate-400 mt-0.5">
+                <div className="text-[10px] font-mono-code text-[#9c968a] mt-0.5">
                   All {streamStudents.length} students in {selectedStream}
                 </div>
               </div>
               {studentSelectionMode === 'all_in_stream' && (
-                <Check className="w-4 h-4 text-purple-400 shrink-0" />
+                <Check className="w-4 h-4 text-[#c9a24d] shrink-0" />
               )}
             </button>
 
@@ -1593,35 +1592,35 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
               }}
               className={`p-3 rounded-xl border text-left transition cursor-pointer flex items-center justify-between ${
                 studentSelectionMode === 'skip' || (studentSelectionMode as any) === 'none'
-                  ? 'bg-amber-950/50 border-amber-400 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.25)] font-bold'
-                  : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-700'
+                  ? 'bg-[#c9a24d]/15 border-[#c9a24d] text-[#e0be6f] shadow-[0_0_12px_rgba(201,162,77,0.2)] font-bold'
+                  : 'bg-[#171a1c] border-[#2c3339] text-[#e2dcd0] hover:border-[#374047]'
               }`}
             >
               <div>
                 <div className="font-hud text-xs font-bold flex items-center gap-1.5">
-                  <UserX className="w-3.5 h-3.5 text-amber-400" />
+                  <UserX className="w-3.5 h-3.5 text-[#c9a24d]" />
                   <span>Skip Student Selection</span>
                 </div>
-                <div className="text-[10px] font-mono-code text-slate-400 mt-0.5">
+                <div className="text-[10px] font-mono-code text-[#9c968a] mt-0.5">
                   Unassigned / Paper Export
                 </div>
               </div>
               {(studentSelectionMode === 'skip' || (studentSelectionMode as any) === 'none') && (
-                <Check className="w-4 h-4 text-amber-400 shrink-0" />
+                <Check className="w-4 h-4 text-[#c9a24d] shrink-0" />
               )}
             </button>
           </div>
 
           {/* Warning if "All Present Students" is chosen but attendance is unrecorded/missing */}
           {studentSelectionMode === 'present_only' && !streamAttendanceSummary.configured && (
-            <div className="p-3.5 rounded-2xl bg-amber-950/40 border border-amber-400/50 text-amber-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-3.5 rounded-2xl bg-[#c9a24d]/10 border border-[#c9a24d]/50 text-[#e0be6f] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2.5">
-                <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-[#c9a24d] shrink-0 mt-0.5" />
                 <div>
-                  <strong className="font-hud text-amber-300 block">
+                  <strong className="font-hud text-[#f3efe6] block">
                     Attendance Data Not Recorded Yet for {selectedStream} ({todayDateKey})
                   </strong>
-                  <span className="text-[11px] text-amber-200/90">
+                  <span className="text-[11px] text-[#e2dcd0]">
                     Unrecorded students are never assumed present. Please mark today&apos;s attendance for {selectedStream} or select students manually.
                   </span>
                 </div>
@@ -1639,7 +1638,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAttendanceRollCall(true)}
-                  className="px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-400/40 text-amber-300 hover:text-white font-hud text-[11px] font-bold transition cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-[#171a1c] border border-[#c9a24d]/40 text-[#e0be6f] hover:text-[#f3efe6] font-hud text-[11px] font-bold transition cursor-pointer"
                 >
                   Open Roll Call
                 </button>
@@ -1651,9 +1650,9 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
           {studentSelectionMode === 'present_only' &&
             streamAttendanceSummary.configured &&
             streamAttendanceSummary.presentStudents.length === 0 && (
-              <div className="p-3.5 rounded-2xl bg-amber-950/40 border border-amber-400/50 text-amber-200 text-xs flex items-center justify-between gap-3">
+              <div className="p-3.5 rounded-2xl bg-[#c9a24d]/10 border border-[#c9a24d]/50 text-[#e0be6f] text-xs flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+                  <AlertCircle className="w-4 h-4 text-[#c9a24d] shrink-0" />
                   <span>
                     0 students are currently marked Present in {selectedStream} today ({streamAttendanceSummary.absentOrLeaveCount} absent/leave, {streamAttendanceSummary.unrecordedCount} unrecorded).
                   </span>
@@ -1661,7 +1660,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAttendanceRollCall(true)}
-                  className="px-3 py-1 rounded-lg bg-slate-900 border border-amber-400/40 text-amber-300 text-[11px] font-mono-code font-bold cursor-pointer"
+                  className="px-3 py-1 rounded-lg bg-[#171a1c] border border-[#c9a24d]/40 text-[#e0be6f] text-[11px] font-mono-code font-bold cursor-pointer"
                 >
                   Edit Roll Call
                 </button>
@@ -1670,13 +1669,13 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
 
           {/* Inline Daily Attendance Roll Call Editor */}
           {showAttendanceRollCall && (
-            <div className="p-4 rounded-2xl bg-slate-900/90 border border-emerald-500/30 space-y-3 animate-in fade-in">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-800">
+            <div className="p-4 rounded-2xl bg-[#171a1c] border border-emerald-500/30 space-y-3 animate-in fade-in">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[#2c3339]">
                 <div>
                   <h4 className="font-hud font-bold text-xs text-emerald-300 uppercase">
                     Daily Attendance Roll Call — {selectedStream} Stream ({todayDateKey})
                   </h4>
-                  <p className="text-[11px] font-mono-code text-slate-400">
+                  <p className="text-[11px] font-mono-code text-[#9c968a]">
                     Present: {streamAttendanceSummary.presentStudents.length} • Absent/Leave: {streamAttendanceSummary.absentOrLeaveCount} • Unrecorded: {streamAttendanceSummary.unrecordedCount}
                   </p>
                 </div>
@@ -1698,7 +1697,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                   <button
                     type="button"
                     onClick={() => handleBulkStreamAttendance('clear')}
-                    className="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white text-[11px] font-mono-code transition cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-[#1f2428] border border-[#2c3339] text-[#e2dcd0] hover:text-[#f3efe6] text-[11px] font-mono-code transition cursor-pointer"
                   >
                     Reset Unrecorded
                   </button>
@@ -1712,13 +1711,13 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                   return (
                     <div
                       key={st.id}
-                      className="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2"
+                      className="p-2.5 rounded-xl bg-[#050507] border border-[#2c3339] flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <div className="font-hud font-bold text-xs text-white truncate">
+                        <div className="font-hud font-bold text-xs text-[#f3efe6] truncate">
                           {st.name}
                         </div>
-                        <div className="text-[10px] font-mono-code text-slate-400">
+                        <div className="text-[10px] font-mono-code text-[#9c968a]">
                           {st.id} • {st.stream}
                         </div>
                       </div>
@@ -1732,8 +1731,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                               ? 'bg-emerald-500 text-black border-emerald-400 font-bold'
                               : statusOpt === 'absent'
                               ? 'bg-red-500 text-white border-red-400 font-bold'
-                              : 'bg-amber-500 text-black border-amber-400 font-bold'
-                            : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-white';
+                              : 'bg-[#c9a24d] text-[#050507] border-[#e0be6f] font-bold'
+                            : 'bg-[#171a1c] text-[#9c968a] border-[#2c3339] hover:text-[#f3efe6]';
                           return (
                             <button
                               key={statusOpt}
@@ -1766,8 +1765,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                   : attStatus === 'absent'
                   ? { label: 'ABSENT', cls: 'bg-red-500/20 text-red-300 border-red-400/40' }
                   : attStatus === 'leave'
-                  ? { label: 'ON LEAVE', cls: 'bg-amber-500/20 text-amber-300 border-amber-400/40' }
-                  : { label: 'UNRECORDED', cls: 'bg-slate-800 text-slate-400 border-slate-700' };
+                  ? { label: 'ON LEAVE', cls: 'bg-[#c9a24d]/20 text-[#e0be6f] border-[#c9a24d]/40' }
+                  : { label: 'UNRECORDED', cls: 'bg-[#1f2428] text-[#9c968a] border-[#2c3339]' };
 
               return (
                 <button
@@ -1776,19 +1775,19 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                   onClick={() => handleToggleStudentId(student.id)}
                   className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition cursor-pointer ${
                     isChecked
-                      ? 'bg-cyan-950/40 border-cyan-400/80 text-white shadow-[0_0_10px_rgba(0,240,255,0.15)]'
-                      : 'bg-slate-900/50 border-slate-800/80 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                      ? 'bg-[#153929]/50 border-[#789c80]/80 text-[#f3efe6] shadow-[0_0_10px_rgba(120,156,128,0.15)]'
+                      : 'bg-[#171a1c] border-[#2c3339] text-[#9c968a] hover:border-[#374047] hover:text-[#e2dcd0]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     {isChecked ? (
-                      <CheckSquare className="w-4 h-4 text-cyan-400 shrink-0" />
+                      <CheckSquare className="w-4 h-4 text-[#9ab8a0] shrink-0" />
                     ) : (
-                      <Square className="w-4 h-4 text-slate-600 shrink-0" />
+                      <Square className="w-4 h-4 text-[#6f6b63] shrink-0" />
                     )}
                     <div className="min-w-0">
                       <div className="font-hud font-bold text-xs truncate">{student.name}</div>
-                      <div className="text-[10px] font-mono-code text-slate-400">
+                      <div className="text-[10px] font-mono-code text-[#9c968a]">
                         {student.id} • {student.stream}
                       </div>
                     </div>
@@ -1805,9 +1804,9 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
           </div>
 
           {studentSelectionMode === 'skip' || (studentSelectionMode as any) === 'none' ? (
-            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/40 text-amber-300 text-xs font-mono-code flex items-center justify-between gap-3">
+            <div className="p-3.5 rounded-xl bg-[#c9a24d]/10 border border-[#c9a24d]/40 text-[#e0be6f] text-xs font-mono-code flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <CheckCircle className="w-4 h-4 text-amber-400 shrink-0" />
+                <CheckCircle className="w-4 h-4 text-[#c9a24d] shrink-0" />
                 <span>
                   <strong>Student Selection Skipped:</strong> This exam will be created as a general institutional assessment without assigning individual scholars (ideal for physical paper printing, question bank exports, or unassigned practice).
                 </span>
@@ -1815,29 +1814,29 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
               <button
                 type="button"
                 onClick={() => setStudentSelectionMode('all_in_stream')}
-                className="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:text-white text-[11px] font-bold cursor-pointer shrink-0"
+                className="px-2.5 py-1 rounded-lg bg-[#c9a24d]/20 border border-[#c9a24d]/40 text-[#e0be6f] hover:text-[#f3efe6] text-[11px] font-bold cursor-pointer shrink-0"
               >
                 Assign Stream Students
               </button>
             </div>
           ) : selectedStudentIds.length === 0 ? (
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/40 text-amber-300 text-xs font-mono-code flex items-center justify-between gap-2">
+            <div className="p-3 rounded-xl bg-[#c9a24d]/10 border border-[#c9a24d]/40 text-[#e0be6f] text-xs font-mono-code flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+                <AlertCircle className="w-4 h-4 text-[#c9a24d] shrink-0" />
                 <span>Please select at least 1 student in {selectedStream} or choose &quot;Skip Student Selection&quot;.</span>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setStudentSelectionMode('skip')}
-                  className="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white text-[11px] font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-[#171a1c] border border-[#2c3339] text-[#e2dcd0] hover:text-[#f3efe6] text-[11px] font-bold cursor-pointer"
                 >
                   Skip Selection
                 </button>
                 <button
                   type="button"
                   onClick={() => setStudentSelectionMode('all_in_stream')}
-                  className="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:text-white text-[11px] font-bold cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-[#c9a24d]/20 border border-[#c9a24d]/40 text-[#e0be6f] hover:text-[#f3efe6] text-[11px] font-bold cursor-pointer"
                 >
                   Select All {selectedStream}
                 </button>
@@ -1847,37 +1846,37 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
         </div>
 
         {/* EXPANDABLE ADVANCED SETTINGS ACCORDION */}
-        <div className="pt-2 border-t border-cyan-500/20">
+        <div className="pt-2 border-t border-[#2c3339]">
           <button
             type="button"
             onClick={() => {
               audioFX.playClick();
               setShowAdvancedSettings(!showAdvancedSettings);
             }}
-            className="flex items-center justify-between w-full p-3 rounded-2xl bg-slate-950/70 border border-slate-800 hover:border-cyan-500/40 text-left transition cursor-pointer"
+            className="flex items-center justify-between w-full p-3 rounded-2xl bg-[#111315] border border-[#2c3339] hover:border-[#789c80]/50 text-left transition cursor-pointer"
           >
             <div className="flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-cyan-400" />
-              <span className="font-hud font-bold text-xs text-white uppercase tracking-wider">
+              <Sliders className="w-4 h-4 text-[#c9a24d]" />
+              <span className="font-hud font-bold text-xs text-[#f3efe6] uppercase tracking-wider">
                 Optional Advanced Settings
               </span>
-              <span className="text-[10px] font-mono-code text-slate-400">
+              <span className="text-[10px] font-mono-code text-[#9c968a]">
                 (Difficulty, Teacher Notes & Instructions, CBSE General Instructions)
               </span>
             </div>
             {showAdvancedSettings ? (
-              <ChevronUp className="w-4 h-4 text-cyan-400" />
+              <ChevronUp className="w-4 h-4 text-[#9ab8a0]" />
             ) : (
-              <ChevronDown className="w-4 h-4 text-slate-400" />
+              <ChevronDown className="w-4 h-4 text-[#9c968a]" />
             )}
           </button>
 
           {showAdvancedSettings && (
-            <div className="p-4 mt-3 rounded-2xl bg-slate-950/80 border border-cyan-500/20 space-y-4 animate-in fade-in">
+            <div className="p-4 mt-3 rounded-2xl bg-[#111315] border border-[#2c3339] space-y-4 animate-in fade-in">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Difficulty Selector */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-hud font-bold text-cyan-300 uppercase">
+                  <label className="block text-xs font-hud font-bold text-[#9ab8a0] uppercase">
                     Difficulty Profile
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -1891,8 +1890,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                         }}
                         className={`p-2 rounded-xl border text-left text-xs transition cursor-pointer ${
                           difficulty === opt.id
-                            ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300 font-bold'
-                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                            ? 'bg-[#153929]/70 border-[#789c80] text-[#b6cfb9] font-bold'
+                            : 'bg-[#171a1c] border-[#2c3339] text-[#9c968a] hover:text-[#f3efe6]'
                         }`}
                       >
                         <div className="font-hud">{opt.label}</div>
@@ -1903,7 +1902,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
 
                 {/* Teacher Name */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-hud font-bold text-cyan-300 uppercase">
+                  <label className="block text-xs font-hud font-bold text-[#9ab8a0] uppercase">
                     Teacher In-Charge
                   </label>
                   <input
@@ -1911,7 +1910,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                     value={teacherName}
                     onChange={(e) => setTeacherName(e.target.value)}
                     placeholder="Teacher Name"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-hud text-xs focus:border-cyan-400 outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-[#f3efe6] font-hud text-xs focus:border-[#789c80] outline-none"
                   />
                   <div className="flex items-center gap-1.5 flex-wrap pt-1">
                     {AUTHORITATIVE_TEACHER_LIST.map((name) => (
@@ -1924,8 +1923,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                         }}
                         className={`text-[10px] font-mono-code px-2 py-0.5 rounded transition ${
                           teacherName === name
-                            ? 'bg-cyan-500/30 text-cyan-300 border border-cyan-400/40'
-                            : 'bg-slate-900 text-slate-400 hover:text-white'
+                            ? 'bg-[#153929] text-[#9ab8a0] border border-[#789c80]/50'
+                            : 'bg-[#171a1c] text-[#9c968a] hover:text-[#f3efe6]'
                         }`}
                       >
                         {name}
@@ -1937,7 +1936,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
 
               {/* Instructions Presets */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-hud font-bold text-cyan-300 uppercase">
+                <label className="block text-xs font-hud font-bold text-[#9ab8a0] uppercase">
                   Additional Teacher Guidelines
                 </label>
                 <div className="flex items-center gap-1.5 flex-wrap mb-2">
@@ -1948,8 +1947,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       onClick={() => handleToggleInstructionPreset(preset)}
                       className={`px-2 py-1 rounded-lg text-[10px] font-mono-code transition cursor-pointer border ${
                         teacherInstructions.includes(preset)
-                          ? 'bg-purple-500/20 border-purple-400 text-purple-300 font-bold'
-                          : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                          ? 'bg-[#c9a24d]/20 border-[#c9a24d] text-[#e0be6f] font-bold'
+                          : 'bg-[#171a1c] border-[#2c3339] text-[#9c968a] hover:text-[#f3efe6]'
                       }`}
                     >
                       + {preset}
@@ -1961,21 +1960,21 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                   value={teacherInstructions}
                   onChange={(e) => setTeacherInstructions(e.target.value)}
                   placeholder="e.g. Include 2 numerical problems on Hooke's Law, emphasize assertion-reason questions, board exam focus..."
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-sans text-xs focus:border-cyan-400 outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-[#f3efe6] font-sans text-xs focus:border-[#789c80] outline-none placeholder:text-[#6f6b63]"
                 />
               </div>
 
               {/* General Instructions for Question Paper */}
               {studioMode === 'paper' && (
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-hud font-bold text-cyan-300 uppercase">
+                  <label className="block text-xs font-hud font-bold text-[#9ab8a0] uppercase">
                     Printed Paper General Instructions
                   </label>
                   <textarea
                     rows={3}
                     value={generalInstructions}
                     onChange={(e) => setGeneralInstructions(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono-code text-[11px] focus:border-cyan-400 outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-[#f3efe6] font-mono-code text-[11px] focus:border-[#789c80] outline-none"
                   />
                 </div>
               )}
@@ -1984,20 +1983,20 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
         </div>
 
         {/* LIVE SELECTION SUMMARY & GENERATE ACTION BAR */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-slate-950/90 border border-cyan-500/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#111315] border border-[#2c3339] flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap text-xs font-mono-code">
-              <span className="text-slate-400">Specifications:</span>
-              <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+              <span className="text-[#9c968a]">Specifications:</span>
+              <span className="px-2 py-0.5 rounded bg-[#153929]/70 text-[#9ab8a0] border border-[#789c80]/40">
                 {selectedClass}
               </span>
               <span className={`px-2 py-0.5 rounded border ${streamInfo.badge}`}>
                 {selectedStream}
               </span>
-              <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-white font-bold">
+              <span className="px-2 py-0.5 rounded bg-[#171a1c] border border-[#2c3339] text-[#f3efe6] font-bold">
                 {selectedSubject}
               </span>
-              <span className="text-slate-300">
+              <span className="text-[#e2dcd0]">
                 {selectedChapters.length} {selectedChapters.length === 1 ? 'Chapter' : 'Chapters'}
               </span>
               <span>•</span>
@@ -2005,35 +2004,35 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                 Assigned: {selectedStudentIds.length} {selectedStream} Student{selectedStudentIds.length === 1 ? '' : 's'}
               </span>
               <span>•</span>
-              <span className="text-purple-300 font-bold">{difficulty}</span>
+              <span className="text-[#c9a24d] font-bold">{difficulty}</span>
             </div>
 
             {studioMode === 'paper' ? (
               <div className="flex items-center gap-2 flex-wrap text-xs font-mono-code">
-                <span className="text-slate-400">Paper Breakdown:</span>
-                <span className="px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/30">
+                <span className="text-[#9c968a]">Paper Breakdown:</span>
+                <span className="px-2 py-0.5 rounded bg-[#153929]/50 text-[#9ab8a0] border border-[#789c80]/30">
                   MCQ: {paperCounts.mcq}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-500/30">
+                <span className="px-2 py-0.5 rounded bg-[#171a1c] text-[#b6cfb9] border border-[#789c80]/30">
                   Short 2M: {paperCounts.short_2}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-500/30">
+                <span className="px-2 py-0.5 rounded bg-[#171a1c] text-[#e2dcd0] border border-[#2c3339]">
                   Short 3M: {paperCounts.short_3}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/30">
+                <span className="px-2 py-0.5 rounded bg-[#c9a24d]/15 text-[#e0be6f] border border-[#c9a24d]/30">
                   Case: {paperCounts.case_study}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/30">
+                <span className="px-2 py-0.5 rounded bg-rose-950/60 text-rose-300 border border-rose-500/30">
                   Long 5M: {paperCounts.long_5}
                 </span>
-                <span className="text-white font-bold ml-1">
+                <span className="text-[#f3efe6] font-bold ml-1">
                   = {totalPaperQuestions} Qs ({totalPaperMarks} Marks) • {durationMinutes} Mins
                 </span>
               </div>
             ) : (
-              <div className="text-xs font-mono-code text-slate-300">
-                Speed Quiz: <strong className="text-white">{speedQuestionCount} Questions</strong> ({speedQuestionType}) • Assigned to{' '}
-                <strong className="text-cyan-300">
+              <div className="text-xs font-mono-code text-[#e2dcd0]">
+                Speed Quiz: <strong className="text-[#f3efe6]">{speedQuestionCount} Questions</strong> ({speedQuestionType}) • Assigned to{' '}
+                <strong className="text-[#c9a24d]">
                   {selectedStudentsList.map((s) => s.name).join(', ') || 'None'}
                 </strong>
               </div>
@@ -2045,12 +2044,12 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
             type="button"
             disabled={!isValid}
             onClick={handleGenerateQuiz}
-            className="flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 hover:brightness-110 text-white font-hud text-xs sm:text-sm font-bold shadow-[0_0_25px_rgba(0,240,255,0.4)] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer shrink-0"
+            className="flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#153929] via-[#1f4f39] to-[#2d6a4f] border border-[#c9a24d]/50 hover:brightness-110 text-[#f3efe6] font-hud text-xs sm:text-sm font-bold shadow-[0_0_25px_rgba(45,106,79,0.4)] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer shrink-0"
           >
             {isGenerating ? (
               <RefreshCw className="w-4 h-4 animate-spin" />
             ) : (
-              <Sparkles className="w-4 h-4 text-cyan-300" />
+              <Sparkles className="w-4 h-4 text-[#c9a24d]" />
             )}
             <span>
               {isGenerating
@@ -2064,10 +2063,10 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
 
         {/* Loading Progress State */}
         {isGenerating && (
-          <div className="p-4 rounded-2xl bg-cyan-950/40 border border-cyan-400/50 flex items-center gap-3 animate-pulse text-cyan-200 text-xs font-mono-code">
-            <RefreshCw className="w-4 h-4 animate-spin text-cyan-400 shrink-0" />
+          <div className="p-4 rounded-2xl bg-[#153929]/40 border border-[#789c80]/50 flex items-center gap-3 animate-pulse text-[#b6cfb9] text-xs font-mono-code">
+            <RefreshCw className="w-4 h-4 animate-spin text-[#c9a24d] shrink-0" />
             <div className="space-y-0.5">
-              <strong className="text-white font-hud block">Gemini AI Assessment Engine Active</strong>
+              <strong className="text-[#f3efe6] font-hud block">Gemini AI Assessment Engine Active</strong>
               <span>{genStep}</span>
             </div>
           </div>
@@ -2093,7 +2092,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
               <button
                 type="button"
                 onClick={() => setGenerationError(null)}
-                className="px-2.5 py-1.5 rounded-xl text-slate-400 hover:text-white"
+                className="px-2.5 py-1.5 rounded-xl text-[#9c968a] hover:text-[#f3efe6]"
               >
                 Dismiss
               </button>
@@ -2105,14 +2104,14 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
       </div>
 
       {/* SAVED QUIZZES, QUESTION PAPERS & DRAFTS SECTION */}
-      <div className="p-5 sm:p-6 rounded-3xl jarvis-panel border border-cyan-500/20 space-y-4">
+      <div className="p-5 sm:p-6 rounded-3xl jarvis-panel border border-[#2c3339] space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-hud font-bold text-sm text-cyan-300 uppercase tracking-wider flex items-center gap-2">
-              <FileText className="w-4 h-4" />
+            <h3 className="font-hud font-bold text-sm text-[#9ab8a0] uppercase tracking-wider flex items-center gap-2">
+              <FileText className="w-4 h-4 text-[#c9a24d]" />
               <span>Saved Question Papers & Quizzes ({savedQuizzes.length})</span>
             </h3>
-            <p className="text-xs text-slate-400 font-sans mt-0.5">
+            <p className="text-xs text-[#9c968a] font-sans mt-0.5">
               Review, edit, preview white A4 paper, print, duplicate or publish assessments for Class 11.
             </p>
           </div>
@@ -2137,7 +2136,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
               <button
                 type="button"
                 onClick={() => setPdfSaveNotice(null)}
-                className="px-2 py-0.5 text-slate-400 hover:text-white cursor-pointer"
+                className="px-2 py-0.5 text-[#9c968a] hover:text-[#f3efe6] cursor-pointer"
               >
                 Dismiss
               </button>
@@ -2146,7 +2145,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
         )}
 
         {savedQuizzes.length === 0 ? (
-          <div className="p-8 rounded-2xl bg-slate-950/50 border border-slate-800 text-center text-slate-400 text-xs font-mono-code">
+          <div className="p-8 rounded-2xl bg-[#111315] border border-[#2c3339] text-center text-[#9c968a] text-xs font-mono-code">
             No question papers or quizzes saved yet. Configure questions above and click &quot;GENERATE QUESTION PAPER&quot; to begin.
           </div>
         ) : (
@@ -2164,20 +2163,20 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
               return (
                 <div
                   key={quiz.id}
-                  className="p-4 sm:p-5 rounded-2xl bg-slate-950/80 border border-cyan-500/20 hover:border-cyan-500/40 transition flex flex-col justify-between"
+                  className="p-4 sm:p-5 rounded-2xl bg-[#111315] border border-[#2c3339] hover:border-[#789c80]/50 transition flex flex-col justify-between"
                 >
                   <div>
                     {/* Header badges */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-[10px] font-mono-code font-bold uppercase">
+                        <span className="px-2 py-0.5 rounded bg-[#153929]/70 border border-[#789c80]/40 text-[#9ab8a0] text-[10px] font-mono-code font-bold uppercase">
                           {quiz.subject}
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-mono-code font-bold">
+                        <span className="px-2 py-0.5 rounded bg-[#171a1c] border border-[#2c3339] text-[#e2dcd0] text-[10px] font-mono-code font-bold">
                           {quiz.stream || 'ALL'}
                         </span>
                         {isPaper && (
-                          <span className="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-400/30 text-[10px] font-mono-code font-bold">
+                          <span className="px-2 py-0.5 rounded bg-[#c9a24d]/20 text-[#e0be6f] border border-[#c9a24d]/40 text-[10px] font-mono-code font-bold">
                             CBSE PAPER
                           </span>
                         )}
@@ -2189,7 +2188,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       </div>
 
                       {isDraft ? (
-                        <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[10px] font-mono-code font-bold">
+                        <span className="px-2 py-0.5 rounded bg-[#c9a24d]/20 text-[#e0be6f] border border-[#c9a24d]/40 text-[10px] font-mono-code font-bold">
                           DRAFT
                         </span>
                       ) : (
@@ -2199,34 +2198,34 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       )}
                     </div>
 
-                    <h4 className="font-hud font-bold text-base text-white mt-2">
+                    <h4 className="font-hud font-bold text-base text-[#f3efe6] mt-2">
                       {quiz.title}
                     </h4>
 
                     {quiz.chapter && (
-                      <p className="text-xs font-mono-code text-cyan-400 mt-1 flex items-center gap-1">
+                      <p className="text-xs font-mono-code text-[#9ab8a0] mt-1 flex items-center gap-1">
                         <Layers className="w-3 h-3 shrink-0" />
                         <span className="truncate">{quiz.chapter}</span>
                       </p>
                     )}
 
-                    <div className="flex items-center gap-3 text-[11px] font-mono-code text-slate-400 mt-2 flex-wrap">
+                    <div className="flex items-center gap-3 text-[11px] font-mono-code text-[#9c968a] mt-2 flex-wrap">
                       <span>{quiz.questions.length} Questions</span>
                       <span>•</span>
-                      <span className="text-cyan-300 font-bold">{totalMarks} Total Marks</span>
+                      <span className="text-[#c9a24d] font-bold">{totalMarks} Total Marks</span>
                       <span>•</span>
                       <span>{Math.round(quiz.timeLimitSeconds / 60)} Mins</span>
                       {quiz.createdBy && (
                         <>
                           <span>•</span>
-                          <span className="text-purple-300">{quiz.createdBy}</span>
+                          <span className="text-[#e2dcd0]">{quiz.createdBy}</span>
                         </>
                       )}
                     </div>
                   </div>
 
                   {/* Actions Bar */}
-                  <div className="mt-4 pt-3 border-t border-cyan-500/10 flex items-center justify-between gap-2 flex-wrap">
+                  <div className="mt-4 pt-3 border-t border-[#2c3339] flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2 flex-wrap">
                       <button
                         type="button"
@@ -2234,7 +2233,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                           audioFX.playClick();
                           setLocalPreviewPaper(quiz);
                         }}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-purple-950/40 border border-purple-500/40 hover:border-purple-400 text-purple-300 hover:text-white text-xs font-hud font-bold transition cursor-pointer"
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#c9a24d]/15 border border-[#c9a24d]/40 hover:border-[#c9a24d] text-[#e0be6f] hover:text-[#f3efe6] text-xs font-hud font-bold transition cursor-pointer"
                         title="View Question Paper & Print"
                       >
                         <Eye className="w-3 h-3" />
@@ -2272,7 +2271,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       <button
                         type="button"
                         onClick={() => onQuizGeneratedForReview(quiz)}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-900 border border-cyan-500/30 hover:border-cyan-400 text-cyan-300 text-xs font-hud font-bold transition cursor-pointer"
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#171a1c] border border-[#2c3339] hover:border-[#789c80] text-[#9ab8a0] text-xs font-hud font-bold transition cursor-pointer"
                         title="Open Review & Edit Studio"
                       >
                         <Edit3 className="w-3 h-3" />
@@ -2283,7 +2282,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                         <button
                           type="button"
                           onClick={() => onPublishQuiz(quiz)}
-                          className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-cyan-950/40 border border-cyan-500/40 text-cyan-300 hover:text-white text-xs font-hud font-bold transition cursor-pointer"
+                          className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#153929]/70 border border-[#789c80]/50 text-[#b6cfb9] hover:text-[#f3efe6] text-xs font-hud font-bold transition cursor-pointer"
                         >
                           <Send className="w-3 h-3" />
                           <span>PUBLISH</span>
@@ -2295,7 +2294,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       <button
                         type="button"
                         onClick={() => onStartQuiz(quiz)}
-                        className="p-2 rounded-xl text-cyan-400 hover:text-white hover:bg-cyan-500/20 transition cursor-pointer"
+                        className="p-2 rounded-xl text-[#c9a24d] hover:text-[#f3efe6] hover:bg-[#1f4f39]/40 transition cursor-pointer"
                         title="Solve on Smart Board / Student View"
                       >
                         <Play className="w-4 h-4 fill-current" />
@@ -2304,7 +2303,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                       <button
                         type="button"
                         onClick={() => onDeleteQuiz(quiz.id)}
-                        className="p-2 rounded-xl text-slate-500 hover:text-red-400 hover:bg-red-950/30 transition cursor-pointer"
+                        className="p-2 rounded-xl text-[#6f6b63] hover:text-red-400 hover:bg-red-950/30 transition cursor-pointer"
                         title="Delete Assessment"
                       >
                         <Trash2 className="w-4 h-4" />

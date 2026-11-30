@@ -169,12 +169,12 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
       }}
     >
       <div
-        className="relative w-full max-w-xl my-auto rounded-3xl bg-[#060c20] border border-cyan-500/40 p-5 sm:p-6 shadow-[0_0_60px_rgba(0,240,255,0.25)] text-slate-100 overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-xl my-auto rounded-3xl bg-[#111315] border border-[#c9a24d]/40 p-5 sm:p-6 shadow-[0_0_60px_rgba(201,162,77,0.18)] text-[#f3efe6] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Holographic accent glow */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600" />
-        <div className="absolute -top-16 -right-16 w-40 h-40 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+        {/* Top accent */}
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#1f4f39] via-[#c9a24d] to-[#789c80]" />
+        <div className="absolute -top-16 -right-16 w-40 h-40 bg-[#c9a24d]/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* Prominent, Accessible Close Button (Top-Right) */}
         <button
@@ -183,11 +183,11 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
             audioFX.playClick();
             onClose();
           }}
-          className="absolute top-4 right-4 z-30 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl bg-slate-900/90 hover:bg-red-950/80 border border-slate-700/80 hover:border-red-500/60 text-slate-300 hover:text-white shadow-lg transition active:scale-95 cursor-pointer group"
+          className="absolute top-4 right-4 z-30 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl bg-[#171a1c] hover:bg-red-950/80 border border-[#2c3339] hover:border-red-500/60 text-[#e2dcd0] hover:text-white shadow-lg transition active:scale-95 cursor-pointer group"
           aria-label="Close installation dialog"
           title="Close Dialog (Esc)"
         >
-          <X className="w-5 h-5 text-cyan-400 group-hover:text-red-300 transition" />
+          <X className="w-5 h-5 text-[#e0be6f] group-hover:text-red-300 transition" />
         </button>
 
         {/* Header */}
@@ -195,21 +195,21 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
           <NexoraLogo size={44} glow={true} />
           <div>
             <div className="flex items-center gap-2">
-              <h2 id="pwa-install-title" className="font-hud font-extrabold text-lg sm:text-xl text-white">
+              <h2 id="pwa-install-title" className="font-hud font-extrabold text-lg sm:text-xl text-[#f3efe6]">
                 INSTALL NEXORA
               </h2>
-              <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 text-[10px] font-mono-code font-bold">
+              <span className="px-2 py-0.5 rounded bg-[#c9a24d]/15 text-[#e0be6f] border border-[#c9a24d]/35 text-[10px] font-mono-code font-bold">
                 v{currentVersion}
               </span>
             </div>
-            <p className="text-xs text-cyan-400 font-mono-code mt-0.5">
+            <p className="text-xs text-[#9ab8a0] font-mono-code mt-0.5">
               Genuine Android APK • Classroom Smart Board • PWA Matrix
             </p>
           </div>
         </div>
 
         {/* Platform Tabs */}
-        <div className="flex items-center p-1 rounded-xl bg-slate-950/90 border border-cyan-500/20 mb-4 shrink-0">
+        <div className="flex items-center p-1 rounded-xl bg-[#050507]/90 border border-[#2c3339] mb-4 shrink-0">
           <button
             onClick={() => {
               audioFX.playClick();
@@ -217,8 +217,8 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
             }}
             className={`flex-1 py-2 px-2.5 rounded-lg font-hud text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
               activeTab === 'android'
-                ? 'bg-cyan-500 text-black shadow-[0_0_12px_rgba(0,240,255,0.4)]'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#c9a24d] text-[#050507] shadow-[0_0_12px_rgba(201,162,77,0.3)]'
+                : 'text-[#9c968a] hover:text-[#f3efe6]'
             }`}
           >
             <Smartphone className="w-3.5 h-3.5" />
@@ -232,8 +232,8 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
             }}
             className={`flex-1 py-2 px-2.5 rounded-lg font-hud text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
               activeTab === 'smartboard'
-                ? 'bg-cyan-500 text-black shadow-[0_0_12px_rgba(0,240,255,0.4)]'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#c9a24d] text-[#050507] shadow-[0_0_12px_rgba(201,162,77,0.3)]'
+                : 'text-[#9c968a] hover:text-[#f3efe6]'
             }`}
           >
             <Tv className="w-3.5 h-3.5" />
@@ -247,8 +247,8 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
             }}
             className={`flex-1 py-2 px-2.5 rounded-lg font-hud text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
               activeTab === 'pwa'
-                ? 'bg-cyan-500 text-black shadow-[0_0_12px_rgba(0,240,255,0.4)]'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#c9a24d] text-[#050507] shadow-[0_0_12px_rgba(201,162,77,0.3)]'
+                : 'text-[#9c968a] hover:text-[#f3efe6]'
             }`}
           >
             <Monitor className="w-3.5 h-3.5" />
@@ -262,40 +262,40 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
           {activeTab === 'android' && (
             <div className="space-y-4">
               {/* Primary APK Download Card */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-cyan-950/40 via-slate-950 to-blue-950/30 border border-cyan-400/40 shadow-lg space-y-3">
-                <div className="flex items-center justify-between">
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#153929]/55 via-[#111315] to-[#050507] border border-[#c9a24d]/40 shadow-lg space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <span className="p-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+                    <span className="p-2 rounded-xl bg-[#153929]/70 text-[#e0be6f] border border-[#789c80]/40">
                       <Smartphone className="w-5 h-5" />
                     </span>
                     <div>
-                      <h3 className="font-hud font-bold text-sm sm:text-base text-white">
+                      <h3 className="font-hud font-bold text-sm sm:text-base text-[#f3efe6]">
                         Official NEXORA Android APK
                       </h3>
-                      <p className="text-[11px] font-mono-code text-cyan-400">
+                      <p className="text-[11px] font-mono-code text-[#9ab8a0]">
                         Package: com.theabhinavschool.nexora
                       </p>
                     </div>
                   </div>
 
-                  <span className="text-[11px] font-mono-code px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
+                  <span className="text-[11px] font-mono-code px-2.5 py-1 rounded-lg bg-[#153929]/70 text-[#9ab8a0] border border-[#789c80]/40 font-bold">
                     GENUINE SIGNED APK
                   </span>
                 </div>
 
                 {/* Download Progress */}
                 {isDownloading && (
-                  <div className="p-3 rounded-xl bg-cyan-950/60 border border-cyan-500/40 space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-mono-code text-cyan-300">
+                  <div className="p-3 rounded-xl bg-[#153929]/55 border border-[#789c80]/40 space-y-1.5">
+                    <div className="flex items-center justify-between text-xs font-mono-code text-[#e0be6f]">
                       <span className="flex items-center gap-1.5">
                         <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                         <span>Downloading NEXORA APK...</span>
                       </span>
                       <span>{downloadProgress}%</span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-[#050507] overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-150"
+                        className="h-full bg-gradient-to-r from-[#2d6a4f] to-[#c9a24d] transition-all duration-150"
                         style={{ width: `${downloadProgress}%` }}
                       />
                     </div>
@@ -307,7 +307,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                   <div className="p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/50 text-xs text-emerald-200 flex items-start gap-2.5 animate-in fade-in">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                     <div>
-                      <strong className="font-hud font-bold text-white block">APK Downloaded — Ready to Install</strong>
+                      <strong className="font-hud font-bold text-[#f3efe6] block">APK Downloaded — Ready to Install</strong>
                       <span>
                         Swipe down notifications or open your <strong>Downloads</strong> folder, tap{' '}
                         <strong>nexora-v{releaseInfo?.version || latestVersion}.apk</strong>, and confirm{' '}
@@ -334,7 +334,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                         <div className="font-hud font-bold text-xs sm:text-sm text-emerald-300 uppercase">
                           Native Android App Installed (v{currentVersion})
                         </div>
-                        <div className="text-[11px] font-mono-code text-slate-300">
+                        <div className="text-[11px] font-mono-code text-[#e2dcd0]">
                           You are running the latest installed NEXORA APK.
                         </div>
                       </div>
@@ -344,7 +344,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                   <button
                     onClick={handleDownloadAPK}
                     disabled={isDownloading}
-                    className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:brightness-110 active:scale-[0.98] text-white font-hud font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2.5 shadow-[0_0_25px_rgba(0,240,255,0.4)] disabled:opacity-50 transition cursor-pointer"
+                    className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#1f4f39] via-[#255d43] to-[#2d6a4f] border border-[#c9a24d]/45 hover:brightness-110 active:scale-[0.98] text-[#f3efe6] font-hud font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2.5 shadow-[0_0_25px_rgba(31,79,57,0.4)] disabled:opacity-50 transition cursor-pointer"
                   >
                     {isDownloading ? (
                       <>
@@ -353,7 +353,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                       </>
                     ) : (
                       <>
-                        <Download className="w-4 h-4" />
+                        <Download className="w-4 h-4 text-[#e0be6f]" />
                         <span>
                           {runningInNativeApk ? 'DOWNLOAD UPDATE APK' : 'DOWNLOAD ANDROID APK'} v{releaseInfo?.version || latestVersion} ({releaseInfo?.apkSize || '820K'})
                         </span>
@@ -363,8 +363,8 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                 )}
 
                 {/* Metadata & Verification */}
-                <div className="pt-2 border-t border-cyan-500/15 flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code text-slate-400">
-                  <span className="flex items-center gap-1 text-emerald-400">
+                <div className="pt-2 border-t border-[#2c3339] flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono-code text-[#9c968a]">
+                  <span className="flex items-center gap-1 text-[#9ab8a0]">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>RSA 2048-bit Signed &amp; Verified</span>
                   </span>
@@ -374,29 +374,29 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
 
               {/* SHA-256 Checksum Card */}
               {releaseInfo?.sha256 && (
-                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1">
-                  <div className="flex items-center justify-between text-[11px] font-mono-code text-slate-400">
+                <div className="p-3 rounded-xl bg-[#050507]/80 border border-[#2c3339] space-y-1">
+                  <div className="flex items-center justify-between text-[11px] font-mono-code text-[#9c968a]">
                     <span>SHA-256 File Checksum:</span>
                     <button
                       onClick={handleCopySha256}
-                      className="text-cyan-400 hover:text-cyan-300 font-bold cursor-pointer"
+                      className="text-[#e0be6f] hover:text-[#f3efe6] font-bold cursor-pointer"
                     >
                       {copiedSha ? 'COPIED!' : 'COPY'}
                     </button>
                   </div>
-                  <p className="font-mono-code text-[10px] text-slate-300 break-all select-all bg-black/40 p-2 rounded-lg border border-slate-800">
+                  <p className="font-mono-code text-[10px] text-[#e2dcd0] break-all select-all bg-[#111315] p-2 rounded-lg border border-[#2c3339]">
                     {releaseInfo.sha256}
                   </p>
                 </div>
               )}
 
               {/* Step by Step Android Installation Guide */}
-              <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2">
-                <h4 className="font-hud font-bold text-xs text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="p-3.5 rounded-2xl bg-[#171a1c]/80 border border-[#2c3339] space-y-2">
+                <h4 className="font-hud font-bold text-xs text-[#e0be6f] uppercase tracking-wider flex items-center gap-1.5">
                   <FileCode className="w-3.5 h-3.5" />
                   <span>Installation Steps on Android</span>
                 </h4>
-                <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside font-sans leading-relaxed">
+                <ol className="text-xs text-[#e2dcd0] space-y-1.5 list-decimal list-inside font-sans leading-relaxed">
                   <li>Click <strong>Download Android APK</strong> above.</li>
                   <li>When prompted by browser, tap <strong>Download anyway</strong>.</li>
                   <li>Tap the downloaded file from your notification bar or <strong>Downloads</strong> app.</li>
@@ -410,15 +410,15 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
           {/* TAB 2: SMART BOARD */}
           {activeTab === 'smartboard' && (
             <div className="space-y-3.5">
-              <div className="p-4 rounded-2xl bg-slate-900/70 border border-cyan-500/30 space-y-3">
+              <div className="p-4 rounded-2xl bg-[#171a1c]/80 border border-[#2c3339] space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 font-hud font-bold text-xs sm:text-sm text-cyan-300">
-                    <Tv className="w-4 h-4 text-cyan-400" />
+                  <div className="flex items-center gap-2 font-hud font-bold text-xs sm:text-sm text-[#e0be6f]">
+                    <Tv className="w-4 h-4 text-[#c9a24d]" />
                     <span>Interactive Flat Panels &amp; Classroom Smart Boards</span>
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                <p className="text-xs text-[#e2dcd0] leading-relaxed font-sans">
                   Optimized for ViewSonic ViewBoard, Promethean, MAXHUB, BenQ, Samsung Flip, and all Android or Windows smart boards.
                 </p>
 
@@ -426,16 +426,16 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                 <button
                   onClick={handleDownloadAPK}
                   disabled={isDownloading}
-                  className="w-full py-2.5 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/60 text-cyan-300 hover:text-white font-hud font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+                  className="w-full py-2.5 px-3 rounded-xl bg-[#153929]/70 hover:bg-[#1f4f39] border border-[#c9a24d]/45 text-[#f3efe6] font-hud font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5" />
+                  <Download className="w-3.5 h-3.5 text-[#e0be6f]" />
                   <span>Download APK for Android Smart Board ({releaseInfo?.apkSize || '605K'})</span>
                 </button>
 
                 {canDirectInstall && !isInstalled && (
                   <button
                     onClick={handlePWAInstallClick}
-                    className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-hud font-bold text-xs flex items-center justify-center gap-2 shadow-md transition cursor-pointer"
+                    className="w-full py-2.5 px-3 rounded-xl bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud font-bold text-xs flex items-center justify-center gap-2 shadow-md transition cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Install via Smart Board Browser (PWA)</span>
@@ -445,7 +445,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                 <div className="pt-1 flex gap-2">
                   <button
                     onClick={handleToggleFullscreen}
-                    className="flex-1 py-2 px-3 rounded-xl bg-cyan-950/60 border border-cyan-400/40 text-cyan-300 text-xs font-hud font-semibold flex items-center justify-center gap-1.5 hover:bg-cyan-900/40 transition cursor-pointer"
+                    className="flex-1 py-2 px-3 rounded-xl bg-[#111315] border border-[#789c80]/40 text-[#9ab8a0] text-xs font-hud font-semibold flex items-center justify-center gap-1.5 hover:bg-[#153929]/50 transition cursor-pointer"
                   >
                     <Maximize2 className="w-3.5 h-3.5" />
                     <span>Toggle Borderless Fullscreen</span>
@@ -453,7 +453,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                   {onOpenPresentation && (
                     <button
                       onClick={handleOpenSmartBoard}
-                      className="py-2 px-3 rounded-xl bg-blue-950/60 border border-blue-400/40 text-blue-300 text-xs font-hud font-semibold flex items-center justify-center gap-1.5 hover:bg-blue-900/40 transition cursor-pointer"
+                      className="py-2 px-3 rounded-xl bg-[#111315] border border-[#c9a24d]/40 text-[#e0be6f] text-xs font-hud font-semibold flex items-center justify-center gap-1.5 hover:bg-[#1f2428] transition cursor-pointer"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>Launch 16:9 HUD</span>
@@ -473,29 +473,29 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                     <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                     <span>NEXORA IS ALREADY INSTALLED</span>
                   </div>
-                  <p className="text-xs text-slate-200 leading-relaxed font-sans">
+                  <p className="text-xs text-[#e2dcd0] leading-relaxed font-sans">
                     NEXORA is installed in standalone mode. Tap the NEXORA icon on your home screen or desktop to launch.
                   </p>
                 </div>
               ) : canDirectInstall ? (
-                <div className="p-4 rounded-2xl bg-slate-900/70 border border-cyan-500/30 space-y-3">
-                  <h4 className="font-hud font-bold text-sm text-white">
+                <div className="p-4 rounded-2xl bg-[#171a1c]/80 border border-[#c9a24d]/35 space-y-3">
+                  <h4 className="font-hud font-bold text-sm text-[#f3efe6]">
                     Direct Browser Installation
                   </h4>
-                  <p className="text-xs text-slate-300 font-sans">
+                  <p className="text-xs text-[#e2dcd0] font-sans">
                     Chrome, Edge, and Chromium-based browsers support 1-click standalone installation.
                   </p>
                   <button
                     onClick={handlePWAInstallClick}
-                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-hud font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg hover:brightness-110 transition cursor-pointer"
+                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#1f4f39] to-[#2d6a4f] border border-[#c9a24d]/45 text-[#f3efe6] font-hud font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg hover:brightness-110 transition cursor-pointer"
                   >
-                    <Download className="w-4 h-4" />
+                    <Download className="w-4 h-4 text-[#e0be6f]" />
                     <span>Install PWA to Desktop / Launcher</span>
                   </button>
                 </div>
               ) : (
-                <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2 text-xs text-slate-300">
-                  <h4 className="font-hud font-bold text-cyan-300">
+                <div className="p-3.5 rounded-2xl bg-[#171a1c]/80 border border-[#2c3339] space-y-2 text-xs text-[#e2dcd0]">
+                  <h4 className="font-hud font-bold text-[#e0be6f]">
                     Desktop &amp; Laptop (Chrome / Edge / Brave):
                   </h4>
                   <p>
@@ -505,9 +505,9 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
               )}
 
               {isIOS && (
-                <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-purple-500/30 space-y-1.5 text-xs text-slate-300">
-                  <div className="flex items-center gap-2 font-hud font-bold text-purple-300">
-                    <Tablet className="w-4 h-4 text-purple-400" />
+                <div className="p-3.5 rounded-2xl bg-[#171a1c]/80 border border-[#c9a24d]/35 space-y-1.5 text-xs text-[#e2dcd0]">
+                  <div className="flex items-center gap-2 font-hud font-bold text-[#e0be6f]">
+                    <Tablet className="w-4 h-4 text-[#c9a24d]" />
                     <span>iPhone &amp; iPad (Safari)</span>
                   </div>
                   <p>
@@ -524,8 +524,8 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
         {hasManuallyChecked && (
           <div className="mt-3 shrink-0">
             {isChecking && (
-              <div className="p-2.5 rounded-xl bg-cyan-950/50 border border-cyan-500/40 text-xs text-cyan-200 flex items-center gap-2">
-                <RefreshCw className="w-3.5 h-3.5 text-cyan-400 animate-spin shrink-0" />
+              <div className="p-2.5 rounded-xl bg-[#153929]/50 border border-[#789c80]/40 text-xs text-[#e2dcd0] flex items-center gap-2">
+                <RefreshCw className="w-3.5 h-3.5 text-[#e0be6f] animate-spin shrink-0" />
                 <span>Checking release server for updates (Installed: v{currentVersion})...</span>
               </div>
             )}
@@ -546,28 +546,28 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
             )}
 
             {!isChecking && status === 'update_available' && updateAvailable && (
-              <div className="p-3 rounded-xl bg-cyan-950/60 border border-cyan-400/60 text-xs text-cyan-100 space-y-2">
+              <div className="p-3 rounded-xl bg-[#153929]/60 border border-[#c9a24d]/50 text-xs text-[#f3efe6] space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <strong className="font-hud text-cyan-300">
+                  <strong className="font-hud text-[#e0be6f]">
                     New Version Available: v{latestVersion} (Build {latestVersionCode})
                   </strong>
-                  {checkedAt && <span className="text-[10px] font-mono-code text-slate-400">{checkedAt}</span>}
+                  {checkedAt && <span className="text-[10px] font-mono-code text-[#9c968a]">{checkedAt}</span>}
                 </div>
                 {releaseInfo?.releaseNotes && (
-                  <p className="text-[11px] text-slate-300 font-sans">{releaseInfo.releaseNotes}</p>
+                  <p className="text-[11px] text-[#e2dcd0] font-sans">{releaseInfo.releaseNotes}</p>
                 )}
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleDownloadAPK}
                     disabled={isDownloading}
-                    className="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-hud text-[11px] font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud text-[11px] font-bold flex items-center gap-1.5 cursor-pointer"
                   >
                     <Download className="w-3 h-3" />
                     <span>Download Update APK</span>
                   </button>
                   <button
                     onClick={applyWebUpdate}
-                    className="px-3 py-1.5 rounded-lg bg-slate-900 border border-cyan-500/40 text-cyan-300 font-hud text-[11px] font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#111315] border border-[#789c80]/40 text-[#9ab8a0] font-hud text-[11px] font-bold flex items-center gap-1.5 cursor-pointer"
                   >
                     <RefreshCw className="w-3 h-3" />
                     <span>Reload Web App</span>
@@ -581,7 +581,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>
-                    <strong className="text-white font-hud">You&apos;re using the latest version.</strong>{' '}
+                    <strong className="text-[#f3efe6] font-hud">You&apos;re using the latest version.</strong>{' '}
                     <span className="text-[11px] font-mono-code text-emerald-300">
                       (v{currentVersion} • Build {currentVersionCode})
                     </span>
@@ -598,21 +598,21 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
         )}
 
         {/* Footer info & Dismiss */}
-        <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px] font-mono-code text-slate-400 shrink-0">
+        <div className="mt-4 pt-3 border-t border-[#2c3339] flex items-center justify-between gap-2 text-[11px] font-mono-code text-[#9c968a] shrink-0">
           <button
             onClick={() => {
               setHasManuallyChecked(true);
               checkForUpdates(true);
             }}
             disabled={isChecking}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-cyan-950/40 hover:bg-cyan-900/50 border border-cyan-500/30 text-cyan-300 hover:text-white cursor-pointer disabled:opacity-50 transition"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#153929]/50 hover:bg-[#1f4f39] border border-[#789c80]/35 text-[#9ab8a0] hover:text-[#f3efe6] cursor-pointer disabled:opacity-50 transition"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isChecking ? 'animate-spin' : ''}`} />
             <span>{isChecking ? 'Checking Updates...' : 'Check for Updates'}</span>
           </button>
 
           <div className="flex items-center gap-2.5">
-            <span className="text-slate-400 hidden xs:inline">
+            <span className="text-[#9c968a] hidden xs:inline">
               Installed: v{currentVersion} (Latest: v{latestVersion})
             </span>
             <button
@@ -621,7 +621,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                 audioFX.playClick();
                 onClose();
               }}
-              className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 hover:border-cyan-500/50 text-slate-300 hover:text-white font-hud text-xs font-bold transition cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl bg-[#171a1c] hover:bg-[#1f2428] border border-[#2c3339] hover:border-[#c9a24d]/50 text-[#e2dcd0] hover:text-[#f3efe6] font-hud text-xs font-bold transition cursor-pointer"
             >
               CLOSE
             </button>

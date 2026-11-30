@@ -520,22 +520,22 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
   return (
     <div className="space-y-6">
       {/* Top Banner / Subject Switcher Bar */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-blue-950/60 via-indigo-950/40 to-slate-950/80 border border-blue-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#153929]/60 via-[#111315] to-[#171a1c] border border-[#789c80]/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-blue-500/20 text-blue-300 border border-blue-400/40">
+          <div className="p-2.5 rounded-xl bg-[#c9a24d]/15 text-[#e0be6f] border border-[#c9a24d]/40">
             <Feather className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="font-hud font-extrabold text-lg sm:text-xl text-white tracking-wide">
+              <h2 className="font-hud font-extrabold text-lg sm:text-xl text-[#f3efe6] tracking-wide">
                 ENGLISH CORE GENERATOR
               </h2>
-              <span className="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/40">
+              <span className="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded-full bg-[#c9a24d]/15 text-[#e0be6f] border border-[#c9a24d]/40">
                 CBSE 2026–27
               </span>
             </div>
-            <p className="text-xs text-slate-400 font-sans mt-0.5">
-              Teacher In-Charge: <strong className="text-cyan-300">Nancy Mam</strong> • NCERT Hornbill, Snapshots, Reading &amp; Grammar
+            <p className="text-xs text-[#9c968a] font-sans mt-0.5">
+              Teacher In-Charge: <strong className="text-[#9ab8a0]">Nancy Mam</strong> • NCERT Hornbill, Snapshots, Reading &amp; Grammar
             </p>
           </div>
         </div>
@@ -544,9 +544,9 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
         {onSwitchSubject && (
           <button
             onClick={() => onSwitchSubject('Physics')}
-            className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-300 hover:text-white hover:border-cyan-400 transition flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-xs text-[#e2dcd0] hover:text-[#f3efe6] hover:border-[#c9a24d] transition flex items-center gap-1.5 cursor-pointer"
           >
-            <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
+            <BookOpen className="w-3.5 h-3.5 text-[#c9a24d]" />
             <span>Switch to Science / Commerce Subjects</span>
           </button>
         )}
@@ -561,7 +561,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
             marks: '80 Marks',
             desc: 'Section A (26m) • Section B (23m) • Section C (31m)',
             badge: 'Official 2026–27',
-            accent: 'border-cyan-400 bg-cyan-950/40 text-cyan-200',
+            accent: 'border-[#c9a24d] bg-[#c9a24d]/15 text-[#e0be6f]',
           },
           {
             id: 'unit_test_20',
@@ -569,7 +569,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
             marks: '20 Marks',
             desc: 'Reading (5m) • Grammar/Writing (5m) • Literature (10m)',
             badge: 'Periodic Test',
-            accent: 'border-emerald-400 bg-emerald-950/40 text-emerald-200',
+            accent: 'border-[#789c80] bg-[#153929]/50 text-[#9ab8a0]',
           },
           {
             id: 'mid_term_40',
@@ -577,7 +577,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
             marks: '40 Marks',
             desc: 'Reading (12m) • Grammar/Writing (10m) • Literature (18m)',
             badge: 'Term Exam',
-            accent: 'border-purple-400 bg-purple-950/40 text-purple-200',
+            accent: 'border-[#9ab8a0] bg-[#1f2428] text-[#f3efe6]',
           },
         ].map((preset) => {
           const isSelected = activePresetId === preset.id;
@@ -588,56 +588,56 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
               onClick={() => handleApplyPreset(preset.id)}
               className={`p-3.5 rounded-xl border text-left transition-all relative cursor-pointer ${
                 isSelected
-                  ? `${preset.accent} shadow-[0_0_15px_rgba(0,240,255,0.25)]`
-                  : 'bg-slate-900/60 border-white/10 text-slate-300 hover:border-white/20'
+                  ? `${preset.accent} shadow-[0_0_15px_rgba(201,162,77,0.2)]`
+                  : 'bg-[#111315] border-[#2c3339] text-[#e2dcd0] hover:border-[#789c80]/50'
               }`}
             >
               <div className="flex items-center justify-between">
                 <span className="font-hud font-bold text-sm tracking-wide">{preset.title}</span>
-                <span className="text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded bg-black/40">
+                <span className="text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded bg-[#050507]/70">
                   {preset.marks}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 mt-1 leading-snug">{preset.desc}</p>
+              <p className="text-[11px] text-[#9c968a] mt-1 leading-snug">{preset.desc}</p>
             </button>
           );
         })}
       </div>
 
       {/* Live Paper Breakdown HUD Bar */}
-      <div className="p-4 rounded-xl bg-slate-900/90 border border-cyan-500/30 flex flex-wrap items-center justify-between gap-4 text-xs">
+      <div className="p-4 rounded-xl bg-[#111315] border border-[#2c3339] flex flex-wrap items-center justify-between gap-4 text-xs">
         <div className="flex flex-wrap items-center gap-4">
           <div>
-            <span className="text-[10px] uppercase font-mono-code text-slate-400 block">Paper Status</span>
+            <span className="text-[10px] uppercase font-mono-code text-[#9c968a] block">Paper Status</span>
             <span
               className={`font-hud font-bold text-xs uppercase px-2 py-0.5 rounded-full inline-block mt-0.5 ${
                 isOfficialPattern
                   ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
-                  : 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
+                  : 'bg-[#c9a24d]/20 text-[#e0be6f] border border-[#c9a24d]/40'
               }`}
             >
               {isOfficialPattern ? 'Official CBSE 2026–27 Pattern' : 'Custom Practice Paper'}
             </span>
           </div>
 
-          <div className="border-l border-white/10 pl-3">
-            <span className="text-[10px] uppercase font-mono-code text-slate-400 block">Sec A (Reading)</span>
-            <span className="font-bold text-white font-mono">{sectionAMarks} Marks</span>
+          <div className="border-l border-[#2c3339] pl-3">
+            <span className="text-[10px] uppercase font-mono-code text-[#9c968a] block">Sec A (Reading)</span>
+            <span className="font-bold text-[#f3efe6] font-mono">{sectionAMarks} Marks</span>
           </div>
 
-          <div className="border-l border-white/10 pl-3">
-            <span className="text-[10px] uppercase font-mono-code text-slate-400 block">Sec B (Grammar &amp; Writing)</span>
-            <span className="font-bold text-white font-mono">{sectionBMarks} Marks</span>
+          <div className="border-l border-[#2c3339] pl-3">
+            <span className="text-[10px] uppercase font-mono-code text-[#9c968a] block">Sec B (Grammar &amp; Writing)</span>
+            <span className="font-bold text-[#f3efe6] font-mono">{sectionBMarks} Marks</span>
           </div>
 
-          <div className="border-l border-white/10 pl-3">
-            <span className="text-[10px] uppercase font-mono-code text-slate-400 block">Sec C (Literature)</span>
-            <span className="font-bold text-white font-mono">{sectionCMarks} Marks</span>
+          <div className="border-l border-[#2c3339] pl-3">
+            <span className="text-[10px] uppercase font-mono-code text-[#9c968a] block">Sec C (Literature)</span>
+            <span className="font-bold text-[#f3efe6] font-mono">{sectionCMarks} Marks</span>
           </div>
 
-          <div className="border-l border-white/10 pl-3">
-            <span className="text-[10px] uppercase font-mono-code text-cyan-400 block font-bold">Total Marks</span>
-            <span className="font-hud font-extrabold text-base text-cyan-300 font-mono">
+          <div className="border-l border-[#2c3339] pl-3">
+            <span className="text-[10px] uppercase font-mono-code text-[#c9a24d] block font-bold">Total Marks</span>
+            <span className="font-hud font-extrabold text-base text-[#e0be6f] font-mono">
               {totalCalculatedMarks} / {isOfficialPattern ? '80' : 'Custom'}
             </span>
           </div>
@@ -647,7 +647,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
         <button
           onClick={handleGenerateEnglishPaper}
           disabled={isGenerating || totalCalculatedMarks <= 0}
-          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 via-cyan-500 to-teal-400 hover:from-blue-400 hover:to-teal-300 text-slate-950 font-hud font-bold text-xs tracking-wider uppercase transition shadow-[0_0_20px_rgba(0,240,255,0.3)] disabled:opacity-50 cursor-pointer flex items-center gap-2"
+          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#1f4f39] via-[#255d43] to-[#c9a24d] hover:brightness-110 text-[#f3efe6] font-hud font-bold text-xs tracking-wider uppercase transition shadow-[0_0_20px_rgba(201,162,77,0.25)] disabled:opacity-50 cursor-pointer flex items-center gap-2"
         >
           {isGenerating ? (
             <>
@@ -671,7 +671,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
       )}
 
       {/* Navigation Tabs for Configuration Panels */}
-      <div className="flex border-b border-white/10 overflow-x-auto gap-2 pb-1 text-xs">
+      <div className="flex border-b border-[#2c3339] overflow-x-auto gap-2 pb-1 text-xs">
         {[
           { id: 'syllabus', label: '1. Textbooks & Chapters' },
           { id: 'reading', label: '2. Section A: Reading' },
@@ -685,8 +685,8 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
             onClick={() => setActiveTab(tab.id as any)}
             className={`px-3 py-2 rounded-lg font-hud font-semibold transition whitespace-nowrap cursor-pointer ${
               activeTab === tab.id
-                ? 'bg-cyan-950/60 text-cyan-300 border border-cyan-400/40'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900/50'
+                ? 'bg-[#153929]/60 text-[#9ab8a0] border border-[#789c80]/45'
+                : 'text-[#9c968a] hover:text-[#f3efe6] hover:bg-[#171a1c]'
             }`}
           >
             {tab.label}
@@ -698,27 +698,27 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
       {activeTab === 'syllabus' && (
         <div className="space-y-6 animate-in fade-in">
           {/* Hornbill Prose */}
-          <div className="p-4 sm:p-5 rounded-xl bg-slate-900/70 border border-white/10 space-y-3">
+          <div className="p-4 sm:p-5 rounded-xl bg-[#111315] border border-[#2c3339] space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-hud font-bold text-sm text-cyan-300 flex items-center gap-2">
+                <h3 className="font-hud font-bold text-sm text-[#e0be6f] flex items-center gap-2">
                   <Bookmark className="w-4 h-4" /> Hornbill — Prescribed Prose (NCERT)
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">5 prescribed chapters in official Class 11 English Core curriculum</p>
+                <p className="text-xs text-[#9c968a] mt-0.5">5 prescribed chapters in official Class 11 English Core curriculum</p>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedProseIds(HORNBILL_PROSE_CHAPTERS.map((c) => c.id))}
-                  className="text-[11px] text-cyan-400 hover:underline cursor-pointer"
+                  className="text-[11px] text-[#c9a24d] hover:underline cursor-pointer"
                 >
                   Select All
                 </button>
-                <span className="text-slate-600">|</span>
+                <span className="text-[#2c3339]">|</span>
                 <button
                   type="button"
                   onClick={() => setSelectedProseIds([])}
-                  className="text-[11px] text-slate-400 hover:underline cursor-pointer"
+                  className="text-[11px] text-[#9c968a] hover:underline cursor-pointer"
                 >
                   Clear
                 </button>
@@ -733,8 +733,8 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                     key={chap.id}
                     className={`p-3 rounded-lg border flex items-start gap-3 cursor-pointer transition ${
                       isChecked
-                        ? 'bg-cyan-950/30 border-cyan-500/40 text-cyan-100'
-                        : 'bg-slate-950/40 border-white/5 text-slate-400 hover:border-white/15'
+                        ? 'bg-[#153929]/45 border-[#789c80]/55 text-[#f3efe6]'
+                        : 'bg-[#050507] border-[#2c3339] text-[#9c968a] hover:border-[#789c80]/30'
                     }`}
                   >
                     <input
@@ -745,11 +745,11 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                           e.target.checked ? [...prev, chap.id] : prev.filter((id) => id !== chap.id)
                         );
                       }}
-                      className="mt-0.5 accent-cyan-400"
+                      className="mt-0.5 accent-[#c9a24d]"
                     />
                     <div className="min-w-0">
-                      <div className="font-semibold text-xs text-white leading-tight">{chap.title}</div>
-                      <div className="text-[10px] text-slate-400 font-mono-code mt-0.5">{chap.author}</div>
+                      <div className="font-semibold text-xs text-[#f3efe6] leading-tight">{chap.title}</div>
+                      <div className="text-[10px] text-[#9c968a] font-mono-code mt-0.5">{chap.author}</div>
                     </div>
                   </label>
                 );
@@ -758,27 +758,27 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
           </div>
 
           {/* Hornbill Poetry */}
-          <div className="p-4 sm:p-5 rounded-xl bg-slate-900/70 border border-white/10 space-y-3">
+          <div className="p-4 sm:p-5 rounded-xl bg-[#111315] border border-[#2c3339] space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-hud font-bold text-sm text-indigo-300 flex items-center gap-2">
+                <h3 className="font-hud font-bold text-sm text-[#9ab8a0] flex items-center gap-2">
                   <Feather className="w-4 h-4" /> Hornbill — Prescribed Poetry (NCERT)
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">5 prescribed poems with extract-based assessment</p>
+                <p className="text-xs text-[#9c968a] mt-0.5">5 prescribed poems with extract-based assessment</p>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedPoetryIds(HORNBILL_POETRY_POEMS.map((p) => p.id))}
-                  className="text-[11px] text-indigo-400 hover:underline cursor-pointer"
+                  className="text-[11px] text-[#9ab8a0] hover:underline cursor-pointer"
                 >
                   Select All
                 </button>
-                <span className="text-slate-600">|</span>
+                <span className="text-[#2c3339]">|</span>
                 <button
                   type="button"
                   onClick={() => setSelectedPoetryIds([])}
-                  className="text-[11px] text-slate-400 hover:underline cursor-pointer"
+                  className="text-[11px] text-[#9c968a] hover:underline cursor-pointer"
                 >
                   Clear
                 </button>
@@ -793,8 +793,8 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                     key={poem.id}
                     className={`p-3 rounded-lg border flex items-start gap-3 cursor-pointer transition ${
                       isChecked
-                        ? 'bg-indigo-950/30 border-indigo-500/40 text-indigo-100'
-                        : 'bg-slate-950/40 border-white/5 text-slate-400 hover:border-white/15'
+                        ? 'bg-[#c9a24d]/15 border-[#c9a24d]/45 text-[#f3efe6]'
+                        : 'bg-[#050507] border-[#2c3339] text-[#9c968a] hover:border-[#c9a24d]/30'
                     }`}
                   >
                     <input
@@ -805,11 +805,11 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                           e.target.checked ? [...prev, poem.id] : prev.filter((id) => id !== poem.id)
                         );
                       }}
-                      className="mt-0.5 accent-indigo-400"
+                      className="mt-0.5 accent-[#c9a24d]"
                     />
                     <div className="min-w-0">
-                      <div className="font-semibold text-xs text-white leading-tight">{poem.title}</div>
-                      <div className="text-[10px] text-slate-400 font-mono-code mt-0.5">{poem.author}</div>
+                      <div className="font-semibold text-xs text-[#f3efe6] leading-tight">{poem.title}</div>
+                      <div className="text-[10px] text-[#9c968a] font-mono-code mt-0.5">{poem.author}</div>
                     </div>
                   </label>
                 );
@@ -818,27 +818,27 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
           </div>
 
           {/* Snapshots Supplementary Reader */}
-          <div className="p-4 sm:p-5 rounded-xl bg-slate-900/70 border border-white/10 space-y-3">
+          <div className="p-4 sm:p-5 rounded-xl bg-[#111315] border border-[#2c3339] space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-hud font-bold text-sm text-teal-300 flex items-center gap-2">
-                  <BookOpen className="w-4 h-4" /> Snapshots — Supplementary Reader (NCERT)
+                <h3 className="font-hud font-bold text-sm text-[#e2dcd0] flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-[#789c80]" /> Snapshots — Supplementary Reader (NCERT)
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">5 prescribed stories (rationalized syllabus compliant)</p>
+                <p className="text-xs text-[#9c968a] mt-0.5">5 prescribed stories (rationalized syllabus compliant)</p>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedSnapshotsIds(SNAPSHOTS_CHAPTERS.map((s) => s.id))}
-                  className="text-[11px] text-teal-400 hover:underline cursor-pointer"
+                  className="text-[11px] text-[#9ab8a0] hover:underline cursor-pointer"
                 >
                   Select All
                 </button>
-                <span className="text-slate-600">|</span>
+                <span className="text-[#2c3339]">|</span>
                 <button
                   type="button"
                   onClick={() => setSelectedSnapshotsIds([])}
-                  className="text-[11px] text-slate-400 hover:underline cursor-pointer"
+                  className="text-[11px] text-[#9c968a] hover:underline cursor-pointer"
                 >
                   Clear
                 </button>
@@ -853,8 +853,8 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                     key={chap.id}
                     className={`p-3 rounded-lg border flex items-start gap-3 cursor-pointer transition ${
                       isChecked
-                        ? 'bg-teal-950/30 border-teal-500/40 text-teal-100'
-                        : 'bg-slate-950/40 border-white/5 text-slate-400 hover:border-white/15'
+                        ? 'bg-[#153929]/45 border-[#789c80]/55 text-[#f3efe6]'
+                        : 'bg-[#050507] border-[#2c3339] text-[#9c968a] hover:border-[#789c80]/30'
                     }`}
                   >
                     <input
@@ -865,11 +865,11 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                           e.target.checked ? [...prev, chap.id] : prev.filter((id) => id !== chap.id)
                         );
                       }}
-                      className="mt-0.5 accent-teal-400"
+                      className="mt-0.5 accent-[#789c80]"
                     />
                     <div className="min-w-0">
-                      <div className="font-semibold text-xs text-white leading-tight">{chap.title}</div>
-                      <div className="text-[10px] text-slate-400 font-mono-code mt-0.5">{chap.author}</div>
+                      <div className="font-semibold text-xs text-[#f3efe6] leading-tight">{chap.title}</div>
+                      <div className="text-[10px] text-[#9c968a] font-mono-code mt-0.5">{chap.author}</div>
                     </div>
                   </label>
                 );
@@ -882,30 +882,30 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
       {/* PANEL 2: SECTION A — READING SKILLS */}
       {activeTab === 'reading' && (
         <div className="space-y-4 animate-in fade-in">
-          <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 text-xs text-slate-400 leading-relaxed">
+          <div className="p-4 rounded-xl bg-[#111315] border border-[#2c3339] text-xs text-[#9c968a] leading-relaxed">
             Configure each component of Section A (Reading Skills) independently. Official 2026–27 CBSE structure assigns 26 marks:
             Unseen Passage (10m) + Case-based Passage (8m) + Note-Making (5m) + Summary (3m).
           </div>
 
           {/* 1. Unseen Passage */}
-          <div className="p-4 rounded-xl bg-slate-900/80 border border-white/10 space-y-3">
+          <div className="p-4 rounded-xl bg-[#111315] border border-[#2c3339] space-y-3">
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 cursor-pointer font-hud font-bold text-sm text-cyan-300">
+              <label className="flex items-center gap-2 cursor-pointer font-hud font-bold text-sm text-[#e0be6f]">
                 <input
                   type="checkbox"
                   checked={includeUnseenPassage}
                   onChange={(e) => setIncludeUnseenPassage(e.target.checked)}
-                  className="accent-cyan-400"
+                  className="accent-[#c9a24d]"
                 />
                 1. Unseen Comprehension Passage (600–750 Words)
               </label>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-400">Marks:</span>
+                <span className="text-xs text-[#9c968a]">Marks:</span>
                 <select
                   value={unseenPassageMarks}
                   onChange={(e) => setUnseenPassageMarks(Number(e.target.value))}
                   disabled={!includeUnseenPassage}
-                  className="px-2.5 py-1 rounded-lg bg-slate-950 border border-white/15 text-xs text-white focus:outline-none"
+                  className="px-2.5 py-1 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] focus:outline-none"
                 >
                   <option value={8}>8 Marks</option>
                   <option value={10}>10 Marks (Official)</option>
@@ -913,30 +913,30 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                 </select>
               </div>
             </div>
-            <p className="text-xs text-slate-400 pl-6">
+            <p className="text-xs text-[#9c968a] pl-6">
               Factual, descriptive, or literary discursive passage with MCQs and short analytical comprehension questions.
             </p>
           </div>
 
           {/* 2. Case-based Passage */}
-          <div className="p-4 rounded-xl bg-slate-900/80 border border-white/10 space-y-3">
+          <div className="p-4 rounded-xl bg-[#111315] border border-[#2c3339] space-y-3">
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 cursor-pointer font-hud font-bold text-sm text-cyan-300">
+              <label className="flex items-center gap-2 cursor-pointer font-hud font-bold text-sm text-[#e0be6f]">
                 <input
                   type="checkbox"
                   checked={includeCaseBased}
                   onChange={(e) => setIncludeCaseBased(e.target.checked)}
-                  className="accent-cyan-400"
+                  className="accent-[#c9a24d]"
                 />
                 2. Case-Based Factual Passage with Visual / Data Input (350–400 Words)
               </label>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-400">Marks:</span>
+                <span className="text-xs text-[#9c968a]">Marks:</span>
                 <select
                   value={caseBasedMarks}
                   onChange={(e) => setCaseBasedMarks(Number(e.target.value))}
                   disabled={!includeCaseBased}
-                  className="px-2.5 py-1 rounded-lg bg-slate-950 border border-white/15 text-xs text-white focus:outline-none"
+                  className="px-2.5 py-1 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] focus:outline-none"
                 >
                   <option value={6}>6 Marks</option>
                   <option value={8}>8 Marks (Official)</option>
@@ -944,30 +944,30 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                 </select>
               </div>
             </div>
-            <p className="text-xs text-slate-400 pl-6">
+            <p className="text-xs text-[#9c968a] pl-6">
               Factual input accompanied by statistical table or chart, assessing data correlation and textual evidence matching.
             </p>
           </div>
 
           {/* 3. Note-Making */}
-          <div className="p-4 rounded-xl bg-slate-900/80 border border-white/10 space-y-3">
+          <div className="p-4 rounded-xl bg-[#111315] border border-[#2c3339] space-y-3">
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 cursor-pointer font-hud font-bold text-sm text-cyan-300">
+              <label className="flex items-center gap-2 cursor-pointer font-hud font-bold text-sm text-[#e0be6f]">
                 <input
                   type="checkbox"
                   checked={includeNoteMaking}
                   onChange={(e) => setIncludeNoteMaking(e.target.checked)}
-                  className="accent-cyan-400"
+                  className="accent-[#c9a24d]"
                 />
                 3. Note-Making with Numbered &amp; Indented Notes + Abbreviation Key
               </label>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-400">Marks:</span>
+                <span className="text-xs text-[#9c968a]">Marks:</span>
                 <select
                   value={noteMakingMarks}
                   onChange={(e) => setNoteMakingMarks(Number(e.target.value))}
                   disabled={!includeNoteMaking}
-                  className="px-2.5 py-1 rounded-lg bg-slate-950 border border-white/15 text-xs text-white focus:outline-none"
+                  className="px-2.5 py-1 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] focus:outline-none"
                 >
                   <option value={4}>4 Marks</option>
                   <option value={5}>5 Marks (Official: Title 1m, Notes 2m, Key 1m, Indent 1m)</option>
@@ -975,30 +975,30 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                 </select>
               </div>
             </div>
-            <p className="text-xs text-slate-400 pl-6">
+            <p className="text-xs text-[#9c968a] pl-6">
               Condensed note-making passage (200–250 words) with structured headings, sub-headings, and minimum 4 abbreviations.
             </p>
           </div>
 
           {/* 4. Summary Writing */}
-          <div className="p-4 rounded-xl bg-slate-900/80 border border-white/10 space-y-3">
+          <div className="p-4 rounded-xl bg-[#111315] border border-[#2c3339] space-y-3">
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 cursor-pointer font-hud font-bold text-sm text-cyan-300">
+              <label className="flex items-center gap-2 cursor-pointer font-hud font-bold text-sm text-[#e0be6f]">
                 <input
                   type="checkbox"
                   checked={includeSummary}
                   onChange={(e) => setIncludeSummary(e.target.checked)}
-                  className="accent-cyan-400"
+                  className="accent-[#c9a24d]"
                 />
                 4. Summary Writing (Up to 50 Words)
               </label>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-400">Marks:</span>
+                <span className="text-xs text-[#9c968a]">Marks:</span>
                 <select
                   value={summaryMarks}
                   onChange={(e) => setSummaryMarks(Number(e.target.value))}
                   disabled={!includeSummary}
-                  className="px-2.5 py-1 rounded-lg bg-slate-950 border border-white/15 text-xs text-white focus:outline-none"
+                  className="px-2.5 py-1 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] focus:outline-none"
                 >
                   <option value={2}>2 Marks</option>
                   <option value={3}>3 Marks (Official: Content 2m, Expression 1m)</option>
@@ -1006,7 +1006,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                 </select>
               </div>
             </div>
-            <p className="text-xs text-slate-400 pl-6">
+            <p className="text-xs text-[#9c968a] pl-6">
               Synthesized summary based on the note-making passage within the strict 50-word syllabus limit.
             </p>
           </div>
@@ -1017,20 +1017,20 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
       {activeTab === 'grammar' && (
         <div className="space-y-4 animate-in fade-in">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-400">Official CBSE Class 11 Core Grammar Topics (Total Marks: {grammarMarks})</span>
+            <span className="text-[#9c968a]">Official CBSE Class 11 Core Grammar Topics (Total Marks: {grammarMarks})</span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setSelectedGrammarTopicIds(['tenses', 'clauses', 'reordering', 'transformation'])}
-                className="text-cyan-400 hover:underline cursor-pointer"
+                className="text-[#c9a24d] hover:underline cursor-pointer"
               >
                 Select All Official
               </button>
-              <span className="text-slate-600">|</span>
+              <span className="text-[#2c3339]">|</span>
               <button
                 type="button"
                 onClick={() => setSelectedGrammarTopicIds([])}
-                className="text-slate-400 hover:underline cursor-pointer"
+                className="text-[#9c968a] hover:underline cursor-pointer"
               >
                 Clear
               </button>
@@ -1052,11 +1052,11 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                 <div
                   key={topic.id}
                   className={`p-4 rounded-xl border transition ${
-                    isSelected ? 'bg-slate-900/90 border-cyan-500/40' : 'bg-slate-950/50 border-white/10 opacity-75'
+                    isSelected ? 'bg-[#111315] border-[#789c80]/50' : 'bg-[#050507] border-[#2c3339] opacity-75'
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <label className="flex items-center gap-2 cursor-pointer font-hud font-bold text-sm text-white">
+                    <label className="flex items-center gap-2 cursor-pointer font-hud font-bold text-sm text-[#f3efe6]">
                       <input
                         type="checkbox"
                         checked={isSelected}
@@ -1065,7 +1065,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                             e.target.checked ? [...prev, topic.id] : prev.filter((id) => id !== topic.id)
                           );
                         }}
-                        className="accent-cyan-400"
+                        className="accent-[#c9a24d]"
                       />
                       <span>{topic.title}</span>
                     </label>
@@ -1074,7 +1074,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                     {isSelected && (
                       <div className="flex flex-wrap items-center gap-3 text-xs pl-6 sm:pl-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-slate-400">Questions:</span>
+                          <span className="text-[#9c968a]">Questions:</span>
                           <input
                             type="number"
                             min={1}
@@ -1087,12 +1087,12 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                                 [topic.id]: { ...cfg, questionCount: val },
                               }));
                             }}
-                            className="w-14 px-2 py-0.5 rounded bg-slate-950 border border-white/20 text-center font-mono text-white"
+                            className="w-14 px-2 py-0.5 rounded bg-[#050507] border border-[#2c3339] text-center font-mono text-[#f3efe6]"
                           />
                         </div>
 
                         <div className="flex items-center gap-1.5">
-                          <span className="text-slate-400">Marks/Q:</span>
+                          <span className="text-[#9c968a]">Marks/Q:</span>
                           <input
                             type="number"
                             min={1}
@@ -1105,12 +1105,12 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                                 [topic.id]: { ...cfg, marksPerQuestion: val },
                               }));
                             }}
-                            className="w-12 px-2 py-0.5 rounded bg-slate-950 border border-white/20 text-center font-mono text-white"
+                            className="w-12 px-2 py-0.5 rounded bg-[#050507] border border-[#2c3339] text-center font-mono text-[#f3efe6]"
                           />
                         </div>
 
                         <div className="flex items-center gap-1.5">
-                          <span className="text-slate-400">Format:</span>
+                          <span className="text-[#9c968a]">Format:</span>
                           <select
                             value={cfg.format}
                             onChange={(e) => {
@@ -1120,7 +1120,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                                 [topic.id]: { ...cfg, format: val, showOptions: val === 'mcq' },
                               }));
                             }}
-                            className="px-2 py-0.5 rounded bg-slate-950 border border-white/20 text-white"
+                            className="px-2 py-0.5 rounded bg-[#050507] border border-[#2c3339] text-[#f3efe6]"
                           >
                             <option value="mcq">MCQ (4 Options)</option>
                             <option value="fill_in">Direct Fill-in</option>
@@ -1130,7 +1130,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                     )}
                   </div>
 
-                  <p className="text-[11px] text-slate-400 mt-1 pl-6">{topic.description}</p>
+                  <p className="text-[11px] text-[#9c968a] mt-1 pl-6">{topic.description}</p>
                 </div>
               );
             })}
@@ -1141,7 +1141,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
       {/* PANEL 4: SECTION B — CREATIVE WRITING SKILLS */}
       {activeTab === 'writing' && (
         <div className="space-y-4 animate-in fade-in">
-          <div className="p-4 rounded-xl bg-slate-900/60 border border-white/10 text-xs text-slate-400 leading-relaxed">
+          <div className="p-4 rounded-xl bg-[#111315] border border-[#2c3339] text-xs text-[#9c968a] leading-relaxed">
             Prescribed 2026–27 Writing Tasks (Total Marks: {writingMarks}). Choose which tasks to include; each task can offer internal choice (1 out of 2 questions).
           </div>
 
@@ -1155,11 +1155,11 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                 <div
                   key={task.id}
                   className={`p-4 rounded-xl border transition ${
-                    isSelected ? 'bg-slate-900/90 border-cyan-500/40' : 'bg-slate-950/50 border-white/10 opacity-70'
+                    isSelected ? 'bg-[#111315] border-[#789c80]/50' : 'bg-[#050507] border-[#2c3339] opacity-70'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <label className="flex items-center gap-2 cursor-pointer font-hud font-bold text-sm text-white">
+                    <label className="flex items-center gap-2 cursor-pointer font-hud font-bold text-sm text-[#f3efe6]">
                       <input
                         type="checkbox"
                         checked={isSelected}
@@ -1168,26 +1168,26 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                             e.target.checked ? [...prev, task.id] : prev.filter((id) => id !== task.id)
                           );
                         }}
-                        className="accent-cyan-400"
+                        className="accent-[#c9a24d]"
                       />
                       <span>{task.title}</span>
                     </label>
-                    <span className="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded bg-cyan-950 border border-cyan-500/30 text-cyan-300">
+                    <span className="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded bg-[#153929]/55 border border-[#789c80]/40 text-[#9ab8a0]">
                       {task.wordLimit}
                     </span>
                   </div>
 
                   {isSelected && (
-                    <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs">
+                    <div className="mt-3 pt-2.5 border-t border-[#2c3339] flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2">
-                        <span className="text-slate-400">Marks:</span>
+                        <span className="text-[#9c968a]">Marks:</span>
                         <select
                           value={marks}
                           onChange={(e) => {
                             const val = Number(e.target.value);
                             setWritingTaskMarks((prev) => ({ ...prev, [task.id]: val }));
                           }}
-                          className="px-2 py-0.5 rounded bg-slate-950 border border-white/20 text-white"
+                          className="px-2 py-0.5 rounded bg-[#050507] border border-[#2c3339] text-[#f3efe6]"
                         >
                           <option value={3}>3 Marks</option>
                           <option value={4}>4 Marks</option>
@@ -1195,21 +1195,21 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                         </select>
                       </div>
 
-                      <label className="flex items-center gap-1.5 cursor-pointer text-slate-300">
+                      <label className="flex items-center gap-1.5 cursor-pointer text-[#e2dcd0]">
                         <input
                           type="checkbox"
                           checked={hasChoice}
                           onChange={(e) => {
                             setWritingInternalChoice((prev) => ({ ...prev, [task.id]: e.target.checked }));
                           }}
-                          className="accent-cyan-400"
+                          className="accent-[#c9a24d]"
                         />
                         <span>Internal Choice (1 out of 2)</span>
                       </label>
                     </div>
                   )}
 
-                  <div className="text-[11px] text-slate-400 mt-2 space-y-0.5 pl-6">
+                  <div className="text-[11px] text-[#9c968a] mt-2 space-y-0.5 pl-6">
                     <div>{task.formatRubric}</div>
                     <div>{task.contentRubric}</div>
                   </div>
@@ -1224,21 +1224,21 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
       {activeTab === 'literature' && (
         <div className="space-y-5 animate-in fade-in">
           {/* Extracts Configuration */}
-          <div className="p-4 rounded-xl bg-slate-900/80 border border-white/10 space-y-3">
-            <h4 className="font-hud font-bold text-sm text-cyan-300">Extract-Based Questions</h4>
+          <div className="p-4 rounded-xl bg-[#111315] border border-[#2c3339] space-y-3">
+            <h4 className="font-hud font-bold text-sm text-[#e0be6f]">Extract-Based Questions</h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
               {/* Hornbill Poetry Extract */}
-              <div className="p-3 rounded-lg bg-slate-950/60 border border-white/10 space-y-2">
-                <label className="flex items-center gap-2 cursor-pointer font-semibold text-white">
+              <div className="p-3 rounded-lg bg-[#050507] border border-[#2c3339] space-y-2">
+                <label className="flex items-center gap-2 cursor-pointer font-semibold text-[#f3efe6]">
                   <input
                     type="checkbox"
                     checked={includePoetryExtract}
                     onChange={(e) => setIncludePoetryExtract(e.target.checked)}
-                    className="accent-cyan-400"
+                    className="accent-[#c9a24d]"
                   />
                   <span>Hornbill Poetry Extract</span>
                 </label>
-                <div className="flex items-center justify-between text-slate-400">
+                <div className="flex items-center justify-between text-[#9c968a]">
                   <span>Marks (3 Qs × 1m):</span>
                   <input
                     type="number"
@@ -1246,23 +1246,23 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                     max={6}
                     value={poetryExtractMarks}
                     onChange={(e) => setPoetryExtractMarks(Number(e.target.value) || 3)}
-                    className="w-12 px-2 py-0.5 rounded bg-slate-900 border border-white/20 text-center text-white"
+                    className="w-12 px-2 py-0.5 rounded bg-[#171a1c] border border-[#2c3339] text-center text-[#f3efe6]"
                   />
                 </div>
               </div>
 
               {/* Hornbill Prose Extract */}
-              <div className="p-3 rounded-lg bg-slate-950/60 border border-white/10 space-y-2">
-                <label className="flex items-center gap-2 cursor-pointer font-semibold text-white">
+              <div className="p-3 rounded-lg bg-[#050507] border border-[#2c3339] space-y-2">
+                <label className="flex items-center gap-2 cursor-pointer font-semibold text-[#f3efe6]">
                   <input
                     type="checkbox"
                     checked={includeProseExtract}
                     onChange={(e) => setIncludeProseExtract(e.target.checked)}
-                    className="accent-cyan-400"
+                    className="accent-[#c9a24d]"
                   />
                   <span>Hornbill Prose Extract</span>
                 </label>
-                <div className="flex items-center justify-between text-slate-400">
+                <div className="flex items-center justify-between text-[#9c968a]">
                   <span>Marks (3 Qs × 1m):</span>
                   <input
                     type="number"
@@ -1270,23 +1270,23 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                     max={6}
                     value={proseExtractMarks}
                     onChange={(e) => setProseExtractMarks(Number(e.target.value) || 3)}
-                    className="w-12 px-2 py-0.5 rounded bg-slate-900 border border-white/20 text-center text-white"
+                    className="w-12 px-2 py-0.5 rounded bg-[#171a1c] border border-[#2c3339] text-center text-[#f3efe6]"
                   />
                 </div>
               </div>
 
               {/* Snapshots Prose Extract */}
-              <div className="p-3 rounded-lg bg-slate-950/60 border border-white/10 space-y-2">
-                <label className="flex items-center gap-2 cursor-pointer font-semibold text-white">
+              <div className="p-3 rounded-lg bg-[#050507] border border-[#2c3339] space-y-2">
+                <label className="flex items-center gap-2 cursor-pointer font-semibold text-[#f3efe6]">
                   <input
                     type="checkbox"
                     checked={includeSnapshotsExtract}
                     onChange={(e) => setIncludeSnapshotsExtract(e.target.checked)}
-                    className="accent-cyan-400"
+                    className="accent-[#c9a24d]"
                   />
                   <span>Snapshots Extract</span>
                 </label>
-                <div className="flex items-center justify-between text-slate-400">
+                <div className="flex items-center justify-between text-[#9c968a]">
                   <span>Marks (4 Qs × 1m):</span>
                   <input
                     type="number"
@@ -1294,7 +1294,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                     max={6}
                     value={snapshotsExtractMarks}
                     onChange={(e) => setSnapshotsExtractMarks(Number(e.target.value) || 4)}
-                    className="w-12 px-2 py-0.5 rounded bg-slate-900 border border-white/20 text-center text-white"
+                    className="w-12 px-2 py-0.5 rounded bg-[#171a1c] border border-[#2c3339] text-center text-[#f3efe6]"
                   />
                 </div>
               </div>
@@ -1302,17 +1302,17 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
           </div>
 
           {/* Short Answer Questions (3 Marks each, 40-50 words) */}
-          <div className="p-4 rounded-xl bg-slate-900/80 border border-white/10 space-y-3">
-            <h4 className="font-hud font-bold text-sm text-cyan-300">Short Answer Questions (3 Marks, 40–50 words)</h4>
+          <div className="p-4 rounded-xl bg-[#111315] border border-[#2c3339] space-y-3">
+            <h4 className="font-hud font-bold text-sm text-[#e0be6f]">Short Answer Questions (3 Marks, 40–50 words)</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="space-y-1.5">
-                <span className="text-slate-300 font-semibold block">Hornbill Prose &amp; Poetry Short Questions:</span>
+                <span className="text-[#e2dcd0] font-semibold block">Hornbill Prose &amp; Poetry Short Questions:</span>
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-400">Questions to answer:</span>
+                  <span className="text-[#9c968a]">Questions to answer:</span>
                   <select
                     value={hornbillShortCount}
                     onChange={(e) => setHornbillShortCount(Number(e.target.value))}
-                    className="px-2.5 py-1 rounded bg-slate-950 border border-white/20 text-white"
+                    className="px-2.5 py-1 rounded bg-[#050507] border border-[#2c3339] text-[#f3efe6]"
                   >
                     <option value={1}>1 Question (3 Marks)</option>
                     <option value={2}>2 Questions out of 3 (6 Marks — Official)</option>
@@ -1322,13 +1322,13 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-slate-300 font-semibold block">Snapshots Short Questions:</span>
+                <span className="text-[#e2dcd0] font-semibold block">Snapshots Short Questions:</span>
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-400">Questions to answer:</span>
+                  <span className="text-[#9c968a]">Questions to answer:</span>
                   <select
                     value={snapshotsShortCount}
                     onChange={(e) => setSnapshotsShortCount(Number(e.target.value))}
-                    className="px-2.5 py-1 rounded bg-slate-950 border border-white/20 text-white"
+                    className="px-2.5 py-1 rounded bg-[#050507] border border-[#2c3339] text-[#f3efe6]"
                   >
                     <option value={1}>1 Question out of 2 (3 Marks — Official)</option>
                     <option value={2}>2 Questions (6 Marks)</option>
@@ -1339,34 +1339,34 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
           </div>
 
           {/* 6-Mark Long Answer Questions: Complete Teacher Targeting */}
-          <div className="p-4 rounded-xl bg-slate-900/80 border border-white/10 space-y-4">
-            <h4 className="font-hud font-bold text-sm text-cyan-300 flex items-center gap-2">
+          <div className="p-4 rounded-xl bg-[#111315] border border-[#2c3339] space-y-4">
+            <h4 className="font-hud font-bold text-sm text-[#e0be6f] flex items-center gap-2">
               <Award className="w-4 h-4" /> 6-Mark Long Answer Questions (120–150 words)
             </h4>
 
             {/* Hornbill Long Answer */}
-            <div className="p-3 rounded-lg bg-slate-950/60 border border-white/10 space-y-3">
+            <div className="p-3 rounded-lg bg-[#050507] border border-[#2c3339] space-y-3">
               <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 cursor-pointer font-semibold text-white text-xs">
+                <label className="flex items-center gap-2 cursor-pointer font-semibold text-[#f3efe6] text-xs">
                   <input
                     type="checkbox"
                     checked={includeHornbillLongAnswer}
                     onChange={(e) => setIncludeHornbillLongAnswer(e.target.checked)}
-                    className="accent-cyan-400"
+                    className="accent-[#c9a24d]"
                   />
                   <span>Hornbill Long Answer Question (6 Marks)</span>
                 </label>
-                <span className="text-[10px] text-cyan-300 font-mono-code">Internal Choice (1 out of 2)</span>
+                <span className="text-[10px] text-[#9ab8a0] font-mono-code">Internal Choice (1 out of 2)</span>
               </div>
 
               {includeHornbillLongAnswer && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pl-6">
                   <div>
-                    <span className="text-slate-400 block mb-1">Target Section:</span>
+                    <span className="text-[#9c968a] block mb-1">Target Section:</span>
                     <select
                       value={hornbillLongScope}
                       onChange={(e) => setHornbillLongScope(e.target.value as any)}
-                      className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-white/20 text-white"
+                      className="w-full px-2.5 py-1.5 rounded bg-[#171a1c] border border-[#2c3339] text-[#f3efe6]"
                     >
                       <option value="both">Prose or Poetry (Balanced Choice)</option>
                       <option value="prose">Strictly Hornbill Prose Only</option>
@@ -1375,11 +1375,11 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                   </div>
 
                   <div>
-                    <span className="text-slate-400 block mb-1">Target Specific Chapter / Poem:</span>
+                    <span className="text-[#9c968a] block mb-1">Target Specific Chapter / Poem:</span>
                     <select
                       value={hornbillLongTargetChapter}
                       onChange={(e) => setHornbillLongTargetChapter(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-white/20 text-white"
+                      className="w-full px-2.5 py-1.5 rounded bg-[#171a1c] border border-[#2c3339] text-[#f3efe6]"
                     >
                       <option value="any">Any Selected Hornbill Chapter/Poem</option>
                       <optgroup label="Prose">
@@ -1403,27 +1403,27 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
             </div>
 
             {/* Snapshots Long Answer */}
-            <div className="p-3 rounded-lg bg-slate-950/60 border border-white/10 space-y-3">
+            <div className="p-3 rounded-lg bg-[#050507] border border-[#2c3339] space-y-3">
               <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 cursor-pointer font-semibold text-white text-xs">
+                <label className="flex items-center gap-2 cursor-pointer font-semibold text-[#f3efe6] text-xs">
                   <input
                     type="checkbox"
                     checked={includeSnapshotsLongAnswer}
                     onChange={(e) => setIncludeSnapshotsLongAnswer(e.target.checked)}
-                    className="accent-cyan-400"
+                    className="accent-[#c9a24d]"
                   />
                   <span>Snapshots Long Answer Question (6 Marks)</span>
                 </label>
-                <span className="text-[10px] text-teal-300 font-mono-code">Internal Choice (1 out of 2)</span>
+                <span className="text-[10px] text-[#9ab8a0] font-mono-code">Internal Choice (1 out of 2)</span>
               </div>
 
               {includeSnapshotsLongAnswer && (
                 <div className="text-xs pl-6">
-                  <span className="text-slate-400 block mb-1">Target Specific Snapshots Story:</span>
+                  <span className="text-[#9c968a] block mb-1">Target Specific Snapshots Story:</span>
                   <select
                     value={snapshotsLongTargetChapter}
                     onChange={(e) => setSnapshotsLongTargetChapter(e.target.value)}
-                    className="w-full sm:w-80 px-2.5 py-1.5 rounded bg-slate-900 border border-white/20 text-white"
+                    className="w-full sm:w-80 px-2.5 py-1.5 rounded bg-[#171a1c] border border-[#2c3339] text-[#f3efe6]"
                   >
                     <option value="any">Any Selected Snapshots Chapter</option>
                     {SNAPSHOTS_CHAPTERS.map((s) => (
@@ -1461,7 +1461,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                 <button
                   type="button"
                   onClick={() => setPdfSaveNotice(null)}
-                  className="px-2 py-0.5 text-slate-400 hover:text-white cursor-pointer"
+                  className="px-2 py-0.5 text-[#9c968a] hover:text-[#f3efe6] cursor-pointer"
                 >
                   Dismiss
                 </button>
@@ -1469,7 +1469,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
             </div>
           )}
           {savedQuizzes.filter((q) => q.isQuestionPaper && (q.subject.toLowerCase().includes('english'))).length === 0 ? (
-            <div className="p-8 text-center text-slate-400 text-xs bg-slate-900/40 rounded-xl border border-white/10">
+            <div className="p-8 text-center text-[#9c968a] text-xs bg-[#111315] rounded-xl border border-[#2c3339]">
               No English question papers generated yet. Click "Generate English Paper" above to formulate an official CBSE 2026–27 examination paper.
             </div>
           ) : (
@@ -1478,11 +1478,11 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
               .map((paper) => (
                 <div
                   key={paper.id}
-                  className="p-4 rounded-xl bg-slate-900/80 border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs"
+                  className="p-4 rounded-xl bg-[#111315] border border-[#2c3339] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs"
                 >
                   <div>
-                    <h4 className="font-bold text-white text-sm">{paper.title}</h4>
-                    <p className="text-slate-400 text-[11px] mt-0.5">
+                    <h4 className="font-bold text-[#f3efe6] text-sm">{paper.title}</h4>
+                    <p className="text-[#9c968a] text-[11px] mt-0.5">
                       Subject: {paper.subject} • {paper.questions.length} Questions • Created by {paper.createdBy || 'Nancy Mam'}
                     </p>
                   </div>
@@ -1493,7 +1493,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                         audioFX.playClick();
                         setLocalPreviewPaper(paper);
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 hover:text-white hover:border-cyan-400 transition cursor-pointer font-hud font-bold"
+                      className="px-3 py-1.5 rounded-lg bg-[#153929]/55 border border-[#789c80]/40 text-[#9ab8a0] hover:text-[#f3efe6] hover:border-[#789c80] transition cursor-pointer font-hud font-bold"
                     >
                       View Paper
                     </button>
@@ -1524,7 +1524,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                     <button
                       type="button"
                       onClick={() => onQuizGeneratedForReview(paper)}
-                      className="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 hover:text-white hover:border-cyan-400 transition cursor-pointer font-hud font-bold"
+                      className="px-3 py-1.5 rounded-lg bg-[#171a1c] border border-[#2c3339] text-[#e2dcd0] hover:text-[#f3efe6] hover:border-[#c9a24d] transition cursor-pointer font-hud font-bold"
                     >
                       Edit &amp; Review
                     </button>

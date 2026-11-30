@@ -3,8 +3,6 @@ import {
   CalendarDays,
   Youtube,
   PenTool,
-  BookOpen,
-  StickyNote,
   Timer,
   Trophy,
   Gamepad2,
@@ -16,8 +14,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  Lock,
-  ShieldCheck,
+  Palette,
 } from 'lucide-react';
 import { NavModule, StaffUser } from '../types';
 import { audioFX } from '../services/audio';
@@ -31,6 +28,8 @@ interface NavigationProps {
   onCloseMobile: () => void;
   staffUser?: StaffUser | null;
   onOpenStaffPortal?: () => void;
+  drawerOnly?: boolean;
+  onOpenBackgroundStudio?: () => void;
 }
 
 interface NavItem {
@@ -54,7 +53,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Timetable',
     badge: 'Live',
     icon: CalendarDays,
-    description: 'Period tracking & stream allocation',
+    description: 'Winter & Summer schedule tracker',
   },
   {
     id: 'notes',
@@ -96,7 +95,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'gemini',
-    label: 'Gemini AI',
+    label: 'NEXSOLVE',
     badge: 'Copilot',
     icon: Bot,
     description: 'Syllabus assistant & smart Q&A',
@@ -124,7 +123,8 @@ export const Navigation: React.FC<NavigationProps> = ({
   isMobileOpen,
   onCloseMobile,
   staffUser,
-  onOpenStaffPortal,
+  drawerOnly = false,
+  onOpenBackgroundStudio,
 }) => {
   const isStaffAuthorized = Boolean(
     staffUser &&
@@ -147,26 +147,53 @@ export const Navigation: React.FC<NavigationProps> = ({
     { id: 'calculator', label: 'Calc', icon: Calculator },
   ];
 
+  // When drawerOnly (Orbital / Smart Board mode) is enabled, the sidebar NEVER occupies flex layout width.
+  // It renders purely as a fixed overlay drawer when isMobileOpen is true.
+  const asideClassName = drawerOnly
+    ? `fixed top-0 left-0 z-50 h-full w-72 flex flex-col border-r border-[#789c80]/30 bg-[#0b0d0e]/95 backdrop-blur-xl shadow-2xl transition-transform duration-300 ease-in-out ${
+        isMobileOpen ? 'translate-x-0 pointer-events-auto' : '-translate-x-full pointer-events-none'
+      }`
+    : `fixed md:sticky top-0 md:top-[61px] left-0 z-40 h-full md:h-[calc(100vh-61px)] flex flex-col border-r border-[#789c80]/25 bg-[#0b0d0e]/95 backdrop-blur-xl transition-all duration-300 ease-in-out ${
+        isCollapsed ? 'md:w-[76px]' : 'md:w-64'
+      } ${
+        isMobileOpen
+          ? 'translate-x-0 w-72'
+          : '-translate-x-full md:translate-x-0 w-0 md:w-auto overflow-hidden md:overflow-visible'
+      }`;
+
   return (
     <>
-      {/* Mobile Drawer Overlay */}
+      {/* Drawer Backdrop Overlay */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm md:hidden transition-opacity"
+          className={`fixed inset-0 z-40 bg-black/75 backdrop-blur-sm transition-opacity ${
+            drawerOnly ? '' : 'md:hidden'
+          }`}
           onClick={onCloseMobile}
         />
       )}
 
-      {/* Main Navigation Sidebar (Desktop & Tablet) */}
-      <aside
-        className={`fixed md:sticky top-0 md:top-[61px] left-0 z-40 h-full md:h-[calc(100vh-61px)] flex flex-col border-r border-cyan-500/20 bg-[#040814]/95 backdrop-blur-xl transition-all duration-300 ease-in-out ${
-          isCollapsed ? 'md:w-[76px]' : 'md:w-64'
-        } ${
-          isMobileOpen
-            ? 'translate-x-0 w-72'
-            : '-translate-x-full md:translate-x-0 w-0 md:w-auto'
-        }`}
-      >
+      {/* Navigation Sidebar / Drawer */}
+      <aside className={asideClassName}>
+        {/* Drawer header for drawerOnly or open mobile drawer */}
+        {(drawerOnly || isMobileOpen) && (
+          <div className="flex items-center justify-between px-4 py-3 border-b border-[#789c80]/20 bg-[#111315]">
+            <span className="font-hud text-xs font-bold tracking-[0.2em] text-[#c9a24d] uppercase">
+              NEXORA MODULES
+            </span>
+            <button
+              onClick={() => {
+                audioFX.playClick();
+                onCloseMobile();
+              }}
+              className="p-1.5 rounded-lg bg-[#171a1c] border border-[#789c80]/25 text-[#c9c2b6] hover:text-[#f3efe6] cursor-pointer"
+              aria-label="Close navigation menu"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
         {/* Navigation Items List */}
         <div className="flex-1 overflow-y-auto py-3 px-2 sm:px-3 space-y-1">
           {visibleNavItems.map((item) => {
@@ -177,30 +204,28 @@ export const Navigation: React.FC<NavigationProps> = ({
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id)}
-                title={isCollapsed ? item.label : undefined}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all group relative ${
+                title={!drawerOnly && isCollapsed ? item.label : undefined}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all group relative cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-r from-cyan-950/70 to-blue-950/70 border border-cyan-400/50 text-cyan-200 shadow-[0_0_15px_rgba(0,240,255,0.2)]'
-                    : 'text-slate-300 hover:text-cyan-300 hover:bg-cyan-950/30 border border-transparent hover:border-cyan-500/20'
+                    ? 'bg-gradient-to-r from-[#153929]/90 to-[#1f2428]/90 border border-[#c9a24d]/50 text-[#f3efe6] shadow-[0_4px_16px_rgba(0,0,0,0.45)]'
+                    : 'text-[#c9c2b6] hover:text-[#f3efe6] hover:bg-[#171a1c] border border-transparent hover:border-[#789c80]/25'
                 }`}
               >
-                {/* Active indicator bar */}
                 {isActive && (
-                  <div className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-cyan-400 shadow-[0_0_8px_#00f0ff]" />
+                  <div className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-[#c9a24d]" />
                 )}
 
                 <div
                   className={`flex items-center justify-center w-8 h-8 rounded-lg shrink-0 transition ${
                     isActive
-                      ? 'bg-cyan-500/20 text-cyan-300'
-                      : 'bg-slate-900/60 text-slate-400 group-hover:text-cyan-400 group-hover:bg-cyan-950/40'
+                      ? 'bg-[#c9a24d]/20 text-[#e0be6f] border border-[#c9a24d]/30'
+                      : 'bg-[#171a1c] text-[#789c80] group-hover:text-[#c9a24d] group-hover:bg-[#153929]/40'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
                 </div>
 
-                {/* Text Labels - hidden when collapsed on desktop */}
-                {(!isCollapsed || isMobileOpen) && (
+                {(!isCollapsed || isMobileOpen || drawerOnly) && (
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
                       <span className="font-hud text-sm font-semibold truncate tracking-wide">
@@ -208,17 +233,17 @@ export const Navigation: React.FC<NavigationProps> = ({
                       </span>
                       {item.badge && (
                         <span
-                          className={`text-[10px] font-mono-code px-1.5 py-0.5 rounded-full border ${
+                          className={`text-[10px] font-mono-code px-1.5 py-0.5 rounded border ${
                             item.staffOnly
-                              ? 'bg-violet-500/20 text-violet-300 border-violet-500/30'
-                              : 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30'
+                              ? 'bg-[#c9a24d]/15 text-[#e0be6f] border-[#c9a24d]/35'
+                              : 'bg-[#1f4f39]/60 text-[#b6cfb9] border-[#789c80]/30'
                           }`}
                         >
                           {item.badge}
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-400 truncate font-sans">
+                    <p className="text-[11px] text-[#9c968a] truncate font-sans">
                       {item.description}
                     </p>
                   </div>
@@ -226,58 +251,94 @@ export const Navigation: React.FC<NavigationProps> = ({
               </button>
             );
           })}
+
+          {/* Background Studio Shortcut inside Sidebar / Drawer */}
+          {onOpenBackgroundStudio && (
+            <button
+              onClick={() => {
+                audioFX.playClick();
+                onOpenBackgroundStudio();
+                onCloseMobile();
+              }}
+              title={!drawerOnly && isCollapsed ? 'Background Studio' : undefined}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all group relative cursor-pointer text-[#e0be6f] hover:text-[#f3efe6] bg-[#171a1c]/60 hover:bg-[#153929]/50 border border-[#c9a24d]/25 hover:border-[#c9a24d]/50 mt-2"
+            >
+              <div className="flex items-center justify-center w-8 h-8 rounded-lg shrink-0 bg-[#c9a24d]/15 text-[#c9a24d] border border-[#c9a24d]/30">
+                <Palette className="w-4 h-4" />
+              </div>
+              {(!isCollapsed || isMobileOpen || drawerOnly) && (
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="font-hud text-sm font-semibold truncate tracking-wide">
+                      Background Studio
+                    </span>
+                    <span className="text-[10px] font-mono-code px-1.5 py-0.5 rounded border bg-[#c9a24d]/15 text-[#e0be6f] border-[#c9a24d]/30">
+                      Sync
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#9c968a] truncate font-sans">
+                    Solid colours, gallery photos & brightness
+                  </p>
+                </div>
+              )}
+            </button>
+          )}
         </div>
 
-        {/* Footer Collapse Button (Desktop Only) */}
-        <div className="hidden md:flex items-center justify-between p-3 border-t border-cyan-500/20 bg-slate-950/40">
-          {!isCollapsed && (
-            <div className="text-[11px] font-mono-code text-slate-400">
-              {isStaffAuthorized ? 'STAFF VAULT ACTIVE' : 'HUD v1.3 • ONLINE'}
-            </div>
-          )}
-          <button
-            onClick={() => {
-              audioFX.playClick();
-              onToggleCollapse();
-            }}
-            className={`p-2 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-cyan-950/40 transition ${
-              isCollapsed ? 'mx-auto' : ''
-            }`}
-            title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {isCollapsed ? (
-              <ChevronRight className="w-4 h-4" />
-            ) : (
-              <ChevronLeft className="w-4 h-4" />
+        {/* Footer Collapse Button (Non-drawer Desktop Only) */}
+        {!drawerOnly && (
+          <div className="hidden md:flex items-center justify-between p-3 border-t border-[#789c80]/20 bg-[#111315]/70">
+            {!isCollapsed && (
+              <div className="text-[11px] font-mono-code text-[#9c968a]">
+                {isStaffAuthorized ? 'STAFF VAULT ACTIVE' : 'NEXORA OS • ONLINE'}
+              </div>
             )}
-          </button>
-        </div>
+            <button
+              onClick={() => {
+                audioFX.playClick();
+                onToggleCollapse();
+              }}
+              className={`p-2 rounded-lg text-[#9c968a] hover:text-[#e0be6f] hover:bg-[#171a1c] transition cursor-pointer ${
+                isCollapsed ? 'mx-auto' : ''
+              }`}
+              title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+              aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            >
+              {isCollapsed ? (
+                <ChevronRight className="w-4 h-4" />
+              ) : (
+                <ChevronLeft className="w-4 h-4" />
+              )}
+            </button>
+          </div>
+        )}
       </aside>
 
-      {/* Mobile Sticky Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#040814]/95 border-t border-cyan-500/30 backdrop-blur-lg px-2 py-1.5 flex items-center justify-around">
-        {mobileNavButtons.map((btn) => {
-          const Icon = btn.icon;
-          const isActive = activeModule === btn.id;
-          return (
-            <button
-              key={btn.id}
-              onClick={() => handleNavClick(btn.id)}
-              className={`flex flex-col items-center py-1 px-3 rounded-lg transition min-w-[56px] ${
-                isActive
-                  ? 'text-cyan-300 font-bold bg-cyan-950/50 border border-cyan-500/30'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <div className="relative">
-                <Icon className="w-5 h-5" />
-              </div>
-              <span className="text-[10px] mt-0.5 font-hud">{btn.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+      {/* Mobile Sticky Bottom Navigation (never shown in drawerOnly Orbital mode) */}
+      {!drawerOnly && (
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#0b0d0e]/95 border-t border-[#789c80]/30 backdrop-blur-lg px-2 py-1.5 flex items-center justify-around">
+          {mobileNavButtons.map((btn) => {
+            const Icon = btn.icon;
+            const isActive = activeModule === btn.id;
+            return (
+              <button
+                key={btn.id}
+                onClick={() => handleNavClick(btn.id)}
+                className={`flex flex-col items-center py-1 px-3 rounded-lg transition min-w-[56px] cursor-pointer ${
+                  isActive
+                    ? 'text-[#e0be6f] font-bold bg-[#153929]/70 border border-[#c9a24d]/40'
+                    : 'text-[#9c968a] hover:text-[#f3efe6]'
+                }`}
+              >
+                <div className="relative">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <span className="text-[10px] mt-0.5 font-hud">{btn.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
     </>
   );
 };

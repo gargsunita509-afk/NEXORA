@@ -1,25 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Calculator as CalcIcon,
-  RotateCcw,
   Copy,
   Check,
-  History,
-  FileText,
-  Save,
   Download,
   Plus,
   Trash2,
   Edit3,
-  Sparkles,
-  ArrowRight,
   CornerDownRight,
-  Type,
-  Bold,
   List,
   ListOrdered,
   Code,
-  Sliders,
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
@@ -32,7 +22,6 @@ const STORAGE_CALC_HISTORY = 'class_os_calc_history_v1';
 const STORAGE_CALC_ANGLE = 'class_os_calc_angle_mode_v1';
 
 export const CalculatorModule: React.FC = () => {
-  // Mobile Tab view: 'calculator' | 'notepad'
   const [mobileTab, setMobileTab] = useState<'calculator' | 'notepad'>('calculator');
 
   // --- CALCULATOR STATE ---
@@ -52,7 +41,6 @@ export const CalculatorModule: React.FC = () => {
   });
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // Evaluator ref using our safe AST / Shunting-yard parser (NO eval or Function)
   const evaluatorRef = useRef(new MathEvaluator(angleMode));
 
   useEffect(() => {
@@ -76,7 +64,6 @@ export const CalculatorModule: React.FC = () => {
   const notepadTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Load active note content
   useEffect(() => {
     const current = notes.find((n) => n.id === activeNoteId) || notes[0];
     if (current) {
@@ -86,7 +73,6 @@ export const CalculatorModule: React.FC = () => {
     }
   }, [activeNoteId]);
 
-  // Debounced auto-save for digital notepad
   const handleNoteContentChange = (newVal: string) => {
     setActiveNoteContent(newVal);
     setNoteSaveStatus('Saving...');
@@ -102,7 +88,6 @@ export const CalculatorModule: React.FC = () => {
     }, 600);
   };
 
-  // --- CALCULATOR ACTIONS ---
   const handleAppend = (token: string) => {
     audioFX.playClick();
     setErrorMessage(null);
@@ -139,7 +124,6 @@ export const CalculatorModule: React.FC = () => {
       setErrorMessage(null);
       audioFX.playSuccess();
 
-      // Record in history
       const item: CalculatorHistoryItem = {
         id: `calc-${Date.now()}`,
         expression,
@@ -172,7 +156,6 @@ export const CalculatorModule: React.FC = () => {
     setErrorMessage(null);
   };
 
-  // --- CONNECTED CALCULATOR + NOTEPAD ACTIONS ---
   const handleInsertResultIntoNotes = (customVal?: string) => {
     const valToInsert = customVal || result;
     if (!valToInsert) return;
@@ -188,7 +171,6 @@ export const CalculatorModule: React.FC = () => {
       const newText = `${before}${inserted}${after}`;
       handleNoteContentChange(newText);
 
-      // Re-position cursor right after inserted text
       setTimeout(() => {
         textarea.focus();
         textarea.setSelectionRange(start + inserted.length, start + inserted.length);
@@ -221,7 +203,6 @@ export const CalculatorModule: React.FC = () => {
     audioFX.playSuccess();
   };
 
-  // --- NOTEPAD ACTIONS ---
   const handleCreateNewNote = () => {
     audioFX.playClick();
     const newNote: CalculatorNote = {
@@ -250,10 +231,7 @@ export const CalculatorModule: React.FC = () => {
   };
 
   const handleDeleteNote = (id: string) => {
-    if (notes.length <= 1) {
-      alert('Cannot delete the only remaining note.');
-      return;
-    }
+    if (notes.length <= 1) return;
     const target = notes.find((n) => n.id === id);
     if (!window.confirm(`Delete note "${target?.title || 'this note'}"?`)) return;
 
@@ -284,7 +262,6 @@ export const CalculatorModule: React.FC = () => {
     audioFX.playSuccess();
   };
 
-  // Quick formatting helpers for notepad
   const applyFormatting = (prefix: string, suffix: string = '') => {
     const textarea = notepadTextareaRef.current;
     if (!textarea) return;
@@ -308,36 +285,36 @@ export const CalculatorModule: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl jarvis-panel border border-cyan-500/30">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl jarvis-panel border border-[#789c80]/30">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono-code text-xs font-bold uppercase">
+            <span className="px-2.5 py-0.5 rounded bg-[#153929]/90 border border-[#789c80]/40 text-[#e0be6f] font-mono-code text-xs font-bold uppercase">
               MODULE 10
             </span>
-            <span className="text-xs font-mono-code text-slate-400">UNIFIED WORKSPACE</span>
-            <span className="px-2 py-0.5 rounded bg-blue-500/10 border border-blue-400/30 text-blue-300 font-mono-code text-[10px] uppercase">
+            <span className="text-xs font-mono-code text-[#9c968a]">UNIFIED WORKSPACE</span>
+            <span className="px-2 py-0.5 rounded bg-[#1f4f39]/60 border border-[#789c80]/35 text-[#b6cfb9] font-mono-code text-[10px] uppercase">
               Connected Tools
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold font-hud text-white mt-1">
-            SMART CALCULATOR & NOTES
+          <h2 className="text-xl sm:text-2xl font-bold font-hud text-[#f3efe6] mt-1">
+            SMART CALCULATOR &amp; NOTES
           </h2>
-          <p className="text-xs sm:text-sm text-slate-300 font-sans mt-0.5">
+          <p className="text-xs sm:text-sm text-[#c9c2b6] font-sans mt-0.5">
             Full Class 11 Scientific Calculator on the left • Digital Working Notepad on the right
           </p>
         </div>
 
         {/* Mobile Tab Switcher */}
-        <div className="flex lg:hidden items-center p-1 rounded-xl bg-slate-900 border border-cyan-500/20">
+        <div className="flex lg:hidden items-center p-1 rounded-xl bg-[#111315] border border-[#789c80]/25">
           <button
             onClick={() => {
               audioFX.playClick();
               setMobileTab('calculator');
             }}
-            className={`px-4 py-2 rounded-lg font-hud text-xs font-bold transition ${
+            className={`px-4 py-2 rounded-lg font-hud text-xs font-bold transition cursor-pointer ${
               mobileTab === 'calculator'
-                ? 'bg-cyan-500 text-black shadow-[0_0_12px_rgba(0,240,255,0.4)]'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#c9a24d] text-[#050507]'
+                : 'text-[#9c968a] hover:text-[#f3efe6]'
             }`}
           >
             CALCULATOR
@@ -347,10 +324,10 @@ export const CalculatorModule: React.FC = () => {
               audioFX.playClick();
               setMobileTab('notepad');
             }}
-            className={`px-4 py-2 rounded-lg font-hud text-xs font-bold transition ${
+            className={`px-4 py-2 rounded-lg font-hud text-xs font-bold transition cursor-pointer ${
               mobileTab === 'notepad'
-                ? 'bg-cyan-500 text-black shadow-[0_0_12px_rgba(0,240,255,0.4)]'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#c9a24d] text-[#050507]'
+                : 'text-[#9c968a] hover:text-[#f3efe6]'
             }`}
           >
             NOTEPAD ({notes.length})
@@ -358,21 +335,21 @@ export const CalculatorModule: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Connected Workspace: Split Layout on tablet/laptop/smart board */}
+      {/* Main Connected Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: SCIENTIFIC CALCULATOR (5 cols on lg, 6 cols on xl) */}
+        {/* LEFT COLUMN: SCIENTIFIC CALCULATOR */}
         <div
           className={`lg:col-span-6 xl:col-span-6 space-y-4 ${
             mobileTab === 'notepad' ? 'hidden lg:block' : 'block'
           }`}
         >
-          <div className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-cyan-500/30 space-y-3">
+          <div className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-[#789c80]/30 space-y-3">
             {/* Display Screen */}
-            <div className="p-3.5 sm:p-4 rounded-xl bg-[#030611] border border-cyan-500/40 relative shadow-inner">
+            <div className="p-3.5 sm:p-4 rounded-xl bg-[#050507] border border-[#789c80]/35 relative shadow-inner">
               <div className="flex items-center justify-between text-xs font-mono-code mb-2">
                 <button
                   onClick={handleToggleAngleMode}
-                  className="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-bold hover:bg-cyan-500/30 transition"
+                  className="px-2 py-0.5 rounded bg-[#153929] border border-[#789c80]/40 text-[#e0be6f] font-bold hover:bg-[#1f4f39] transition cursor-pointer"
                   title="Click to toggle Degrees / Radians"
                 >
                   MODE: {angleMode}
@@ -382,10 +359,10 @@ export const CalculatorModule: React.FC = () => {
                   {result && (
                     <button
                       onClick={() => handleCopy(result, 'curr-res')}
-                      className="flex items-center gap-1 text-slate-400 hover:text-cyan-300 transition text-[11px]"
+                      className="flex items-center gap-1 text-[#9c968a] hover:text-[#e0be6f] transition text-[11px] cursor-pointer"
                     >
                       {copiedId === 'curr-res' ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        <Check className="w-3.5 h-3.5 text-[#789c80]" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
@@ -395,7 +372,6 @@ export const CalculatorModule: React.FC = () => {
                 </div>
               </div>
 
-              {/* Expression input */}
               <input
                 type="text"
                 value={expression}
@@ -407,11 +383,10 @@ export const CalculatorModule: React.FC = () => {
                   if (e.key === 'Enter') handleEvaluate();
                 }}
                 placeholder="Enter expression (e.g. sin(30) + 5! or 17 mod 5)"
-                className="w-full bg-transparent text-slate-200 font-mono-code text-right text-base sm:text-xl outline-none"
+                className="w-full bg-transparent text-[#f3efe6] placeholder:text-[#9c968a]/60 font-mono-code text-right text-base sm:text-xl outline-none"
               />
 
-              {/* Output Result */}
-              <div className="min-h-[32px] flex items-center justify-end font-mono-code font-bold text-xl sm:text-3xl text-cyan-400 mt-1 truncate">
+              <div className="min-h-[32px] flex items-center justify-end font-mono-code font-bold text-xl sm:text-3xl text-[#e0be6f] mt-1 truncate">
                 {result ? `= ${result}` : ''}
               </div>
 
@@ -428,17 +403,17 @@ export const CalculatorModule: React.FC = () => {
               <button
                 onClick={() => handleInsertResultIntoNotes()}
                 disabled={!result}
-                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 disabled:opacity-40 text-black font-hud text-xs font-bold shadow-[0_0_15px_rgba(0,240,255,0.3)] transition"
+                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-[#1f4f39] to-[#2d6a4f] hover:from-[#255d43] hover:to-[#347a5b] border border-[#c9a24d]/40 disabled:opacity-40 text-[#f3efe6] font-hud text-xs font-bold transition cursor-pointer"
                 title="Insert evaluated result at cursor position in digital notepad"
               >
-                <CornerDownRight className="w-3.5 h-3.5" />
+                <CornerDownRight className="w-3.5 h-3.5 text-[#e0be6f]" />
                 <span>INSERT RESULT INTO NOTES</span>
               </button>
 
               <button
                 onClick={() => handleInsertExpressionIntoNotes()}
                 disabled={!expression}
-                className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 border border-slate-700 text-cyan-300 font-hud text-xs font-bold transition"
+                className="px-3 py-2 rounded-xl bg-[#171a1c] hover:bg-[#1f2428] disabled:opacity-40 border border-[#789c80]/30 text-[#e0be6f] font-hud text-xs font-bold transition cursor-pointer"
                 title="Insert calculation expression and result into notes"
               >
                 <span>INSERT EXPR</span>
@@ -447,281 +422,273 @@ export const CalculatorModule: React.FC = () => {
 
             {/* Calculator Keypad */}
             <div className="grid grid-cols-5 sm:grid-cols-6 gap-1.5 pt-2">
-              {/* Row 1 */}
               <button
                 onClick={handleToggleAngleMode}
-                className="p-2.5 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 font-mono-code text-xs font-bold hover:bg-cyan-900/40"
+                className="p-2.5 rounded-xl bg-[#153929]/80 border border-[#789c80]/35 text-[#e0be6f] font-mono-code text-xs font-bold hover:bg-[#1f4f39] cursor-pointer"
               >
                 {angleMode}
               </button>
               <button
                 onClick={() => handleAppend('sin(')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-mono-code text-xs font-bold hover:text-cyan-300"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#f3efe6] font-mono-code text-xs font-bold hover:border-[#789c80] cursor-pointer"
               >
                 sin
               </button>
               <button
                 onClick={() => handleAppend('cos(')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-mono-code text-xs font-bold hover:text-cyan-300"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#f3efe6] font-mono-code text-xs font-bold hover:border-[#789c80] cursor-pointer"
               >
                 cos
               </button>
               <button
                 onClick={() => handleAppend('tan(')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-mono-code text-xs font-bold hover:text-cyan-300"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#f3efe6] font-mono-code text-xs font-bold hover:border-[#789c80] cursor-pointer"
               >
                 tan
               </button>
               <button
                 onClick={() => handleAppend('pi')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-mono-code text-xs font-bold hover:text-cyan-300"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#f3efe6] font-mono-code text-xs font-bold hover:border-[#789c80] cursor-pointer"
               >
                 π
               </button>
               <button
                 onClick={handleClear}
-                className="p-2.5 rounded-xl bg-red-950/40 border border-red-500/40 text-red-300 font-hud text-xs font-bold hover:bg-red-900/50"
+                className="p-2.5 rounded-xl bg-red-950/50 border border-red-500/40 text-red-300 font-hud text-xs font-bold hover:bg-red-900/50 cursor-pointer"
               >
                 AC
               </button>
 
-              {/* Row 2 */}
               <button
                 onClick={() => handleAppend('asin(')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-mono-code text-xs font-bold hover:text-cyan-300"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#c9c2b6] font-mono-code text-xs font-bold hover:text-[#e0be6f] cursor-pointer"
               >
                 sin⁻¹
               </button>
               <button
                 onClick={() => handleAppend('acos(')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-mono-code text-xs font-bold hover:text-cyan-300"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#c9c2b6] font-mono-code text-xs font-bold hover:text-[#e0be6f] cursor-pointer"
               >
                 cos⁻¹
               </button>
               <button
                 onClick={() => handleAppend('atan(')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-mono-code text-xs font-bold hover:text-cyan-300"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#c9c2b6] font-mono-code text-xs font-bold hover:text-[#e0be6f] cursor-pointer"
               >
                 tan⁻¹
               </button>
               <button
                 onClick={() => handleAppend('log(')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-mono-code text-xs font-bold hover:text-cyan-300"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#f3efe6] font-mono-code text-xs font-bold hover:text-[#e0be6f] cursor-pointer"
               >
                 log
               </button>
               <button
                 onClick={() => handleAppend('ln(')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-mono-code text-xs font-bold hover:text-cyan-300"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#f3efe6] font-mono-code text-xs font-bold hover:text-[#e0be6f] cursor-pointer"
               >
                 ln
               </button>
               <button
                 onClick={handleDelete}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-mono-code text-xs font-bold hover:text-white"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#c9c2b6] font-mono-code text-xs font-bold hover:text-[#f3efe6] cursor-pointer"
               >
                 DEL
               </button>
 
-              {/* Row 3 */}
               <button
                 onClick={() => handleAppend('^')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-cyan-400 font-mono-code text-xs font-bold"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#789c80] font-mono-code text-xs font-bold cursor-pointer"
               >
                 xʸ
               </button>
               <button
                 onClick={() => handleAppend('sqrt(')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-cyan-400 font-mono-code text-xs font-bold"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#789c80] font-mono-code text-xs font-bold cursor-pointer"
               >
                 √x
               </button>
               <button
                 onClick={() => handleAppend('!')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-cyan-400 font-mono-code text-xs font-bold"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#789c80] font-mono-code text-xs font-bold cursor-pointer"
               >
                 x!
               </button>
               <button
                 onClick={() => handleAppend(' nPr ')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-cyan-400 font-mono-code text-xs font-bold"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#789c80] font-mono-code text-xs font-bold cursor-pointer"
               >
                 nPr
               </button>
               <button
                 onClick={() => handleAppend(' nCr ')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-cyan-400 font-mono-code text-xs font-bold"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#789c80] font-mono-code text-xs font-bold cursor-pointer"
               >
                 nCr
               </button>
               <button
                 onClick={() => handleAppend('/')}
-                className="p-2.5 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 font-mono-code text-sm font-bold"
+                className="p-2.5 rounded-xl bg-[#153929]/80 border border-[#789c80]/35 text-[#e0be6f] font-mono-code text-sm font-bold cursor-pointer"
               >
                 ÷
               </button>
 
-              {/* Row 4 */}
               <button
                 onClick={() => handleAppend('abs(')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-cyan-400 font-mono-code text-xs font-bold"
-                title="Absolute value: |-5| = 5"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#789c80] font-mono-code text-xs font-bold cursor-pointer"
+                title="Absolute value"
               >
                 |x|
               </button>
               <button
                 onClick={() => handleAppend('7')}
-                className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-white font-mono-code text-sm font-bold hover:bg-slate-900"
+                className="p-2.5 rounded-xl bg-[#0b0d0e] border border-[#2c3339] text-[#f3efe6] font-mono-code text-sm font-bold hover:bg-[#171a1c] cursor-pointer"
               >
                 7
               </button>
               <button
                 onClick={() => handleAppend('8')}
-                className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-white font-mono-code text-sm font-bold hover:bg-slate-900"
+                className="p-2.5 rounded-xl bg-[#0b0d0e] border border-[#2c3339] text-[#f3efe6] font-mono-code text-sm font-bold hover:bg-[#171a1c] cursor-pointer"
               >
                 8
               </button>
               <button
                 onClick={() => handleAppend('9')}
-                className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-white font-mono-code text-sm font-bold hover:bg-slate-900"
+                className="p-2.5 rounded-xl bg-[#0b0d0e] border border-[#2c3339] text-[#f3efe6] font-mono-code text-sm font-bold hover:bg-[#171a1c] cursor-pointer"
               >
                 9
               </button>
               <button
                 onClick={() => handleAppend('(')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-mono-code text-sm font-bold"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#c9c2b6] font-mono-code text-sm font-bold cursor-pointer"
               >
                 (
               </button>
               <button
                 onClick={() => handleAppend('*')}
-                className="p-2.5 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 font-mono-code text-sm font-bold"
+                className="p-2.5 rounded-xl bg-[#153929]/80 border border-[#789c80]/35 text-[#e0be6f] font-mono-code text-sm font-bold cursor-pointer"
               >
                 ×
               </button>
 
-              {/* Row 5 */}
               <button
                 onClick={() => handleAppend(' mod ')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-cyan-400 font-mono-code text-xs font-bold"
-                title="Remainder / Modulus: 17 mod 5 = 2"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#789c80] font-mono-code text-xs font-bold cursor-pointer"
+                title="Remainder / Modulus"
               >
                 mod
               </button>
               <button
                 onClick={() => handleAppend('4')}
-                className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-white font-mono-code text-sm font-bold hover:bg-slate-900"
+                className="p-2.5 rounded-xl bg-[#0b0d0e] border border-[#2c3339] text-[#f3efe6] font-mono-code text-sm font-bold hover:bg-[#171a1c] cursor-pointer"
               >
                 4
               </button>
               <button
                 onClick={() => handleAppend('5')}
-                className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-white font-mono-code text-sm font-bold hover:bg-slate-900"
+                className="p-2.5 rounded-xl bg-[#0b0d0e] border border-[#2c3339] text-[#f3efe6] font-mono-code text-sm font-bold hover:bg-[#171a1c] cursor-pointer"
               >
                 5
               </button>
               <button
                 onClick={() => handleAppend('6')}
-                className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-white font-mono-code text-sm font-bold hover:bg-slate-900"
+                className="p-2.5 rounded-xl bg-[#0b0d0e] border border-[#2c3339] text-[#f3efe6] font-mono-code text-sm font-bold hover:bg-[#171a1c] cursor-pointer"
               >
                 6
               </button>
               <button
                 onClick={() => handleAppend(')')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-mono-code text-sm font-bold"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#c9c2b6] font-mono-code text-sm font-bold cursor-pointer"
               >
                 )
               </button>
               <button
                 onClick={() => handleAppend('-')}
-                className="p-2.5 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 font-mono-code text-sm font-bold"
+                className="p-2.5 rounded-xl bg-[#153929]/80 border border-[#789c80]/35 text-[#e0be6f] font-mono-code text-sm font-bold cursor-pointer"
               >
                 −
               </button>
 
-              {/* Row 6 */}
               <button
                 onClick={() => handleAppend('e')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-mono-code text-xs font-bold"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#f3efe6] font-mono-code text-xs font-bold cursor-pointer"
               >
                 e
               </button>
               <button
                 onClick={() => handleAppend('1')}
-                className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-white font-mono-code text-sm font-bold hover:bg-slate-900"
+                className="p-2.5 rounded-xl bg-[#0b0d0e] border border-[#2c3339] text-[#f3efe6] font-mono-code text-sm font-bold hover:bg-[#171a1c] cursor-pointer"
               >
                 1
               </button>
               <button
                 onClick={() => handleAppend('2')}
-                className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-white font-mono-code text-sm font-bold hover:bg-slate-900"
+                className="p-2.5 rounded-xl bg-[#0b0d0e] border border-[#2c3339] text-[#f3efe6] font-mono-code text-sm font-bold hover:bg-[#171a1c] cursor-pointer"
               >
                 2
               </button>
               <button
                 onClick={() => handleAppend('3')}
-                className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-white font-mono-code text-sm font-bold hover:bg-slate-900"
+                className="p-2.5 rounded-xl bg-[#0b0d0e] border border-[#2c3339] text-[#f3efe6] font-mono-code text-sm font-bold hover:bg-[#171a1c] cursor-pointer"
               >
                 3
               </button>
               <button
                 onClick={() => handleAppend('0')}
-                className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-white font-mono-code text-sm font-bold hover:bg-slate-900"
+                className="p-2.5 rounded-xl bg-[#0b0d0e] border border-[#2c3339] text-[#f3efe6] font-mono-code text-sm font-bold hover:bg-[#171a1c] cursor-pointer"
               >
                 0
               </button>
               <button
                 onClick={() => handleAppend('+')}
-                className="p-2.5 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 font-mono-code text-sm font-bold"
+                className="p-2.5 rounded-xl bg-[#153929]/80 border border-[#789c80]/35 text-[#e0be6f] font-mono-code text-sm font-bold cursor-pointer"
               >
                 +
               </button>
 
-              {/* Bottom Row */}
               <button
                 onClick={() => handleAppend('%')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-cyan-400 font-mono-code text-xs font-bold"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#789c80] font-mono-code text-xs font-bold cursor-pointer"
               >
                 %
               </button>
               <button
                 onClick={() => handleAppend('.')}
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono-code text-sm font-bold"
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#f3efe6] font-mono-code text-sm font-bold cursor-pointer"
               >
                 .
               </button>
               <button
                 onClick={handleEvaluate}
-                className="col-span-4 p-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-hud text-sm font-extrabold shadow-[0_0_15px_rgba(0,240,255,0.4)] transition"
+                className="col-span-4 p-2.5 rounded-xl bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud text-sm font-extrabold transition cursor-pointer"
               >
                 = EVALUATE
               </button>
             </div>
           </div>
 
-          {/* Quick Calculation History */}
           {history.length > 0 && (
-            <div className="p-3.5 rounded-xl jarvis-panel border border-cyan-500/20 text-xs font-mono-code">
-              <div className="flex items-center justify-between text-slate-400 pb-2 mb-2 border-b border-cyan-500/10">
-                <span className="font-hud font-bold text-cyan-400">Recent Calculations</span>
+            <div className="p-3.5 rounded-xl jarvis-panel border border-[#789c80]/25 text-xs font-mono-code">
+              <div className="flex items-center justify-between text-[#9c968a] pb-2 mb-2 border-b border-[#789c80]/15">
+                <span className="font-hud font-bold text-[#c9a24d]">Recent Calculations</span>
                 <span className="text-[10px]">Click to reuse or insert</span>
               </div>
               <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
                 {history.slice(0, 5).map((h) => (
                   <div
                     key={h.id}
-                    className="flex items-center justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800 hover:border-cyan-500/40 cursor-pointer"
+                    className="flex items-center justify-between p-2 rounded-lg bg-[#0b0d0e]/85 border border-[#2c3339] hover:border-[#c9a24d]/45 cursor-pointer"
                     onClick={() => handleReuseHistory(h)}
                   >
-                    <span className="text-slate-300 truncate">{h.expression}</span>
+                    <span className="text-[#e2dcd0] truncate">{h.expression}</span>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-cyan-300 font-bold">= {h.result}</span>
+                      <span className="text-[#e0be6f] font-bold">= {h.result}</span>
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           handleInsertResultIntoNotes(h.result);
                         }}
-                        className="p-1 text-slate-400 hover:text-cyan-300"
+                        className="p-1 text-[#9c968a] hover:text-[#e0be6f]"
                         title="Insert result into notepad"
                       >
                         <CornerDownRight className="w-3 h-3" />
@@ -734,16 +701,15 @@ export const CalculatorModule: React.FC = () => {
           )}
         </div>
 
-        {/* RIGHT COLUMN: DIGITAL NOTEPAD (6 cols on lg, 6 cols on xl) */}
+        {/* RIGHT COLUMN: DIGITAL NOTEPAD */}
         <div
           className={`lg:col-span-6 xl:col-span-6 space-y-4 ${
             mobileTab === 'calculator' ? 'hidden lg:block' : 'block'
           }`}
         >
-          <div className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-cyan-500/30 space-y-3 flex flex-col h-full min-h-[580px]">
-            {/* Notepad Top Bar: Notes Selector & Actions */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-cyan-500/20">
-              {/* Note Selector Tabs */}
+          <div className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-[#789c80]/30 space-y-3 flex flex-col h-full min-h-[580px]">
+            {/* Notepad Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#789c80]/20">
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full sm:max-w-xs scrollbar-none">
                 {notes.map((note) => (
                   <div
@@ -754,8 +720,8 @@ export const CalculatorModule: React.FC = () => {
                     }}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-hud font-bold cursor-pointer whitespace-nowrap transition ${
                       note.id === activeNoteId
-                        ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50'
-                        : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
+                        ? 'bg-[#153929] text-[#e0be6f] border border-[#c9a24d]/50'
+                        : 'bg-[#171a1c] text-[#9c968a] hover:text-[#f3efe6] border border-[#2c3339]'
                     }`}
                   >
                     <span className="truncate max-w-[100px]">{note.title}</span>
@@ -766,7 +732,7 @@ export const CalculatorModule: React.FC = () => {
                           setRenameNoteInput(note.title);
                           setIsRenameNoteOpen(true);
                         }}
-                        className="p-0.5 text-slate-400 hover:text-cyan-300"
+                        className="p-0.5 text-[#9c968a] hover:text-[#e0be6f]"
                         title="Rename note"
                       >
                         <Edit3 className="w-3 h-3" />
@@ -778,7 +744,7 @@ export const CalculatorModule: React.FC = () => {
                           e.stopPropagation();
                           handleDeleteNote(note.id);
                         }}
-                        className="p-0.5 text-slate-500 hover:text-red-400"
+                        className="p-0.5 text-[#9c968a] hover:text-red-400"
                         title="Delete note"
                       >
                         ✕
@@ -789,7 +755,7 @@ export const CalculatorModule: React.FC = () => {
 
                 <button
                   onClick={handleCreateNewNote}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-950/40 border border-cyan-500/30 text-cyan-400 hover:text-cyan-200 text-xs"
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#153929]/70 border border-[#789c80]/35 text-[#b6cfb9] hover:text-[#f3efe6] text-xs cursor-pointer"
                   title="Create new note"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -797,16 +763,15 @@ export const CalculatorModule: React.FC = () => {
                 </button>
               </div>
 
-              {/* Actions & Save status */}
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono-code text-slate-400 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                <span className="text-[10px] font-mono-code text-[#9c968a] flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3 text-[#789c80]" />
                   <span>{noteSaveStatus}</span>
                 </span>
 
                 <button
                   onClick={handleClearActiveNote}
-                  className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-red-400"
+                  className="p-1.5 rounded-lg bg-[#171a1c] border border-[#2c3339] text-[#9c968a] hover:text-red-400 cursor-pointer"
                   title="Clear note text"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -814,7 +779,7 @@ export const CalculatorModule: React.FC = () => {
 
                 <button
                   onClick={handleDownloadNote}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-300 text-xs font-hud font-bold"
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#153929]/80 hover:bg-[#1f4f39] border border-[#c9a24d]/40 text-[#e0be6f] text-xs font-hud font-bold cursor-pointer"
                   title="Export note as .txt file"
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -824,24 +789,24 @@ export const CalculatorModule: React.FC = () => {
             </div>
 
             {/* Quick Text Formatting Toolbar */}
-            <div className="flex items-center gap-1.5 bg-slate-950/60 p-1.5 rounded-xl border border-cyan-500/10 text-xs font-mono-code overflow-x-auto">
+            <div className="flex items-center gap-1.5 bg-[#0b0d0e]/85 p-1.5 rounded-xl border border-[#789c80]/20 text-xs font-mono-code overflow-x-auto">
               <button
                 onClick={() => applyFormatting('### ')}
-                className="px-2 py-1 rounded bg-slate-900 text-slate-300 hover:text-cyan-300"
+                className="px-2 py-1 rounded bg-[#171a1c] text-[#e2dcd0] hover:text-[#e0be6f] cursor-pointer"
                 title="Heading 3"
               >
                 H3
               </button>
               <button
                 onClick={() => applyFormatting('**', '**')}
-                className="px-2 py-1 rounded bg-slate-900 text-slate-300 hover:text-cyan-300"
+                className="px-2 py-1 rounded bg-[#171a1c] text-[#e2dcd0] hover:text-[#e0be6f] cursor-pointer"
                 title="Bold text"
               >
                 <strong>B</strong>
               </button>
               <button
                 onClick={() => applyFormatting('\n- ')}
-                className="px-2 py-1 rounded bg-slate-900 text-slate-300 hover:text-cyan-300 flex items-center gap-1"
+                className="px-2 py-1 rounded bg-[#171a1c] text-[#e2dcd0] hover:text-[#e0be6f] flex items-center gap-1 cursor-pointer"
                 title="Bullet list item"
               >
                 <List className="w-3 h-3" />
@@ -849,7 +814,7 @@ export const CalculatorModule: React.FC = () => {
               </button>
               <button
                 onClick={() => applyFormatting('\n1. ')}
-                className="px-2 py-1 rounded bg-slate-900 text-slate-300 hover:text-cyan-300 flex items-center gap-1"
+                className="px-2 py-1 rounded bg-[#171a1c] text-[#e2dcd0] hover:text-[#e0be6f] flex items-center gap-1 cursor-pointer"
                 title="Numbered step"
               >
                 <ListOrdered className="w-3 h-3" />
@@ -857,14 +822,14 @@ export const CalculatorModule: React.FC = () => {
               </button>
               <button
                 onClick={() => applyFormatting('$$\n', '\n$$')}
-                className="px-2 py-1 rounded bg-slate-900 text-slate-300 hover:text-cyan-300 flex items-center gap-1"
+                className="px-2 py-1 rounded bg-[#171a1c] text-[#e2dcd0] hover:text-[#e0be6f] flex items-center gap-1 cursor-pointer"
                 title="Math formula block"
               >
                 <Code className="w-3 h-3" />
                 <span>Math</span>
               </button>
 
-              <div className="flex-1 text-right text-[10px] text-slate-500 font-mono-code pr-1">
+              <div className="flex-1 text-right text-[10px] text-[#9c968a] font-mono-code pr-1">
                 {activeNoteContent.length} chars
               </div>
             </div>
@@ -876,7 +841,7 @@ export const CalculatorModule: React.FC = () => {
                 value={activeNoteContent}
                 onChange={(e) => handleNoteContentChange(e.target.value)}
                 placeholder="Write classroom formulas, derivations, step-by-step problem solutions, and homework explanations here... Auto-saved locally."
-                className="flex-1 w-full p-4 rounded-xl bg-slate-950/80 border border-cyan-500/20 text-slate-100 font-mono-code text-xs sm:text-sm leading-relaxed outline-none focus:border-cyan-400 resize-none shadow-inner"
+                className="flex-1 w-full p-4 rounded-xl bg-[#050507]/90 border border-[#789c80]/25 text-[#f3efe6] placeholder:text-[#9c968a] font-mono-code text-xs sm:text-sm leading-relaxed outline-none focus:border-[#c9a24d] resize-none shadow-inner"
               />
             </div>
           </div>
@@ -886,8 +851,8 @@ export const CalculatorModule: React.FC = () => {
       {/* Rename Note Modal */}
       {isRenameNoteOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-sm rounded-2xl jarvis-panel border border-cyan-500/40 p-5 space-y-3 shadow-2xl">
-            <h4 className="font-hud font-bold text-sm text-white uppercase">
+          <div className="w-full max-w-sm rounded-2xl jarvis-panel border border-[#c9a24d]/40 p-5 space-y-3 shadow-2xl">
+            <h4 className="font-hud font-bold text-sm text-[#f3efe6] uppercase">
               Rename Note
             </h4>
             <input
@@ -899,18 +864,18 @@ export const CalculatorModule: React.FC = () => {
                 if (e.key === 'Enter') handleRenameNote();
                 if (e.key === 'Escape') setIsRenameNoteOpen(false);
               }}
-              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-white text-xs outline-none focus:border-cyan-400"
+              className="w-full px-3 py-2 rounded-xl bg-[#171a1c] border border-[#789c80]/30 text-[#f3efe6] text-xs outline-none focus:border-[#c9a24d]"
             />
             <div className="flex justify-end gap-2 pt-2">
               <button
                 onClick={() => setIsRenameNoteOpen(false)}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs"
+                className="px-3 py-1.5 rounded-lg bg-[#171a1c] text-[#c9c2b6] text-xs cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleRenameNote}
-                className="px-4 py-1.5 rounded-lg bg-cyan-500 text-black font-bold text-xs"
+                className="px-4 py-1.5 rounded-lg bg-[#c9a24d] text-[#050507] font-bold text-xs cursor-pointer"
               >
                 Save
               </button>

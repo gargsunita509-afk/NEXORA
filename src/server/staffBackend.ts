@@ -250,9 +250,9 @@ export function registerStaffBackendRoutes(app: express.Application, rootDir: st
     {
       id: 'staff-tch-4d948c6f328c',
       username: 'alka.mam',
-      displayName: 'Alka Mam (In-Charge)',
+      displayName: 'Alka Mam (Economics Faculty)',
       role: 'teacher_in_charge',
-      title: 'Class 11th In-Charge',
+      title: 'Economics & Commerce Faculty',
       passwordHash:
         'scrypt:2bd1f31ecc5d3e241a55c01a88e9ca52:3d9aaa0428a8ec02502e82a01fa7c44d607890c2377a14f61d47899c3871183035410de57f1108c270fcd6ba13535a7f30e8c9f38bc558b026012b791abbde6a',
       active: true,
@@ -330,7 +330,7 @@ export function registerStaffBackendRoutes(app: express.Application, rootDir: st
 
     const teacherPassword = process.env.NEXORA_TEACHER_PASSWORD?.trim();
     const teacherUsername = (process.env.NEXORA_TEACHER_USERNAME || 'alka.mam').trim().toLowerCase();
-    const teacherDisplayName = (process.env.NEXORA_TEACHER_DISPLAY_NAME || 'Alka Mam (In-Charge)').trim();
+    const teacherDisplayName = (process.env.NEXORA_TEACHER_DISPLAY_NAME || 'Alka Mam (Economics Faculty)').trim();
 
     if (teacherPassword && teacherPassword.length >= 6) {
       const existingIdx = accounts.findIndex((a) => a.username === teacherUsername);
@@ -340,7 +340,7 @@ export function registerStaffBackendRoutes(app: express.Application, rootDir: st
           username: teacherUsername,
           displayName: teacherDisplayName,
           role: 'teacher_in_charge',
-          title: 'Class 11th In-Charge',
+          title: 'Economics & Commerce Faculty',
           passwordHash: hashPassword(teacherPassword),
           active: true,
           createdAt: now,
@@ -726,7 +726,7 @@ export function registerStaffBackendRoutes(app: express.Application, rootDir: st
       developerDisplayName = 'Vansh (NEXORA Developer)',
       developerPassword,
       teacherUsername,
-      teacherDisplayName = 'Alka Mam (Class 11 In-Charge)',
+      teacherDisplayName = 'Alka Mam (Economics Faculty)',
       teacherPassword,
       signInAs = 'developer',
     } = req.body || {};
@@ -791,9 +791,9 @@ export function registerStaffBackendRoutes(app: express.Application, rootDir: st
       teacherAccount = {
         id: `staff-tch-${crypto.randomBytes(6).toString('hex')}`,
         username: cleanTeacherUser,
-        displayName: String(teacherDisplayName).trim() || 'Alka Mam (Class 11 In-Charge)',
+        displayName: String(teacherDisplayName).trim() || 'Alka Mam (Economics Faculty)',
         role: 'teacher_in_charge',
-        title: 'Class 11th In-Charge',
+        title: 'Economics & Commerce Faculty',
         passwordHash: hashPassword(String(teacherPassword).trim()),
         active: true,
         createdAt: now,
@@ -1546,9 +1546,9 @@ export function registerStaffBackendRoutes(app: express.Application, rootDir: st
         updatedAt: entryTimestamp,
         publishedAt: cycleInfo.cycleStartMs,
         authorId: 'staff-tch-4d948c6f328c',
-        authorName: 'Alka Mam (In-Charge)',
+        authorName: 'Diksha Mam (In-Charge)',
         authorRole: 'teacher_in_charge',
-        authorRoleLabel: 'Teacher / In-Charge',
+        authorRoleLabel: 'Class In-Charge',
         status: 'published',
         attachments: [],
         version: 1,

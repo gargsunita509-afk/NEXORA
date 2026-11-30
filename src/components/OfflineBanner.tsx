@@ -16,24 +16,24 @@ export const OfflineBanner: React.FC = () => {
       aria-live="polite"
       className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 animate-fadeIn"
     >
-      <div className="bg-amber-950/90 border border-amber-500/50 text-amber-100 p-3.5 rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur-md">
+      <div className="bg-[#111315]/95 border border-[#c9a24d]/45 text-[#f3efe6] p-3.5 rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur-md">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <div className="p-1.5 rounded-lg bg-amber-500/20 text-amber-400 mt-0.5 shrink-0">
+            <div className="p-1.5 rounded-lg bg-[#c9a24d]/15 text-[#e0be6f] mt-0.5 shrink-0">
               <WifiOff className="w-4 h-4 animate-pulse" />
             </div>
             <div>
-              <div className="flex items-center gap-1.5 font-hud font-bold text-xs uppercase tracking-wider text-amber-300">
+              <div className="flex items-center gap-1.5 font-hud font-bold text-xs uppercase tracking-wider text-[#e0be6f]">
                 <span>Offline Mode Active</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-500/30 font-mono-code">
+                <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#c9a24d]/15 border border-[#c9a24d]/30 font-mono-code">
                   CACHED SHELL
                 </span>
               </div>
-              <p className="text-xs text-amber-200/90 mt-1 leading-relaxed">
+              <p className="text-xs text-[#e2dcd0] mt-1 leading-relaxed">
                 You are currently offline. Local timetable, sketchboard, and scientific calculator are fully functional.
               </p>
-              <div className="mt-2 pt-2 border-t border-amber-500/20 flex items-center gap-1.5 text-[11px] text-amber-300/80">
-                <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <div className="mt-2 pt-2 border-t border-[#2c3339] flex items-center gap-1.5 text-[11px] text-[#c9c2b6]">
+                <ShieldAlert className="w-3.5 h-3.5 text-[#c9a24d] shrink-0" />
                 <span>AI generation, cloud backup, and live sync require an active connection.</span>
               </div>
             </div>
@@ -41,7 +41,7 @@ export const OfflineBanner: React.FC = () => {
 
           <button
             onClick={() => setIsDismissed(true)}
-            className="text-amber-400/80 hover:text-amber-200 p-1 rounded-md hover:bg-amber-500/10 transition shrink-0"
+            className="text-[#9c968a] hover:text-[#f3efe6] p-1 rounded-md hover:bg-[#1f2428] transition shrink-0 cursor-pointer"
             aria-label="Dismiss offline notice"
           >
             <X className="w-4 h-4" />

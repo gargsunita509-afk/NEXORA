@@ -71,173 +71,167 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
     if (!kolkataStr) throw new Error('Failed to resolve Asia/Kolkata timezone string');
   });
 
-  // 2. Timetable period selection based on time, day and stream (Current Default & Preserved Old Timetable)
-  await test(2, 'Timetable Period Selection & Current/Old Schedule Matrix', 'Timetable', () => {
-    setActiveTimetableVersion('current');
+  // 2. Timetable period selection based on time, day and stream (Winter Default & Summer Timetable)
+  await test(2, 'Timetable Period Selection & Winter/Summer Schedule Matrix', 'Timetable', () => {
+    setActiveTimetableVersion('winter');
     const timetable = storage.getTimetable();
     const mondaySchedule = timetable['Monday'];
     const thursdaySchedule = timetable['Thursday'];
 
-    // 1. 07:45 AM -> School Entry Time (07:30 AM to 08:00 AM)
-    const resEntry = getCurrentAndNextPeriod(mondaySchedule, 7 * 60 + 45);
+    // 1. 08:10 AM -> School Entry Time (08:00 AM to 08:20 AM in Winter)
+    const resEntry = getCurrentAndNextPeriod(mondaySchedule, 8 * 60 + 10);
     if (!resEntry.current || resEntry.current.title !== 'School Entry Time') {
-      throw new Error('Expected School Entry Time at 7:45 AM');
+      throw new Error('Expected Winter School Entry Time at 8:10 AM');
     }
-    if (resEntry.current.startTime !== '07:30' || resEntry.current.endTime !== '08:00') {
-      throw new Error(`Expected School Entry Time 07:30 - 08:00, got ${resEntry.current.startTime} - ${resEntry.current.endTime}`);
-    }
-
-    // 2. 08:10 AM -> Morning Prayer (08:00 AM to 08:20 AM)
-    const resPrayer = getCurrentAndNextPeriod(mondaySchedule, 8 * 60 + 10);
-    if (!resPrayer.current || resPrayer.current.title !== 'Morning Prayer') {
-      throw new Error('Expected Morning Prayer at 8:10 AM');
-    }
-    if (resPrayer.current.startTime !== '08:00' || resPrayer.current.endTime !== '08:20') {
-      throw new Error(`Expected Morning Prayer 08:00 - 08:20, got ${resPrayer.current.startTime} - ${resPrayer.current.endTime}`);
+    if (resEntry.current.startTime !== '08:00' || resEntry.current.endTime !== '08:20') {
+      throw new Error(`Expected Winter School Entry Time 08:00 - 08:20, got ${resEntry.current.startTime} - ${resEntry.current.endTime}`);
     }
 
-    // 3. 08:25 AM -> 505 minutes -> Zero Lecture (Diksha Mam in Current Timetable)
+    // 2. 08:25 AM -> Zero Lecture (08:20 AM to 08:30 AM, Diksha Mam)
     const resZero = getCurrentAndNextPeriod(mondaySchedule, 8 * 60 + 25);
     if (!resZero.current || resZero.current.periodNumber !== 0) {
-      throw new Error('Expected Zero Lecture at 8:25 AM');
+      throw new Error('Expected Winter Zero Lecture at 8:25 AM');
     }
 
-    // --- CURRENT TIMETABLE: FIRST LECTURE (8:30 AM – 9:10 AM) ---
-    const monL1 = getCurrentAndNextPeriod(mondaySchedule, 8 * 60 + 45).current;
-    if (!monL1 || monL1.periodNumber !== 1) throw new Error('Expected First Lecture on Monday');
-    if (monL1.startTime !== '08:30' || monL1.endTime !== '09:10') throw new Error('First Lecture timing mismatch');
+    // 3. 08:45 AM -> Morning Prayer (08:30 AM to 09:00 AM in Winter)
+    const resPrayer = getCurrentAndNextPeriod(mondaySchedule, 8 * 60 + 45);
+    if (!resPrayer.current || resPrayer.current.title !== 'Morning Prayer') {
+      throw new Error('Expected Winter Morning Prayer at 8:45 AM');
+    }
+    if (resPrayer.current.startTime !== '08:30' || resPrayer.current.endTime !== '09:00') {
+      throw new Error(`Expected Winter Morning Prayer 08:30 - 09:00, got ${resPrayer.current.startTime} - ${resPrayer.current.endTime}`);
+    }
+
+    // --- WINTER TIMETABLE: FIRST LECTURE (9:00 AM – 9:40 AM) ---
+    const monL1 = getCurrentAndNextPeriod(mondaySchedule, 9 * 60 + 15).current;
+    if (!monL1 || monL1.periodNumber !== 1) throw new Error('Expected Winter First Lecture on Monday');
+    if (monL1.startTime !== '09:00' || monL1.endTime !== '09:40') throw new Error('Winter First Lecture timing mismatch');
     if (monL1.allocations.PCM.subject !== 'Physics' || monL1.allocations.PCM.teacher !== 'Diksha Mam') {
-      throw new Error('Expected Current First Lecture PCM to be Physics (Diksha Mam)');
+      throw new Error('Expected Winter First Lecture PCM to be Physics (Diksha Mam)');
     }
     if (monL1.allocations.PCB.subject !== 'Physics' || monL1.allocations.PCB.teacher !== 'Diksha Mam') {
-      throw new Error('Expected Current First Lecture PCB to be Physics (Diksha Mam)');
+      throw new Error('Expected Winter First Lecture PCB to be Physics (Diksha Mam)');
     }
     if (monL1.allocations.COMMERCE.subject !== 'Business Studies' || monL1.allocations.COMMERCE.teacher !== 'Parul Mam') {
-      throw new Error('Expected Current First Lecture Commerce to be Business Studies (Parul Mam)');
+      throw new Error('Expected Winter First Lecture Commerce to be Business Studies (Parul Mam)');
     }
     if (monL1.allocations.HUMANITIES.subject !== 'Free' || !monL1.allocations.HUMANITIES.isFree || monL1.allocations.HUMANITIES.teacher) {
-      throw new Error('Expected Current First Lecture Humanities to be Free with no teacher');
+      throw new Error('Expected Winter First Lecture Humanities to be Free with no teacher');
     }
 
-    // --- CURRENT TIMETABLE: SECOND LECTURE (9:10 AM – 9:50 AM) ---
-    const monL2 = getCurrentAndNextPeriod(mondaySchedule, 9 * 60 + 30).current;
-    if (!monL2 || monL2.periodNumber !== 2) throw new Error('Expected Second Lecture on Monday');
+    // --- WINTER TIMETABLE: SECOND LECTURE (9:40 AM – 10:20 AM) ---
+    const monL2 = getCurrentAndNextPeriod(mondaySchedule, 9 * 60 + 50).current;
+    if (!monL2 || monL2.periodNumber !== 2) throw new Error('Expected Winter Second Lecture on Monday');
     const streams: ('PCM' | 'PCB' | 'HUMANITIES' | 'COMMERCE')[] = ['PCM', 'PCB', 'HUMANITIES', 'COMMERCE'];
     for (const st of streams) {
       if (monL2.allocations[st].subject !== 'English' || monL2.allocations[st].teacher !== 'Nancy Mam') {
-        throw new Error(`Expected Current Second Lecture ${st} to be English (Nancy Mam)`);
+        throw new Error(`Expected Winter Second Lecture ${st} to be English (Nancy Mam)`);
       }
     }
 
-    // --- CURRENT TIMETABLE: THIRD LECTURE (10:00 AM – 10:40 AM) ---
-    const monL3 = getCurrentAndNextPeriod(mondaySchedule, 10 * 60 + 15).current;
-    const thuL3 = getCurrentAndNextPeriod(thursdaySchedule, 10 * 60 + 15).current;
-    if (!monL3 || monL3.periodNumber !== 3 || !thuL3 || thuL3.periodNumber !== 3) {
-      throw new Error('Expected Third Lecture on Monday and Thursday');
-    }
-    if (monL3.allocations.PCM.subject !== 'Chemistry' || monL3.allocations.PCM.teacher !== 'Harshu Mam') {
-      throw new Error('Expected Current Third Lecture PCM to be Chemistry (Harshu Mam)');
-    }
-    if (monL3.allocations.PCB.subject !== 'Chemistry' || monL3.allocations.PCB.teacher !== 'Harshu Mam') {
-      throw new Error('Expected Current Third Lecture PCB to be Chemistry (Harshu Mam)');
-    }
-    if (monL3.allocations.COMMERCE.subject !== 'Accountancy' || monL3.allocations.COMMERCE.teacher !== 'Alka Mam') {
-      throw new Error('Expected Current Third Lecture Commerce to be Accountancy (Alka Mam)');
-    }
-    if (monL3.allocations.HUMANITIES.subject !== 'Political Science' || monL3.allocations.HUMANITIES.teacher !== 'Ritu Mam') {
-      throw new Error('Expected Current Mon-Wed Third Lecture Humanities to be Political Science (Ritu Mam)');
-    }
-    if (thuL3.allocations.HUMANITIES.subject !== 'History' || thuL3.allocations.HUMANITIES.teacher !== 'Ritu Mam') {
-      throw new Error('Expected Current Thu-Sat Third Lecture Humanities to be History (Ritu Mam)');
+    // 10:25 AM -> Winter Fruit Break (10:20 AM – 10:30 AM)
+    const resFruit = getCurrentAndNextPeriod(mondaySchedule, 10 * 60 + 25);
+    if (!resFruit.current || !resFruit.current.isBreak) {
+      throw new Error('Expected Winter Fruit Break at 10:25 AM');
     }
 
-    // --- CURRENT TIMETABLE: FOURTH LECTURE (10:40 AM – 11:20 AM) ---
-    const monL4 = getCurrentAndNextPeriod(mondaySchedule, 10 * 60 + 55).current;
-    if (!monL4 || monL4.periodNumber !== 4) throw new Error('Expected Fourth Lecture on Monday');
+    // --- WINTER TIMETABLE: THIRD LECTURE (10:30 AM – 11:10 AM) ---
+    const monL3 = getCurrentAndNextPeriod(mondaySchedule, 10 * 60 + 45).current;
+    const thuL3 = getCurrentAndNextPeriod(thursdaySchedule, 10 * 60 + 45).current;
+    if (!monL3 || monL3.periodNumber !== 3 || !thuL3 || thuL3.periodNumber !== 3) {
+      throw new Error('Expected Winter Third Lecture on Monday and Thursday');
+    }
+    if (monL3.allocations.PCM.subject !== 'Chemistry' || Boolean(monL3.allocations.PCM.teacher)) {
+      throw new Error('Expected Winter Third Lecture PCM to be Chemistry with blank teacher');
+    }
+    if (monL3.allocations.PCB.subject !== 'Chemistry' || Boolean(monL3.allocations.PCB.teacher)) {
+      throw new Error('Expected Winter Third Lecture PCB to be Chemistry with blank teacher');
+    }
+    if (monL3.allocations.COMMERCE.subject !== 'Accountancy' || monL3.allocations.COMMERCE.teacher !== 'Alka Mam') {
+      throw new Error('Expected Winter Third Lecture Commerce to be Accountancy (Alka Mam)');
+    }
+    if (monL3.allocations.HUMANITIES.subject !== 'Political Science' || monL3.allocations.HUMANITIES.teacher !== 'Ritu Mam') {
+      throw new Error('Expected Winter Mon-Wed Third Lecture Humanities to be Political Science (Ritu Mam)');
+    }
+    if (thuL3.allocations.HUMANITIES.subject !== 'History' || thuL3.allocations.HUMANITIES.teacher !== 'Ritu Mam') {
+      throw new Error('Expected Winter Thu-Sat Third Lecture Humanities to be History (Ritu Mam)');
+    }
+
+    // --- WINTER TIMETABLE: FOURTH LECTURE (11:10 AM – 11:50 AM) ---
+    const monL4 = getCurrentAndNextPeriod(mondaySchedule, 11 * 60 + 25).current;
+    if (!monL4 || monL4.periodNumber !== 4) throw new Error('Expected Winter Fourth Lecture on Monday');
     if (monL4.allocations.PCM.subject !== 'Mathematics' || monL4.allocations.PCM.teacher !== 'Anita Mam') {
-      throw new Error('Expected Current Fourth Lecture PCM to be Mathematics (Anita Mam)');
+      throw new Error('Expected Winter Fourth Lecture PCM to be Mathematics (Anita Mam)');
     }
     if (monL4.allocations.PCB.subject !== 'Biology' || monL4.allocations.PCB.teacher !== 'Shalini Mam') {
-      throw new Error('Expected Current Fourth Lecture PCB to be Biology (Shalini Mam)');
+      throw new Error('Expected Winter Fourth Lecture PCB to be Biology (Shalini Mam)');
     }
     for (const freeSt of ['COMMERCE', 'HUMANITIES'] as const) {
       if (monL4.allocations[freeSt].subject !== 'Free' || !monL4.allocations[freeSt].isFree || monL4.allocations[freeSt].teacher) {
-        throw new Error(`Expected Current Fourth Lecture ${freeSt} to be Free with no teacher`);
+        throw new Error(`Expected Winter Fourth Lecture ${freeSt} to be Free with no teacher`);
       }
     }
 
-    // --- CURRENT TIMETABLE: FIFTH LECTURE (11:45 AM – 12:25 PM) ---
-    const monL5 = getCurrentAndNextPeriod(mondaySchedule, 12 * 60).current;
-    const thuL5 = getCurrentAndNextPeriod(thursdaySchedule, 12 * 60).current;
-    if (!monL5 || monL5.periodNumber !== 5 || !thuL5 || thuL5.periodNumber !== 5) {
-      throw new Error('Expected Fifth Lecture on Monday and Thursday');
+    // --- WINTER TIMETABLE: FIFTH LECTURE (12:15 PM – 12:55 PM) ---
+    const monL5 = getCurrentAndNextPeriod(mondaySchedule, 12 * 60 + 30).current;
+    if (!monL5 || monL5.periodNumber !== 5) {
+      throw new Error('Expected Winter Fifth Lecture on Monday');
     }
-    if (monL5.allocations.PCM.subject !== 'Physics' || monL5.allocations.PCM.teacher) {
-      throw new Error('Expected Current Mon-Wed Fifth Lecture PCM to be Physics (no teacher)');
+    if (monL5.allocations.PCM.subject !== 'Free' || !monL5.allocations.PCM.isFree || monL5.allocations.PCM.teacher) {
+      throw new Error('Expected Winter Fifth Lecture PCM to be Free');
     }
-    if (monL5.allocations.PCB.subject !== 'Physics' || monL5.allocations.PCB.teacher) {
-      throw new Error('Expected Current Mon-Wed Fifth Lecture PCB to be Physics (no teacher)');
-    }
-    if (thuL5.allocations.PCM.subject !== 'Chemistry' || thuL5.allocations.PCM.teacher) {
-      throw new Error('Expected Current Thu-Sat Fifth Lecture PCM to be Chemistry (no teacher)');
-    }
-    if (thuL5.allocations.PCB.subject !== 'Chemistry' || thuL5.allocations.PCB.teacher) {
-      throw new Error('Expected Current Thu-Sat Fifth Lecture PCB to be Chemistry (no teacher)');
+    if (monL5.allocations.PCB.subject !== 'Free' || !monL5.allocations.PCB.isFree || monL5.allocations.PCB.teacher) {
+      throw new Error('Expected Winter Fifth Lecture PCB to be Free');
     }
     if (monL5.allocations.COMMERCE.subject !== 'Economics' || monL5.allocations.COMMERCE.teacher !== 'Alka Mam') {
-      throw new Error('Expected Current Fifth Lecture Commerce to be Economics (Alka Mam)');
+      throw new Error('Expected Winter Fifth Lecture Commerce to be Economics (Alka Mam)');
     }
     if (monL5.allocations.HUMANITIES.subject !== 'Economics' || monL5.allocations.HUMANITIES.teacher !== 'Alka Mam') {
-      throw new Error('Expected Current Fifth Lecture Humanities to be Economics (Alka Mam)');
+      throw new Error('Expected Winter Fifth Lecture Humanities to be Economics (Alka Mam)');
     }
 
-    // --- CURRENT TIMETABLE: SIXTH LECTURE (12:25 PM – 1:05 PM) ---
-    const monL6 = getCurrentAndNextPeriod(mondaySchedule, 12 * 60 + 40).current;
-    const thuL6 = getCurrentAndNextPeriod(thursdaySchedule, 12 * 60 + 40).current;
+    // --- WINTER TIMETABLE: SIXTH LECTURE (12:55 PM – 1:35 PM) ---
+    const monL6 = getCurrentAndNextPeriod(mondaySchedule, 13 * 60 + 10).current;
+    const thuL6 = getCurrentAndNextPeriod(thursdaySchedule, 13 * 60 + 10).current;
     if (!monL6 || monL6.periodNumber !== 6 || !thuL6 || thuL6.periodNumber !== 6) {
-      throw new Error('Expected Sixth Lecture on Monday and Thursday');
+      throw new Error('Expected Winter Sixth Lecture on Monday and Thursday');
     }
     for (const st of streams) {
       if (monL6.allocations[st].subject !== 'Physical Education' || monL6.allocations[st].teacher) {
-        throw new Error(`Expected Current Mon-Wed Sixth Lecture ${st} to be Physical Education (no teacher)`);
+        throw new Error(`Expected Winter Mon-Wed Sixth Lecture ${st} to be Physical Education (no teacher)`);
       }
       if (thuL6.allocations[st].subject !== 'Fine Arts' || thuL6.allocations[st].teacher) {
-        throw new Error(`Expected Current Thu-Sat Sixth Lecture ${st} to be Fine Arts (no teacher)`);
+        throw new Error(`Expected Winter Thu-Sat Sixth Lecture ${st} to be Fine Arts (no teacher)`);
       }
     }
 
-    // --- PRESERVED OLD TIMETABLE VERIFICATION ---
-    const oldTimetable = storage.getOldTimetable();
-    const oldMonL1 = getCurrentAndNextPeriod(oldTimetable['Monday'], 8 * 60 + 45).current;
-    const oldThuL1 = getCurrentAndNextPeriod(oldTimetable['Thursday'], 8 * 60 + 45).current;
-    if (!oldMonL1 || oldMonL1.allocations.HUMANITIES.subject !== 'Economics' || oldMonL1.allocations.HUMANITIES.teacher !== 'Alka Mam') {
-      throw new Error('Expected Old Timetable Mon-Wed First Lecture Humanities to be Economics (Alka Mam)');
-    }
-    if (!oldThuL1 || oldThuL1.allocations.PCM.subject !== 'Free Period') {
-      throw new Error('Expected Old Timetable Thu-Sat First Lecture PCM to be Free Period');
-    }
-
-    // 09:55 AM -> Fruit Break
-    const resFruit = getCurrentAndNextPeriod(mondaySchedule, 9 * 60 + 55);
-    if (!resFruit.current || !resFruit.current.isBreak) {
-      throw new Error('Expected Fruit Break at 9:55 AM');
-    }
-
-    // 01:30 PM -> After-School Waiting Period (1:05 PM to 2:00 PM)
-    const resAfterSchool = getCurrentAndNextPeriod(mondaySchedule, 13 * 60 + 30);
+    // 01:45 PM -> Winter After-School Waiting Period (1:35 PM to 2:30 PM)
+    const resAfterSchool = getCurrentAndNextPeriod(mondaySchedule, 13 * 60 + 45);
     if (!resAfterSchool.current || !resAfterSchool.current.isAfterSchool) {
-      throw new Error('Expected After-School Waiting Period at 1:30 PM');
+      throw new Error('Expected Winter After-School Waiting Period at 1:45 PM');
     }
-    if (resAfterSchool.current.startTime !== '13:05' || resAfterSchool.current.endTime !== '14:00') {
-      throw new Error('Expected After-School period timing to be 13:05 - 14:00');
+    if (resAfterSchool.current.startTime !== '13:35' || resAfterSchool.current.endTime !== '14:30') {
+      throw new Error('Expected Winter After-School period timing to be 13:35 - 14:30');
     }
     if (resAfterSchool.current.periodNumber !== -3) {
       throw new Error('Expected After-School period not to have a regular lecture number');
+    }
+
+    // --- SUMMER TIMETABLE VERIFICATION (7:30 AM – 2:00 PM) ---
+    const summerTimetable = storage.getOldTimetable();
+    const sumMonL1 = getCurrentAndNextPeriod(summerTimetable['Monday'], 8 * 60 + 45).current;
+    const sumThuL5 = getCurrentAndNextPeriod(summerTimetable['Thursday'], 12 * 60).current;
+    if (!sumMonL1 || sumMonL1.startTime !== '08:30' || sumMonL1.allocations.PCM.subject !== 'Physics') {
+      throw new Error('Expected Summer First Lecture (08:30 - 09:10) PCM Physics');
+    }
+    if (!sumThuL5 || sumThuL5.allocations.PCM.subject !== 'Chemistry' || Boolean(sumThuL5.allocations.PCM.teacher)) {
+      throw new Error('Expected Summer Thu-Sat Fifth Lecture PCM Chemistry with blank teacher');
     }
   });
 
   // 3. Permanent Read-Only Timetable Protection & Overlap Validation
   await test(3, 'Timetable Read-Only Enforcement & Validation', 'Timetable', () => {
+    setActiveTimetableVersion('winter');
     // Verify storage enforces read-only
     if (!storage.isTimetableReadOnly()) {
       throw new Error('Expected storage.isTimetableReadOnly() to return true');
@@ -256,22 +250,22 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
       throw new Error('Official timetable was corrupted or empty');
     }
 
-    // Validate period times calculation after all school periods and waiting period (after 14:00)
+    // Validate period times calculation after all Winter school periods and waiting period (after 14:30)
     const monday = current['Monday'];
-    const valid = validatePeriodTimes({ startTime: '14:10', endTime: '14:50' }, monday);
+    const valid = validatePeriodTimes({ startTime: '14:35', endTime: '15:10' }, monday);
     if (!valid.valid) throw new Error(`Validation failed unexpectedly: ${valid.error}`);
 
     // Overlapping period with Zero lecture (08:20 - 08:30)
     const overlap = validatePeriodTimes({ startTime: '08:25', endTime: '08:50' }, monday);
-    if (overlap.valid) throw new Error('Expected overlap detection between 08:25 and 08:30');
+    if (overlap.valid) throw new Error('Expected overlap detection between 08:25 and 08:50');
 
-    // Overlapping period with School Entry Time (07:30 - 08:00)
-    const overlapEntry = validatePeriodTimes({ startTime: '07:45', endTime: '08:15' }, monday);
-    if (overlapEntry.valid) throw new Error('Expected overlap detection during School Entry Time (07:30 - 08:00)');
+    // Overlapping period with School Entry Time (08:00 - 08:20)
+    const overlapEntry = validatePeriodTimes({ startTime: '08:05', endTime: '08:25' }, monday);
+    if (overlapEntry.valid) throw new Error('Expected overlap detection during School Entry Time (08:00 - 08:20)');
 
-    // Overlapping period with After-School Waiting period (13:05 - 14:00)
-    const overlapAfterSchool = validatePeriodTimes({ startTime: '13:30', endTime: '13:45' }, monday);
-    if (overlapAfterSchool.valid) throw new Error('Expected overlap detection during After-School period (13:05 - 14:00)');
+    // Overlapping period with After-School Waiting period (13:35 - 14:30)
+    const overlapAfterSchool = validatePeriodTimes({ startTime: '13:45', endTime: '14:15' }, monday);
+    if (overlapAfterSchool.valid) throw new Error('Expected overlap detection during After-School period (13:35 - 14:30)');
   });
 
   // 4. Timer calculations after tab suspension
@@ -290,7 +284,7 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
     const stack: any[] = [];
     const undoStack: any[] = [];
     // Add stroke
-    const s1 = { id: 's1', tool: 'pen', color: '#00f0ff', points: [{ x: 10, y: 10 }] };
+    const s1 = { id: 's1', tool: 'pen', color: '#c9a24d', points: [{ x: 10, y: 10 }] };
     stack.push(s1);
     // Undo
     const popped = stack.pop();
@@ -2361,12 +2355,13 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
 
   // 43. TIMETABLE PDF EXPORT & 1-PAGE A4 LANDSCAPE MATRIX
   await test(43, 'Timetable PDF Download & 1-Page A4 Landscape Matrix', 'PDF & Documents', () => {
+    setActiveTimetableVersion('winter');
     const res = generateTimetablePdf();
     if (!res.success) {
       throw new Error('Timetable PDF generation failed');
     }
-    if (res.filename !== 'NEXORA_Class11_Timetable_Official.pdf') {
-      throw new Error(`Expected filename NEXORA_Class11_Timetable_Official.pdf, got ${res.filename}`);
+    if (res.filename !== 'NEXORA_Class11_Timetable_Winter.pdf') {
+      throw new Error(`Expected filename NEXORA_Class11_Timetable_Winter.pdf, got ${res.filename}`);
     }
     if (res.pageCount !== 1) {
       throw new Error(`Critical: Timetable PDF must fit on strictly 1 page A4 landscape, got ${res.pageCount} pages`);
@@ -2472,10 +2467,9 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
 
   // 45. AUTHORITATIVE SUBJECT-TO-TEACHER MAPPING & TEACHER DIRECTORY
   await test(45, 'Subject-to-Teacher Mapping & Teacher In-Charge Directory', 'Teacher & Quiz', () => {
-    // 1. Verify all required subject mappings
+    // 1. Verify all assigned subject mappings (Chemistry is intentionally blank until assigned)
     const expectedMappings: Record<string, string> = {
       Physics: 'Diksha Mam',
-      Chemistry: 'Harshu Mam',
       Mathematics: 'Anita Mam',
       English: 'Nancy Mam',
       Economics: 'Alka Mam',
@@ -2483,6 +2477,7 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
       History: 'Ritu Mam',
       'Business Studies': 'Alka Mam',
       Accountancy: 'Alka Mam',
+      Biology: 'Shalini Mam',
     };
 
     for (const [subj, expectedTeacher] of Object.entries(expectedMappings)) {
@@ -2492,9 +2487,13 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
       }
     }
 
-    // 2. Verify Harshu Mam and Nancy Mam exist in the authoritative teacher list
-    if (!AUTHORITATIVE_TEACHER_LIST.includes('Harshu Mam')) {
-      throw new Error('Harshu Mam is missing from AUTHORITATIVE_TEACHER_LIST');
+    if (SUBJECT_TO_TEACHER_MAPPING['Chemistry']) {
+      throw new Error(`Expected Chemistry teacher mapping to be blank/unassigned, got "${SUBJECT_TO_TEACHER_MAPPING['Chemistry']}"`);
+    }
+
+    // 2. Verify authoritative faculty list excludes removed Chemistry placeholder and retains core faculty
+    if (AUTHORITATIVE_TEACHER_LIST.some((t) => t.toLowerCase().includes('harshu'))) {
+      throw new Error('Removed placeholder Chemistry teacher should not appear in AUTHORITATIVE_TEACHER_LIST');
     }
     if (!AUTHORITATIVE_TEACHER_LIST.includes('Nancy Mam')) {
       throw new Error('Nancy Mam is missing from AUTHORITATIVE_TEACHER_LIST');
@@ -3324,28 +3323,28 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
     }
   );
 
-  // 54. NEW CLASS 11 CURRENT TIMETABLE DEFAULT, OLD TIMETABLE ACCESS & ZERO APPROVAL LABELS
+  // 54. WINTER TIMETABLE DEFAULT, SUMMER TIMETABLE SWITCHER, PDF EXPORT & ZERO PLACEHOLDER CHEMISTRY TEACHER
   await test(
     54,
-    'Current Timetable Default, Old Timetable Switcher, PDF Export & Zero Approval Labels',
+    'Winter Timetable Default, Summer Timetable Switcher & PDF Export',
     'Timetable',
     async () => {
-      // 1. Default selection must be CURRENT TIMETABLE with Class In-Charge: Diksha Mam
-      setActiveTimetableVersion('current');
-      if (getActiveTimetableVersion() !== 'current') {
-        throw new Error('Expected CURRENT TIMETABLE to be active by default');
+      // 1. Default selection must be WINTER TIMETABLE with Class In-Charge: Diksha Mam
+      setActiveTimetableVersion('winter');
+      if (getActiveTimetableVersion() !== 'winter') {
+        throw new Error('Expected WINTER TIMETABLE to be active by default');
       }
       if (getActiveClassInCharge() !== 'Diksha Mam' || CLASS_METADATA.classInCharge !== 'Diksha Mam') {
         throw new Error('Expected default Class In-Charge to be Diksha Mam');
       }
 
-      // 2. Verify all 6 days (Monday through Saturday) in CURRENT TIMETABLE
-      const currentSched = getCurrentTimetable();
+      // 2. Verify all 6 days (Monday through Saturday) in WINTER TIMETABLE
+      const winterSched = getCurrentTimetable();
       for (const day of DAYS_OF_WEEK) {
         const isMonWed = day === 'Monday' || day === 'Tuesday' || day === 'Wednesday';
-        const periods = currentSched[day];
+        const periods = winterSched[day];
         if (!Array.isArray(periods) || periods.length === 0) {
-          throw new Error(`Missing schedule for ${day} in CURRENT TIMETABLE`);
+          throw new Error(`Missing schedule for ${day} in WINTER TIMETABLE`);
         }
 
         const p1 = periods.find((p) => p.periodNumber === 1);
@@ -3358,8 +3357,10 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
           throw new Error(`Missing lecture period on ${day}`);
         }
 
-        // 1st Lecture
+        // 1st Lecture (09:00 - 09:40)
         if (
+          p1.startTime !== '09:00' ||
+          p1.endTime !== '09:40' ||
           p1.allocations.PCM.subject !== 'Physics' ||
           p1.allocations.PCM.teacher !== 'Diksha Mam' ||
           p1.allocations.PCB.subject !== 'Physics' ||
@@ -3370,32 +3371,32 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
           !p1.allocations.HUMANITIES.isFree ||
           Boolean(p1.allocations.HUMANITIES.teacher)
         ) {
-          throw new Error(`1st Lecture mismatch on ${day}`);
+          throw new Error(`Winter 1st Lecture mismatch on ${day}`);
         }
 
-        // 2nd Lecture
+        // 2nd Lecture (09:40 - 10:20)
         for (const st of ['PCM', 'PCB', 'COMMERCE', 'HUMANITIES'] as const) {
           if (p2.allocations[st].subject !== 'English' || p2.allocations[st].teacher !== 'Nancy Mam') {
-            throw new Error(`2nd Lecture ${st} mismatch on ${day}`);
+            throw new Error(`Winter 2nd Lecture ${st} mismatch on ${day}`);
           }
         }
 
-        // 3rd Lecture
+        // 3rd Lecture (10:30 - 11:10) — Chemistry teacher intentionally blank
         const expectedHumP3 = isMonWed ? 'Political Science' : 'History';
         if (
           p3.allocations.PCM.subject !== 'Chemistry' ||
-          p3.allocations.PCM.teacher !== 'Harshu Mam' ||
+          Boolean(p3.allocations.PCM.teacher) ||
           p3.allocations.PCB.subject !== 'Chemistry' ||
-          p3.allocations.PCB.teacher !== 'Harshu Mam' ||
+          Boolean(p3.allocations.PCB.teacher) ||
           p3.allocations.COMMERCE.subject !== 'Accountancy' ||
           p3.allocations.COMMERCE.teacher !== 'Alka Mam' ||
           p3.allocations.HUMANITIES.subject !== expectedHumP3 ||
           p3.allocations.HUMANITIES.teacher !== 'Ritu Mam'
         ) {
-          throw new Error(`3rd Lecture mismatch on ${day}`);
+          throw new Error(`Winter 3rd Lecture mismatch on ${day}`);
         }
 
-        // 4th Lecture
+        // 4th Lecture (11:10 - 11:50)
         if (
           p4.allocations.PCM.subject !== 'Mathematics' ||
           p4.allocations.PCM.teacher !== 'Anita Mam' ||
@@ -3408,76 +3409,79 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
           !p4.allocations.HUMANITIES.isFree ||
           Boolean(p4.allocations.HUMANITIES.teacher)
         ) {
-          throw new Error(`4th Lecture mismatch on ${day}`);
+          throw new Error(`Winter 4th Lecture mismatch on ${day}`);
         }
 
-        // 5th Lecture
-        const expectedSciP5 = isMonWed ? 'Physics' : 'Chemistry';
+        // 5th Lecture (12:15 - 12:55)
         if (
-          p5.allocations.PCM.subject !== expectedSciP5 ||
-          Boolean(p5.allocations.PCM.teacher) ||
-          p5.allocations.PCB.subject !== expectedSciP5 ||
-          Boolean(p5.allocations.PCB.teacher) ||
+          p5.allocations.PCM.subject !== 'Free' ||
+          !p5.allocations.PCM.isFree ||
+          p5.allocations.PCB.subject !== 'Free' ||
+          !p5.allocations.PCB.isFree ||
           p5.allocations.COMMERCE.subject !== 'Economics' ||
           p5.allocations.COMMERCE.teacher !== 'Alka Mam' ||
           p5.allocations.HUMANITIES.subject !== 'Economics' ||
           p5.allocations.HUMANITIES.teacher !== 'Alka Mam'
         ) {
-          throw new Error(`5th Lecture mismatch on ${day}`);
+          throw new Error(`Winter 5th Lecture mismatch on ${day}`);
         }
 
-        // 6th Lecture
+        // 6th Lecture (12:55 - 13:35)
         const expectedP6 = isMonWed ? 'Physical Education' : 'Fine Arts';
         for (const st of ['PCM', 'PCB', 'COMMERCE', 'HUMANITIES'] as const) {
           if (p6.allocations[st].subject !== expectedP6 || Boolean(p6.allocations[st].teacher)) {
-            throw new Error(`6th Lecture ${st} mismatch on ${day}`);
+            throw new Error(`Winter 6th Lecture ${st} mismatch on ${day}`);
           }
         }
       }
 
-      // 3. Verify switching between CURRENT TIMETABLE and OLD TIMETABLE without restarting
-      storage.setActiveTimetableVersion('old');
-      if (storage.getActiveTimetableVersion() !== 'old' || getActiveClassInCharge() !== 'Alka Mam') {
-        throw new Error('Failed to switch active timetable version to old');
+      // 3. Verify switching between WINTER TIMETABLE and SUMMER TIMETABLE without restarting
+      storage.setActiveTimetableVersion('summer');
+      if (storage.getActiveTimetableVersion() !== 'summer' || getActiveClassInCharge() !== 'Diksha Mam') {
+        throw new Error('Failed to switch active timetable version to summer');
       }
-      const oldSched = storage.getTimetable();
-      const oldMonP3 = oldSched['Monday'].find((p) => p.periodNumber === 3);
-      const oldMonP6 = oldSched['Monday'].find((p) => p.periodNumber === 6);
+      const summerSched = storage.getTimetable();
+      const sumMonP1 = summerSched['Monday'].find((p) => p.periodNumber === 1);
+      const sumMonP3 = summerSched['Monday'].find((p) => p.periodNumber === 3);
+      const sumThuP5 = summerSched['Thursday'].find((p) => p.periodNumber === 5);
       if (
-        !oldMonP3 ||
-        oldMonP3.allocations.PCM.subject !== 'Mathematics' ||
-        oldMonP3.allocations.PCB.subject !== 'Biology' ||
-        !oldMonP6 ||
-        oldMonP6.allocations.PCM.subject !== 'Chemistry'
+        !sumMonP1 ||
+        sumMonP1.startTime !== '08:30' ||
+        !sumMonP3 ||
+        sumMonP3.allocations.PCM.subject !== 'Chemistry' ||
+        Boolean(sumMonP3.allocations.PCM.teacher) ||
+        !sumThuP5 ||
+        sumThuP5.allocations.PCM.subject !== 'Chemistry' ||
+        Boolean(sumThuP5.allocations.PCM.teacher)
       ) {
-        throw new Error('Old Timetable was not preserved intact');
+        throw new Error('Summer Timetable was not preserved intact');
       }
 
-      // Switch back to CURRENT TIMETABLE
-      storage.setActiveTimetableVersion('current');
-      if (storage.getActiveTimetableVersion() !== 'current' || getActiveClassInCharge() !== 'Diksha Mam') {
-        throw new Error('Failed to switch active timetable version back to current');
+      // Switch back to WINTER TIMETABLE
+      storage.setActiveTimetableVersion('winter');
+      if (storage.getActiveTimetableVersion() !== 'winter' || getActiveClassInCharge() !== 'Diksha Mam') {
+        throw new Error('Failed to switch active timetable version back to winter');
       }
 
-      // 4. Verify PDF generation for both CURRENT TIMETABLE and OLD TIMETABLE (1-page A4 landscape, no approval labels)
-      const builtCurrentPdf = buildTimetablePdfDocument('current');
-      const builtOldPdf = buildTimetablePdfDocument('old');
-      if (builtCurrentPdf.pageCount !== 1 || builtOldPdf.pageCount !== 1) {
+      // 4. Verify PDF generation for both WINTER TIMETABLE and SUMMER TIMETABLE (1-page A4 landscape)
+      const builtWinterPdf = buildTimetablePdfDocument('winter');
+      const builtSummerPdf = buildTimetablePdfDocument('summer');
+      if (builtWinterPdf.pageCount !== 1 || builtSummerPdf.pageCount !== 1) {
         throw new Error(
-          `Expected 1 page for both Current (${builtCurrentPdf.pageCount}) and Old (${builtOldPdf.pageCount}) Timetable PDFs`
+          `Expected 1 page for both Winter (${builtWinterPdf.pageCount}) and Summer (${builtSummerPdf.pageCount}) Timetable PDFs`
         );
       }
 
-      // 5. Verify stateless server PDF reconstruction for both ?spec=timetable and ?spec=timetable_old
-      const curSpecRes = await fetch(
-        resolveApiUrl('/downloads/nexora-paper/pdf_test_cur/NEXORA_Class11_Timetable_Official.pdf?spec=timetable')
+      // 5. Verify stateless server PDF reconstruction for both ?spec=timetable_winter and ?spec=timetable_summer
+      const winterSpecRes = await fetch(
+        resolveApiUrl('/downloads/nexora-paper/pdf_test_win/NEXORA_Class11_Timetable_Winter.pdf?spec=timetable_winter')
       );
-      const oldSpecRes = await fetch(
-        resolveApiUrl('/downloads/nexora-paper/pdf_test_old/NEXORA_Class11_Timetable_Official.pdf?spec=timetable_old')
+      const summerSpecRes = await fetch(
+        resolveApiUrl('/downloads/nexora-paper/pdf_test_sum/NEXORA_Class11_Timetable_Summer.pdf?spec=timetable_summer')
       );
-      if (!curSpecRes.ok || !oldSpecRes.ok) {
+      if (!winterSpecRes.ok || !summerSpecRes.ok) {
         throw new Error(
-          `Server timetable spec PDF download failed: current=${curSpecRes.status}, old=${oldSpecRes.status}`
+          `Server timetable spec PDF download failed: winter=${winterSpecRes.status}, summer=${summerSpecRes.status}`
         );
       }
     }
@@ -3507,45 +3511,45 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
       }
 
       // Build a real timetable PDF and verify its base64 payload is non-empty and starts with %PDF- (JVBERi0)
-      const builtPdf = buildTimetablePdfDocument('current');
+      const builtPdf = buildTimetablePdfDocument('winter');
       if (builtPdf.byteLength < 1000 || !builtPdf.base64.startsWith('JVBERi0')) {
         throw new Error('Built PDF document did not produce valid %PDF- base64 data');
       }
     }
   );
 
-  // 56. PCB 4TH LECTURE BIOLOGY, VANSHIKA COMMERCE ECONOMICS & CLASS SHOWCASE RESTORATION
+  // 56. PCB 4TH LECTURE BIOLOGY, STUDENT SUBJECT EXCEPTIONS (VANSHIKA, GEETIKA, DEVANSH) & CLASS SHOWCASE
   await test(
     56,
-    'PCB 4th Lecture Biology, Vanshika Commerce Economics & Class Showcase Integration',
+    'PCB 4th Lecture Biology, Student Subject Profiles (Vanshika/Geetika/Devansh) & Class Showcase',
     'Timetable & Students',
     async () => {
-      // 1. Verify PCB 4th lecture displays Biology across all Monday–Saturday schedules
-      const currentTimetable = storage.getTimetable('current');
+      // 1. Verify PCB 4th lecture displays Biology across all Monday–Saturday schedules in both Winter & Summer
+      const winterTimetable = storage.getTimetable('winter');
+      const summerTimetable = storage.getTimetable('summer');
       for (const day of DAYS_OF_WEEK) {
-        const schedule = currentTimetable[day];
-        const fourthPeriod = schedule.find((p) => p.periodNumber === 4);
-        if (!fourthPeriod) {
-          throw new Error(`Fourth Lecture not found in ${day} current schedule`);
+        const wFourth = winterTimetable[day].find((p) => p.periodNumber === 4);
+        const sFourth = summerTimetable[day].find((p) => p.periodNumber === 4);
+        if (!wFourth || wFourth.startTime !== '11:10' || wFourth.endTime !== '11:50') {
+          throw new Error(`Winter Fourth Lecture timing mismatch on ${day}: ${wFourth?.startTime} - ${wFourth?.endTime}`);
         }
-        if (fourthPeriod.startTime !== '10:40' || fourthPeriod.endTime !== '11:20') {
-          throw new Error(`Fourth Lecture timing mismatch on ${day}: ${fourthPeriod.startTime} - ${fourthPeriod.endTime}`);
+        if (!sFourth || sFourth.startTime !== '10:40' || sFourth.endTime !== '11:20') {
+          throw new Error(`Summer Fourth Lecture timing mismatch on ${day}: ${sFourth?.startTime} - ${sFourth?.endTime}`);
         }
-        // Verify PCB is Biology with Shalini Mam
-        if (fourthPeriod.allocations.PCB.subject !== 'Biology' || fourthPeriod.allocations.PCB.teacher !== 'Shalini Mam') {
-          throw new Error(`Expected PCB 4th lecture on ${day} to be Biology (Shalini Mam), got ${fourthPeriod.allocations.PCB.subject}`);
-        }
-        // Verify PCM remains Mathematics with Anita Mam
-        if (fourthPeriod.allocations.PCM.subject !== 'Mathematics' || fourthPeriod.allocations.PCM.teacher !== 'Anita Mam') {
-          throw new Error(`Expected PCM 4th lecture on ${day} to remain Mathematics (Anita Mam)`);
-        }
-        // Verify Commerce and Humanities remain Free
-        if (fourthPeriod.allocations.COMMERCE.subject !== 'Free' || fourthPeriod.allocations.HUMANITIES.subject !== 'Free') {
-          throw new Error(`Expected Commerce and Humanities 4th lecture on ${day} to remain Free`);
+        for (const fourthPeriod of [wFourth, sFourth]) {
+          if (fourthPeriod.allocations.PCB.subject !== 'Biology' || fourthPeriod.allocations.PCB.teacher !== 'Shalini Mam') {
+            throw new Error(`Expected PCB 4th lecture on ${day} to be Biology (Shalini Mam), got ${fourthPeriod.allocations.PCB.subject}`);
+          }
+          if (fourthPeriod.allocations.PCM.subject !== 'Mathematics' || fourthPeriod.allocations.PCM.teacher !== 'Anita Mam') {
+            throw new Error(`Expected PCM 4th lecture on ${day} to remain Mathematics (Anita Mam)`);
+          }
+          if (fourthPeriod.allocations.COMMERCE.subject !== 'Free' || fourthPeriod.allocations.HUMANITIES.subject !== 'Free') {
+            throw new Error(`Expected Commerce and Humanities 4th lecture on ${day} to remain Free`);
+          }
         }
       }
 
-      // 2. Verify Vanshika in Commerce stream has Economics instead of Physical Education
+      // 2. Verify Vanshika in Commerce stream has Economics & Mathematics instead of Physical Education
       const { getStudentProfileData } = await import('../data/studentSubjectMapping');
       const vanshikaProfile = getStudentProfileData({
         id: 'std-13',
@@ -3557,13 +3561,12 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
         throw new Error(`Expected Vanshika stream to be COMMERCE, got ${vanshikaProfile.stream}`);
       }
       const vanshikaSubjectNames = vanshikaProfile.subjects.map((s) => s.name);
-      if (!vanshikaSubjectNames.includes('Economics')) {
-        throw new Error(`Expected Vanshika to have Economics, got: ${vanshikaSubjectNames.join(', ')}`);
+      if (!vanshikaSubjectNames.includes('Economics') || !vanshikaSubjectNames.includes('Mathematics')) {
+        throw new Error(`Expected Vanshika to have Economics and Mathematics, got: ${vanshikaSubjectNames.join(', ')}`);
       }
       if (vanshikaSubjectNames.includes('Physical Education')) {
         throw new Error('Expected Physical Education to be removed from Vanshika subjects');
       }
-      // Verify all her other confirmed subjects are preserved
       const expectedVanshikaSubjects = [
         'Business Studies',
         'Accountancy',
@@ -3578,7 +3581,36 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
         }
       }
 
-      // 3. Verify other Commerce students retain their original subjects (including Physical Education)
+      // 3. Verify Geetika in PCB stream has Artificial Intelligence (AI) instead of Physical Education
+      const geetikaProfile = getStudentProfileData({
+        id: 'std-9',
+        name: 'Geetika',
+        stream: 'PCB',
+        gender: 'girl',
+      });
+      const geetikaSubjectNames = geetikaProfile.subjects.map((s) => s.name);
+      if (!geetikaSubjectNames.includes('Artificial Intelligence (AI)')) {
+        throw new Error(`Expected Geetika to have Artificial Intelligence (AI), got: ${geetikaSubjectNames.join(', ')}`);
+      }
+      if (geetikaSubjectNames.includes('Physical Education')) {
+        throw new Error('Expected Physical Education to be replaced by AI for Geetika');
+      }
+
+      // 4. Verify Devansh in Humanities has all 6 Humanities subjects with no unconfirmed note
+      const devanshProfile = getStudentProfileData({
+        id: 'std-17',
+        name: 'Devansh',
+        stream: 'HUMANITIES',
+        gender: 'boy',
+      });
+      const devanshSubjectNames = devanshProfile.subjects.map((s) => s.name);
+      for (const expectedHumSubj of ['Political Science', 'History', 'English', 'Economics', 'Physical Education', 'Fine Arts']) {
+        if (!devanshSubjectNames.includes(expectedHumSubj)) {
+          throw new Error(`Expected Devansh to have ${expectedHumSubj}, got: ${devanshSubjectNames.join(', ')}`);
+        }
+      }
+
+      // 5. Verify other Commerce students retain their original subjects (including Physical Education)
       const otherCommerceStudents = ['Riya', 'Harsh', 'Sandhya', 'Tamanna'];
       for (const name of otherCommerceStudents) {
         const prof = getStudentProfileData({
@@ -3598,7 +3630,7 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
         }
       }
 
-      // 4. Verify Class Showcase restoration: exactly 21 students and card present in ALL_MODULE_CARDS
+      // 6. Verify Class Showcase restoration: exactly 21 students and card present in ALL_MODULE_CARDS
       const students = storage.getStudents();
       if (students.length !== 21) {
         throw new Error(`Expected 21 student records for Class Showcase, got ${students.length}`);

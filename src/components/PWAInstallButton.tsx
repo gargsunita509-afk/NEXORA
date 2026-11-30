@@ -36,35 +36,35 @@ export const PWAInstallButton: React.FC = () => {
         }
         className={`p-2 sm:px-3 sm:py-1.5 rounded-lg border text-xs font-hud font-semibold flex items-center gap-1.5 transition cursor-pointer ${
           hasPendingUpdate
-            ? 'bg-gradient-to-r from-purple-950/80 via-blue-950/80 to-cyan-950/80 border-cyan-400 text-cyan-200 shadow-[0_0_15px_rgba(0,240,255,0.4)] animate-pulse'
+            ? 'bg-gradient-to-r from-[#1f4f39] via-[#153929] to-[#171a1c] border-[#c9a24d] text-[#e0be6f] shadow-[0_0_15px_rgba(201,162,77,0.35)] animate-pulse'
             : effectiveIsInstalled
-            ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300 hover:bg-emerald-900/40'
+            ? 'bg-[#153929]/60 border-[#789c80]/35 text-[#9ab8a0] hover:bg-[#1f4f39]/70'
             : isAndroid
-            ? 'bg-cyan-950/60 border-cyan-400/60 text-cyan-300 hover:border-cyan-300 hover:text-white shadow-[0_0_12px_rgba(0,240,255,0.25)]'
+            ? 'bg-[#171a1c] border-[#c9a24d]/50 text-[#e0be6f] hover:border-[#e0be6f] hover:text-[#f3efe6] shadow-[0_0_12px_rgba(201,162,77,0.2)]'
             : isInstallable
-            ? 'bg-gradient-to-r from-cyan-950/60 to-blue-950/60 border-cyan-400/50 text-cyan-300 hover:border-cyan-300 hover:text-white shadow-[0_0_12px_rgba(0,240,255,0.25)]'
-            : 'bg-cyan-950/30 border-cyan-500/30 text-cyan-400 hover:border-cyan-400/60 hover:text-cyan-200'
+            ? 'bg-gradient-to-r from-[#153929]/80 to-[#1f4f39]/80 border-[#c9a24d]/50 text-[#e0be6f] hover:border-[#e0be6f] hover:text-[#f3efe6] shadow-[0_0_12px_rgba(201,162,77,0.2)]'
+            : 'bg-[#171a1c] border-[#2c3339] text-[#c9c2b6] hover:border-[#c9a24d]/50 hover:text-[#e0be6f]'
         }`}
         aria-label="Install or Update NEXORA"
       >
         {hasPendingUpdate ? (
           <>
-            <Sparkles className="w-3.5 h-3.5 text-cyan-300 animate-spin" />
-            <span className="font-hud font-bold text-white tracking-wide">UPDATE</span>
+            <Sparkles className="w-3.5 h-3.5 text-[#e0be6f] animate-spin" />
+            <span className="font-hud font-bold text-[#f3efe6] tracking-wide">UPDATE</span>
           </>
         ) : effectiveIsInstalled ? (
           <>
-            <Check className="w-3.5 h-3.5 text-emerald-400" />
+            <Check className="w-3.5 h-3.5 text-[#9ab8a0]" />
             <span className="hidden lg:inline text-[11px] font-mono-code">INSTALLED</span>
           </>
         ) : isAndroid ? (
           <>
-            <Smartphone className="w-3.5 h-3.5 text-cyan-400" />
+            <Smartphone className="w-3.5 h-3.5 text-[#e0be6f]" />
             <span className="hidden sm:inline">GET APK</span>
           </>
         ) : (
           <>
-            <Download className="w-3.5 h-3.5 text-cyan-400 animate-bounce" />
+            <Download className="w-3.5 h-3.5 text-[#e0be6f] animate-bounce" />
             <span className="hidden sm:inline">INSTALL</span>
           </>
         )}

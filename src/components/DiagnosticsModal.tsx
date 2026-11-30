@@ -85,18 +85,18 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl jarvis-panel border border-cyan-500/40 p-4 sm:p-6 shadow-[0_0_50px_rgba(0,240,255,0.25)]">
+      <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl jarvis-panel border border-[#c9a24d]/40 p-4 sm:p-6 shadow-[0_0_50px_rgba(201,162,77,0.18)]">
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-cyan-500/20">
+        <div className="flex items-center justify-between pb-3 border-b border-[#2c3339]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
+            <div className="p-2.5 rounded-xl bg-[#153929]/70 text-[#e0be6f] border border-[#789c80]/35">
               <ShieldCheck className="w-6 h-6 animate-pulse" />
             </div>
             <div>
-              <h3 className="font-hud font-bold text-lg sm:text-xl text-white">
+              <h3 className="font-hud font-bold text-lg sm:text-xl text-[#f3efe6]">
                 CLASS OS VERIFICATION &amp; RELEASES
               </h3>
-              <p className="text-xs text-slate-400 font-sans">
+              <p className="text-xs text-[#9c968a] font-sans">
                 System Integrity Verification • Official APK &amp; Update Status
               </p>
             </div>
@@ -106,7 +106,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
               audioFX.playClick();
               onClose();
             }}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition cursor-pointer"
+            className="p-2 rounded-lg text-[#9c968a] hover:text-[#f3efe6] hover:bg-[#1f2428] transition cursor-pointer"
             aria-label="Close diagnostics"
           >
             <X className="w-5 h-5" />
@@ -114,7 +114,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
         </div>
 
         {/* Sub-tabs */}
-        <div className="flex items-center gap-2 mt-3 pb-2 border-b border-cyan-500/10">
+        <div className="flex items-center gap-2 mt-3 pb-2 border-b border-[#2c3339]">
           <button
             onClick={() => {
               audioFX.playClick();
@@ -122,8 +122,8 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
             }}
             className={`px-3 py-1.5 rounded-lg font-hud text-xs font-bold transition cursor-pointer ${
               activeTab === 'tests'
-                ? 'bg-cyan-500 text-black shadow-md'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#c9a24d] text-[#050507] shadow-md'
+                : 'text-[#9c968a] hover:text-[#f3efe6]'
             }`}
           >
             CORE VERIFICATION ({passed}/{total || 40})
@@ -135,8 +135,8 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
             }}
             className={`px-3 py-1.5 rounded-lg font-hud text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'apk'
-                ? 'bg-cyan-500 text-black shadow-md'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[#c9a24d] text-[#050507] shadow-md'
+                : 'text-[#9c968a] hover:text-[#f3efe6]'
             }`}
           >
             <Smartphone className="w-3.5 h-3.5" />
@@ -148,10 +148,10 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
         {activeTab === 'tests' && (
           <div className="flex-1 flex flex-col min-h-0">
             {/* Status Bar */}
-            <div className="mt-3 p-3 rounded-xl bg-cyan-950/30 border border-cyan-500/20 flex flex-wrap items-center justify-between gap-3 text-xs font-mono-code shrink-0">
+            <div className="mt-3 p-3 rounded-xl bg-[#111315] border border-[#2c3339] flex flex-wrap items-center justify-between gap-3 text-xs font-mono-code shrink-0">
               <div className="flex items-center gap-4">
-                <span className="text-slate-300">
-                  Total Tests: <strong className="text-white">{total || 40}</strong>
+                <span className="text-[#e2dcd0]">
+                  Total Tests: <strong className="text-[#f3efe6]">{total || 40}</strong>
                 </span>
                 <span className="text-emerald-400">
                   Passed: <strong>{passed}</strong>
@@ -162,7 +162,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
                   </span>
                 )}
                 {lastRunTime && (
-                  <span className="text-slate-400 hidden sm:inline">
+                  <span className="text-[#9c968a] hidden sm:inline">
                     Last Run: {lastRunTime}
                   </span>
                 )}
@@ -171,7 +171,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
               <button
                 onClick={executeTests}
                 disabled={isRunning}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-300 font-semibold transition cursor-pointer"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#153929]/70 hover:bg-[#1f4f39] border border-[#789c80]/40 text-[#9ab8a0] hover:text-[#f3efe6] font-semibold transition cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isRunning ? 'animate-spin' : ''}`} />
                 <span>{isRunning ? 'Verifying...' : 'Re-Run All Checks'}</span>
@@ -185,7 +185,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
                   key={res.id}
                   className={`p-3 rounded-xl border flex items-start justify-between gap-3 transition ${
                     res.passed
-                      ? 'bg-cyan-950/20 border-cyan-500/20 hover:border-cyan-400/30'
+                      ? 'bg-[#111315]/90 border-[#2c3339] hover:border-[#789c80]/40'
                       : 'bg-red-950/30 border-red-500/40'
                   }`}
                 >
@@ -199,16 +199,16 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-white font-hud">
+                        <span className="text-xs font-bold text-[#f3efe6] font-hud">
                           #{res.id} {res.name}
                         </span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800/80 text-cyan-300 font-mono-code">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#171a1c] border border-[#2c3339] text-[#e0be6f] font-mono-code">
                           {res.category}
                         </span>
                       </div>
                       <p
                         className={`text-xs mt-0.5 font-sans ${
-                          res.passed ? 'text-slate-400' : 'text-red-300 font-medium'
+                          res.passed ? 'text-[#9c968a]' : 'text-red-300 font-medium'
                         }`}
                       >
                         {res.message}
@@ -216,7 +216,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
                     </div>
                   </div>
 
-                  <div className="text-[11px] font-mono-code text-slate-500 shrink-0">
+                  <div className="text-[11px] font-mono-code text-[#9c968a] shrink-0">
                     {res.durationMs}ms
                   </div>
                 </div>
@@ -229,50 +229,50 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
         {activeTab === 'apk' && (
           <div className="flex-1 overflow-y-auto mt-3 space-y-4 pr-1">
             {/* Live APK Status */}
-            <div className="p-4 rounded-xl bg-slate-950/80 border border-cyan-500/30 space-y-3.5">
+            <div className="p-4 rounded-xl bg-[#050507]/85 border border-[#c9a24d]/30 space-y-3.5">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
-                  <h4 className="font-hud font-bold text-sm text-white">
+                  <h4 className="font-hud font-bold text-sm text-[#f3efe6]">
                     Official Android Release APK
                   </h4>
-                  <p className="text-[11px] font-mono-code text-cyan-400">
+                  <p className="text-[11px] font-mono-code text-[#e0be6f]">
                     Application ID: com.theabhinavschool.nexora
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded-lg bg-slate-900 text-slate-300 border border-slate-700 font-mono-code text-xs">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#111315] text-[#e2dcd0] border border-[#2c3339] font-mono-code text-xs">
                     Installed: v{currentVersion} (Code {currentVersionCode})
                   </span>
-                  <span className="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono-code text-xs font-bold">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#153929]/70 text-[#9ab8a0] border border-[#789c80]/40 font-mono-code text-xs font-bold">
                     Latest: v{latestVersion} (Code {latestVersionCode})
                   </span>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono-code">
-                <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                  <span className="text-[10px] text-slate-400 block">APK Size</span>
-                  <strong className="text-white">{releaseInfo?.apkSize || '605K'}</strong>
+                <div className="p-2.5 rounded-lg bg-[#111315] border border-[#2c3339]">
+                  <span className="text-[10px] text-[#9c968a] block">APK Size</span>
+                  <strong className="text-[#f3efe6]">{releaseInfo?.apkSize || '605K'}</strong>
                 </div>
-                <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                  <span className="text-[10px] text-slate-400 block">Sign Scheme</span>
-                  <strong className="text-emerald-400">v1 + v2 + v3</strong>
+                <div className="p-2.5 rounded-lg bg-[#111315] border border-[#2c3339]">
+                  <span className="text-[10px] text-[#9c968a] block">Sign Scheme</span>
+                  <strong className="text-[#9ab8a0]">v1 + v2 + v3</strong>
                 </div>
-                <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                  <span className="text-[10px] text-slate-400 block">Target SDK</span>
-                  <strong className="text-white">API 33 (Android 13)</strong>
+                <div className="p-2.5 rounded-lg bg-[#111315] border border-[#2c3339]">
+                  <span className="text-[10px] text-[#9c968a] block">Target SDK</span>
+                  <strong className="text-[#f3efe6]">API 33 (Android 13)</strong>
                 </div>
-                <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                  <span className="text-[10px] text-slate-400 block">Min SDK</span>
-                  <strong className="text-white">API 21 (Android 5.0)</strong>
+                <div className="p-2.5 rounded-lg bg-[#111315] border border-[#2c3339]">
+                  <span className="text-[10px] text-[#9c968a] block">Min SDK</span>
+                  <strong className="text-[#f3efe6]">API 21 (Android 5.0)</strong>
                 </div>
               </div>
 
               {/* SHA-256 */}
               {releaseInfo?.sha256 && (
-                <div className="text-[10px] font-mono-code text-slate-400 bg-black/40 p-2.5 rounded-lg border border-slate-800/80">
-                  <span className="text-cyan-400 font-bold">SHA-256: </span>
-                  <span className="text-slate-300 break-all select-all font-mono">
+                <div className="text-[10px] font-mono-code text-[#9c968a] bg-[#050507]/60 p-2.5 rounded-lg border border-[#2c3339]">
+                  <span className="text-[#e0be6f] font-bold">SHA-256: </span>
+                  <span className="text-[#e2dcd0] break-all select-all font-mono">
                     {releaseInfo.sha256}
                   </span>
                 </div>
@@ -280,17 +280,17 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
 
               {/* Download Progress */}
               {isDownloading && (
-                <div className="p-3 rounded-xl bg-cyan-950/60 border border-cyan-500/40 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-mono-code text-cyan-300">
+                <div className="p-3 rounded-xl bg-[#153929]/50 border border-[#789c80]/40 space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-mono-code text-[#e0be6f]">
                     <span className="flex items-center gap-1.5">
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                       <span>Downloading NEXORA v{latestVersion} APK...</span>
                     </span>
                     <span>{downloadProgress}%</span>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
+                  <div className="w-full h-2 rounded-full bg-[#111315] overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-150"
+                      className="h-full bg-gradient-to-r from-[#2d6a4f] to-[#c9a24d] transition-all duration-150"
                       style={{ width: `${downloadProgress}%` }}
                     />
                   </div>
@@ -302,7 +302,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
                 <div className="p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/50 text-xs text-emerald-200 flex items-start gap-2.5 animate-in fade-in">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <div>
-                    <strong className="font-hud font-bold text-white block">
+                    <strong className="font-hud font-bold text-[#f3efe6] block">
                       APK Download Complete (v{latestVersion})
                     </strong>
                     <span>
@@ -334,7 +334,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
                 <button
                   onClick={downloadAndInstall}
                   disabled={isDownloading}
-                  className="flex-1 py-2.5 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-black font-hud text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+                  className="flex-1 py-2.5 px-3 rounded-lg bg-[#c9a24d] hover:bg-[#e0be6f] disabled:opacity-50 text-[#050507] font-hud text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>
@@ -346,7 +346,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
                 <button
                   onClick={handleManualUpdateCheck}
                   disabled={isChecking}
-                  className="py-2.5 px-4 rounded-lg bg-slate-900 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 hover:text-white disabled:opacity-50 font-hud text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                  className="py-2.5 px-4 rounded-lg bg-[#111315] border border-[#789c80]/40 hover:border-[#c9a24d] text-[#9ab8a0] hover:text-[#f3efe6] disabled:opacity-50 font-hud text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isChecking ? 'animate-spin' : ''}`} />
                   <span>{isChecking ? 'Checking...' : 'Check Updates'}</span>
@@ -355,8 +355,8 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
 
               {/* Real-Time Update Check Result Banner */}
               {isChecking && (
-                <div className="p-3 rounded-xl bg-cyan-950/40 border border-cyan-500/40 text-xs text-cyan-200 flex items-center gap-2.5 animate-in fade-in">
-                  <RefreshCw className="w-4 h-4 text-cyan-400 animate-spin shrink-0" />
+                <div className="p-3 rounded-xl bg-[#153929]/45 border border-[#789c80]/40 text-xs text-[#e2dcd0] flex items-center gap-2.5 animate-in fade-in">
+                  <RefreshCw className="w-4 h-4 text-[#e0be6f] animate-spin shrink-0" />
                   <span>Contacting release server and comparing installed version (v{currentVersion})...</span>
                 </div>
               )}
@@ -366,7 +366,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
                   <div className="flex items-start gap-2.5">
                     <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                     <div>
-                      <strong className="font-hud font-bold text-white block">
+                      <strong className="font-hud font-bold text-[#f3efe6] block">
                         Update Check Failed
                       </strong>
                       <span className="text-red-200">{checkError}</span>
@@ -383,20 +383,20 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
               )}
 
               {!isChecking && status === 'update_available' && updateAvailable && (
-                <div className="p-4 rounded-xl bg-cyan-950/50 border border-cyan-400/60 text-xs text-cyan-100 space-y-2.5 animate-in fade-in">
+                <div className="p-4 rounded-xl bg-[#153929]/50 border border-[#c9a24d]/50 text-xs text-[#f3efe6] space-y-2.5 animate-in fade-in">
                   <div className="flex items-center justify-between flex-wrap gap-2">
-                    <span className="font-hud font-bold text-sm text-cyan-300 flex items-center gap-1.5">
-                      <Sparkles className="w-4 h-4 text-cyan-400" />
+                    <span className="font-hud font-bold text-sm text-[#e0be6f] flex items-center gap-1.5">
+                      <Sparkles className="w-4 h-4 text-[#e0be6f]" />
                       <span>Update Available: v{latestVersion} (Build {latestVersionCode})</span>
                     </span>
                     {checkedAt && (
-                      <span className="text-[10px] font-mono-code text-slate-400">
+                      <span className="text-[10px] font-mono-code text-[#9c968a]">
                         Checked at {checkedAt}
                       </span>
                     )}
                   </div>
                   {releaseInfo?.releaseNotes && (
-                    <p className="text-slate-300 font-sans leading-relaxed">
+                    <p className="text-[#e2dcd0] font-sans leading-relaxed">
                       {releaseInfo.releaseNotes}
                     </p>
                   )}
@@ -404,14 +404,14 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
                     <button
                       onClick={downloadAndInstall}
                       disabled={isDownloading}
-                      className="px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-hud text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                      className="px-3.5 py-2 rounded-lg bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download Update APK (v{latestVersion})</span>
                     </button>
                     <button
                       onClick={applyWebUpdate}
-                      className="px-3.5 py-2 rounded-lg bg-slate-900 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 font-hud text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                      className="px-3.5 py-2 rounded-lg bg-[#111315] border border-[#789c80]/40 hover:border-[#c9a24d] text-[#9ab8a0] font-hud text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span>Reload Web App</span>
@@ -425,7 +425,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <div className="flex-1">
                     <div className="flex items-center justify-between flex-wrap gap-2">
-                      <strong className="font-hud font-bold text-white">
+                      <strong className="font-hud font-bold text-[#f3efe6]">
                         You&apos;re using the latest version.
                       </strong>
                       {checkedAt && (
@@ -434,7 +434,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
                         </span>
                       )}
                     </div>
-                    <p className="text-slate-300 mt-0.5 font-mono-code text-[11px]">
+                    <p className="text-[#e2dcd0] mt-0.5 font-mono-code text-[11px]">
                       Installed: v{currentVersion} (Build {currentVersionCode}) • Latest Published: v{latestVersion} (Build {latestVersionCode})
                     </p>
                   </div>
@@ -444,21 +444,21 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
 
             {/* Release Notes & Upgrade Compatibility Information */}
             {releaseInfo && (
-              <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
+              <div className="p-4 rounded-xl bg-[#050507]/85 border border-[#2c3339] space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-hud font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <FileCode className="w-3.5 h-3.5 text-cyan-400" />
+                  <span className="font-hud font-bold text-[#e0be6f] uppercase tracking-wider flex items-center gap-1.5">
+                    <FileCode className="w-3.5 h-3.5 text-[#c9a24d]" />
                     <span>Published Release Notes (v{releaseInfo.version})</span>
                   </span>
-                  <span className="text-[11px] font-mono-code text-slate-400">
+                  <span className="text-[11px] font-mono-code text-[#9c968a]">
                     Released: {releaseInfo.releaseDate}
                   </span>
                 </div>
-                <p className="text-xs text-slate-300 font-sans leading-relaxed">
+                <p className="text-xs text-[#e2dcd0] font-sans leading-relaxed">
                   {releaseInfo.releaseNotes}
                 </p>
-                <div className="pt-2 border-t border-slate-800/80 text-[11px] text-slate-400 font-sans">
-                  <strong className="text-slate-200">In-Place Android Upgrade Note:</strong> If you previously installed an older APK (such as v1.0.0), download the latest APK above and tap <strong>Install / Update</strong> when Android prompts for confirmation. Because it shares the same package ID (<code className="text-cyan-400">com.theabhinavschool.nexora</code>) and signing key with a higher version code, Android updates your existing app without losing saved data.
+                <div className="pt-2 border-t border-[#2c3339] text-[11px] text-[#9c968a] font-sans">
+                  <strong className="text-[#e2dcd0]">In-Place Android Upgrade Note:</strong> If you previously installed an older APK (such as v1.0.0), download the latest APK above and tap <strong>Install / Update</strong> when Android prompts for confirmation. Because it shares the same package ID (<code className="text-[#e0be6f]">com.theabhinavschool.nexora</code>) and signing key with a higher version code, Android updates your existing app without losing saved data.
                 </div>
               </div>
             )}
@@ -466,8 +466,8 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
         )}
 
         {/* Footer */}
-        <div className="mt-4 pt-3 border-t border-cyan-500/20 flex items-center justify-between shrink-0">
-          <span className="text-[11px] font-mono-code text-slate-400">
+        <div className="mt-4 pt-3 border-t border-[#2c3339] flex items-center justify-between shrink-0">
+          <span className="text-[11px] font-mono-code text-[#9c968a]">
             NEXORA Verification &amp; Release Monitor • The Abhinav School
           </span>
           <button
@@ -475,7 +475,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
               audioFX.playClick();
               onClose();
             }}
-            className="px-4 py-2 rounded-xl bg-cyan-950/40 border border-cyan-500/40 text-cyan-300 font-hud text-xs font-bold hover:bg-cyan-900/50 transition cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#171a1c] border border-[#c9a24d]/40 text-[#e0be6f] font-hud text-xs font-bold hover:bg-[#1f2428] transition cursor-pointer"
           >
             DISMISS
           </button>

@@ -45,9 +45,8 @@ export const WelcomeAnimation: React.FC<WelcomeAnimationProps> = ({ onComplete }
       setPhase('hold');
     }, 900);
 
-    // 2. Prepare Dock transition at 3200ms (held in center for 2.3 seconds)
+    // 2. Prepare Dock transition at 3200ms
     const tDock = setTimeout(() => {
-      // Calculate target header position
       const headerBrand = document.getElementById('nexora-header-brand');
       const centerX = window.innerWidth / 2;
       const centerY = window.innerHeight / 2;
@@ -82,7 +81,7 @@ export const WelcomeAnimation: React.FC<WelcomeAnimationProps> = ({ onComplete }
       finish();
     }, 4950);
 
-    // 5. Hard failsafe watchdog: guarantee dashboard reveal within 5.8s
+    // 5. Hard failsafe watchdog
     const tWatchdog = setTimeout(() => {
       finish();
     }, 5800);
@@ -111,26 +110,26 @@ export const WelcomeAnimation: React.FC<WelcomeAnimationProps> = ({ onComplete }
         phase === 'reveal' ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
       style={{
-        background: 'radial-gradient(circle at center, #081a42 0%, #040d24 55%, #020612 100%)',
+        background: 'radial-gradient(circle at center, #14241c 0%, #0a0c0d 55%, #050507 100%)',
       }}
       aria-label="Welcome Presentation"
     >
-      {/* Soft atmospheric background illumination */}
+      {/* Soft Forest & Warm Gold atmospheric glow */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] sm:w-[750px] h-[550px] sm:h-[750px] rounded-full bg-cyan-500/10 blur-3xl" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] sm:w-[450px] h-[300px] sm:h-[450px] rounded-full bg-blue-600/10 blur-2xl" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[700px] h-[520px] sm:h-[700px] rounded-full bg-[#1f4f39]/15 blur-3xl" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] sm:w-[400px] h-[280px] sm:h-[400px] rounded-full bg-[#c9a24d]/10 blur-2xl" />
       </div>
 
       {/* Skip Button */}
       <button
         onClick={handleSkip}
-        className="absolute top-4 right-4 z-50 px-3 py-1.5 rounded-lg bg-black/40 hover:bg-black/70 border border-cyan-500/30 text-cyan-300 hover:text-white font-mono-code text-xs transition backdrop-blur-md cursor-pointer"
+        className="absolute top-4 right-4 z-50 px-3 py-1.5 rounded-lg bg-[#111315]/80 hover:bg-[#153929] border border-[#789c80]/35 text-[#e2dcd0] hover:text-[#e0be6f] font-mono-code text-xs transition backdrop-blur-md cursor-pointer"
         aria-label="Skip entrance presentation"
       >
         SKIP INTRO →
       </button>
 
-      {/* Central Moving Container: Centers smoothly, glides to header using GPU transforms */}
+      {/* Central Moving Container */}
       <div
         className="flex flex-col items-center justify-center text-center will-change-transform"
         style={{
@@ -145,22 +144,19 @@ export const WelcomeAnimation: React.FC<WelcomeAnimationProps> = ({ onComplete }
           opacity: phase === 'enter' ? 0.3 : 1,
         }}
       >
-        {/* Holographic Logo Emblem */}
         <div className="mb-4">
           <NexoraLogo size={92} glow={true} />
         </div>
 
-        {/* Brand Name */}
         <h1
-          className="font-hud font-extrabold tracking-[0.24em] text-white text-4xl sm:text-6xl uppercase"
+          className="font-hud font-extrabold tracking-[0.24em] text-[#f3efe6] text-4xl sm:text-6xl uppercase"
           style={{
-            textShadow: '0 0 25px rgba(0, 240, 255, 0.6), 0 0 50px rgba(0, 119, 254, 0.35)',
+            textShadow: '0 4px 24px rgba(201, 162, 77, 0.35), 0 0 40px rgba(45, 106, 79, 0.35)',
           }}
         >
           NEXORA
         </h1>
 
-        {/* Tagline & Subtitle Section */}
         <div
           className="transition-all duration-400 ease-out mt-3"
           style={{
@@ -169,16 +165,11 @@ export const WelcomeAnimation: React.FC<WelcomeAnimationProps> = ({ onComplete }
             pointerEvents: isDocking ? 'none' : 'auto',
           }}
         >
-          <p
-            className="font-hud text-base sm:text-xl text-slate-100 font-medium tracking-[0.16em]"
-            style={{
-              textShadow: '0 0 15px rgba(0, 240, 255, 0.4), 0 0 25px rgba(255, 255, 255, 0.2)',
-            }}
-          >
+          <p className="font-hud text-base sm:text-xl text-[#e2dcd0] font-medium tracking-[0.16em]">
             “A New Beginning of Life”
           </p>
 
-          <p className="font-mono-code uppercase font-semibold tracking-[0.28em] text-cyan-400 text-xs mt-2 opacity-90">
+          <p className="font-mono-code uppercase font-semibold tracking-[0.28em] text-[#c9a24d] text-xs mt-2 opacity-90">
             CLASS 11 COMMAND CENTER • THE ABHINAV SCHOOL
           </p>
         </div>

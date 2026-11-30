@@ -63,28 +63,28 @@ const STREAM_BADGE_STYLES: Record<
   { badge: string; border: string; avatarBg: string; text: string }
 > = {
   PCM: {
-    badge: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40',
-    border: 'border-cyan-500/40',
-    avatarBg: 'from-cyan-500/30 to-blue-600/30 border-cyan-400/50 text-cyan-200',
-    text: 'text-cyan-300',
+    badge: 'bg-[#153929]/60 text-[#9ab8a0] border-[#789c80]/45',
+    border: 'border-[#789c80]/40',
+    avatarBg: 'from-[#1f4f39]/60 to-[#111315] border-[#789c80]/50 text-[#f3efe6]',
+    text: 'text-[#9ab8a0]',
   },
   PCB: {
     badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
     border: 'border-emerald-500/40',
-    avatarBg: 'from-emerald-500/30 to-teal-600/30 border-emerald-400/50 text-emerald-200',
+    avatarBg: 'from-emerald-800/40 to-[#111315] border-emerald-400/50 text-emerald-200',
     text: 'text-emerald-300',
   },
   COMMERCE: {
-    badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
-    border: 'border-amber-500/40',
-    avatarBg: 'from-amber-500/30 to-orange-600/30 border-amber-400/50 text-amber-200',
-    text: 'text-amber-300',
+    badge: 'bg-[#c9a24d]/20 text-[#e0be6f] border-[#c9a24d]/40',
+    border: 'border-[#c9a24d]/40',
+    avatarBg: 'from-[#c9a24d]/30 to-[#111315] border-[#c9a24d]/50 text-[#f3efe6]',
+    text: 'text-[#e0be6f]',
   },
   HUMANITIES: {
-    badge: 'bg-purple-500/20 text-purple-300 border-purple-400/40',
-    border: 'border-purple-500/40',
-    avatarBg: 'from-purple-500/30 to-fuchsia-600/30 border-purple-400/50 text-purple-200',
-    text: 'text-purple-300',
+    badge: 'bg-[#2c3339]/70 text-[#e2dcd0] border-[#9c968a]/40',
+    border: 'border-[#9c968a]/40',
+    avatarBg: 'from-[#2c3339]/80 to-[#111315] border-[#c9a24d]/40 text-[#e2dcd0]',
+    text: 'text-[#e2dcd0]',
   },
 };
 
@@ -244,7 +244,7 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
   return (
     <div className="space-y-5 animate-in fade-in">
       {/* 1. LOCAL PERSISTENCE & DATA STATUS BAR */}
-      <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-950/90 border border-cyan-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="p-3.5 sm:p-4 rounded-2xl bg-[#111315] border border-[#2c3339] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 flex-wrap">
           {/* Device Storage Status Pill */}
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/50 border border-emerald-500/40 text-emerald-300 text-xs font-mono-code font-bold">
@@ -258,18 +258,18 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
 
           {/* Online / Offline Status Pill */}
           {persistenceStatus && !persistenceStatus.isOnline ? (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-300 text-xs font-mono-code font-bold">
-              <WifiOff className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#c9a24d]/15 border border-[#c9a24d]/40 text-[#e0be6f] text-xs font-mono-code font-bold">
+              <WifiOff className="w-3.5 h-3.5 text-[#c9a24d] shrink-0" />
               <span>Offline — showing saved results</span>
             </div>
           ) : persistenceStatus && persistenceStatus.pendingSyncCount > 0 ? (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 text-xs font-mono-code">
-              <RefreshCw className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#153929]/50 border border-[#789c80]/40 text-[#9ab8a0] text-xs font-mono-code">
+              <RefreshCw className="w-3.5 h-3.5 text-[#9ab8a0] shrink-0" />
               <span>Sync pending ({persistenceStatus.pendingSyncCount})</span>
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-mono-code">
-              <Wifi className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#e2dcd0] text-xs font-mono-code">
+              <Wifi className="w-3.5 h-3.5 text-[#789c80] shrink-0" />
               <span>
                 {persistenceStatus?.lastSyncedAt
                   ? `Last synced: ${new Date(persistenceStatus.lastSyncedAt).toLocaleTimeString([], {
@@ -282,8 +282,8 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
           )}
 
           {persistenceStatus?.storageWarning && (
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-950/40 border border-amber-500/40 text-amber-200 text-[11px] font-mono-code">
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#c9a24d]/15 border border-[#c9a24d]/40 text-[#e0be6f] text-[11px] font-mono-code">
+              <AlertTriangle className="w-3.5 h-3.5 text-[#c9a24d] shrink-0" />
               <span>{persistenceStatus.storageWarning}</span>
             </div>
           )}
@@ -297,9 +297,9 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
               audioFX.playClick();
               setShowScoringInfo((prev) => !prev);
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/30 text-cyan-300 text-xs font-hud font-bold transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171a1c] hover:bg-[#1f2428] border border-[#789c80]/40 text-[#9ab8a0] text-xs font-hud font-bold transition cursor-pointer"
           >
-            <Info className="w-3.5 h-3.5 text-cyan-400" />
+            <Info className="w-3.5 h-3.5 text-[#789c80]" />
             <span>SCORING RULES</span>
           </button>
 
@@ -307,10 +307,10 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
             type="button"
             onClick={handleTriggerSync}
             disabled={isSyncing || Boolean(persistenceStatus && !persistenceStatus.isOnline)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-950/50 hover:bg-cyan-900/60 border border-cyan-500/40 text-cyan-200 text-xs font-hud font-bold transition disabled:opacity-40 cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#153929]/55 hover:bg-[#1f4f39] border border-[#789c80]/40 text-[#f3efe6] text-xs font-hud font-bold transition disabled:opacity-40 cursor-pointer"
             title="Synchronize local attempts with classroom server"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin text-cyan-300' : 'text-cyan-400'}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin text-[#e0be6f]' : 'text-[#9ab8a0]'}`} />
             <span>{isSyncing ? 'SYNCING...' : 'SYNC NOW'}</span>
           </button>
 
@@ -320,10 +320,10 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
               audioFX.playClick();
               onExportBackup();
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-950/40 hover:bg-purple-900/50 border border-purple-500/40 text-purple-200 text-xs font-hud font-bold transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#c9a24d]/15 hover:bg-[#c9a24d]/25 border border-[#c9a24d]/40 text-[#e0be6f] text-xs font-hud font-bold transition cursor-pointer"
             title="Export Leaderboard & Quiz Attempts Backup (JSON)"
           >
-            <Download className="w-3.5 h-3.5 text-purple-400" />
+            <Download className="w-3.5 h-3.5 text-[#c9a24d]" />
             <span>EXPORT BACKUP</span>
           </button>
 
@@ -333,10 +333,10 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
               audioFX.playClick();
               fileInputRef.current?.click();
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-hud font-bold transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171a1c] hover:bg-[#1f2428] border border-[#2c3339] text-[#e2dcd0] text-xs font-hud font-bold transition cursor-pointer"
             title="Restore Leaderboard Backup from JSON"
           >
-            <Upload className="w-3.5 h-3.5 text-cyan-400" />
+            <Upload className="w-3.5 h-3.5 text-[#c9a24d]" />
             <span>RESTORE JSON</span>
           </button>
           <input
@@ -369,7 +369,7 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
           <button
             type="button"
             onClick={() => setBackupFeedback(null)}
-            className="text-slate-400 hover:text-white px-2"
+            className="text-[#9c968a] hover:text-[#f3efe6] px-2"
           >
             ✕
           </button>
@@ -378,31 +378,31 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
 
       {/* Scoring Formula & Anti-Duplication Explanation Panel */}
       {showScoringInfo && (
-        <div className="p-4 rounded-2xl bg-cyan-950/30 border border-cyan-500/40 space-y-2 text-xs font-sans text-slate-200 animate-in fade-in">
+        <div className="p-4 rounded-2xl bg-[#111315] border border-[#789c80]/40 space-y-2 text-xs font-sans text-[#e2dcd0] animate-in fade-in">
           <div className="flex items-center justify-between">
-            <h4 className="font-hud font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-2">
-              <Award className="w-4 h-4 text-cyan-400" />
+            <h4 className="font-hud font-bold text-[#e0be6f] uppercase tracking-wider flex items-center gap-2">
+              <Award className="w-4 h-4 text-[#c9a24d]" />
               <span>Verified Leaderboard Scoring & Fair Tie-Breaking Rules</span>
             </h4>
             <button
               type="button"
               onClick={() => setShowScoringInfo(false)}
-              className="text-slate-400 hover:text-white text-xs font-mono-code"
+              className="text-[#9c968a] hover:text-[#f3efe6] text-xs font-mono-code"
             >
               HIDE
             </button>
           </div>
-          <p className="text-slate-300 leading-relaxed">{scoringFormulaSummary}</p>
+          <p className="text-[#e2dcd0] leading-relaxed">{scoringFormulaSummary}</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1 font-mono-code text-[11px]">
-            <div className="p-2.5 rounded-xl bg-slate-950/80 border border-cyan-500/20">
-              <strong className="text-cyan-300 block mb-0.5">1. Answer-Key Verification</strong>
+            <div className="p-2.5 rounded-xl bg-[#050507] border border-[#789c80]/30">
+              <strong className="text-[#9ab8a0] block mb-0.5">1. Answer-Key Verification</strong>
               Every attempt is validated against the actual MCQ option IDs. Only completed attempts earn points (assigned or opened quizzes award 0 pts).
             </div>
-            <div className="p-2.5 rounded-xl bg-slate-950/80 border border-purple-500/20">
-              <strong className="text-purple-300 block mb-0.5">2. Duplicate Prevention</strong>
+            <div className="p-2.5 rounded-xl bg-[#050507] border border-[#c9a24d]/30">
+              <strong className="text-[#e0be6f] block mb-0.5">2. Duplicate Prevention</strong>
               Each unique (Student, Quiz) pair counts once toward cumulative totals using the best verified attempt. Repeat submissions never double-count.
             </div>
-            <div className="p-2.5 rounded-xl bg-slate-950/80 border border-emerald-500/20">
+            <div className="p-2.5 rounded-xl bg-[#050507] border border-emerald-500/25">
               <strong className="text-emerald-300 block mb-0.5">3. Fair Tie-Breakers</strong>
               Total Points → Average % → Correct Answers → Completed Quizzes → Fastest Time. Identical performance earns a shared rank.
             </div>
@@ -411,13 +411,13 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
       )}
 
       {/* 2. LEADERBOARD FILTERS BAR */}
-      <div className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-cyan-500/30 space-y-4">
+      <div className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-[#2c3339] bg-[#111315] space-y-4">
         {/* Top Row: Leaderboard Mode Tabs & Time Period Toggle */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-cyan-500/15">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#2c3339]">
           {/* 4 Primary Leaderboard Modes */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-hud font-bold text-cyan-300 uppercase tracking-wider mr-1 flex items-center gap-1">
-              <Filter className="w-3.5 h-3.5 text-cyan-400" />
+            <span className="text-xs font-hud font-bold text-[#c9a24d] uppercase tracking-wider mr-1 flex items-center gap-1">
+              <Filter className="w-3.5 h-3.5 text-[#c9a24d]" />
               <span>View:</span>
             </span>
             {(
@@ -436,8 +436,8 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                   onClick={() => handleScopeChange(tab.id)}
                   className={`px-3 py-1.5 rounded-xl font-hud text-xs font-bold border transition cursor-pointer ${
                     active
-                      ? 'bg-cyan-500 text-black border-cyan-300 shadow-[0_0_12px_rgba(0,240,255,0.35)]'
-                      : 'bg-slate-900/90 border-slate-700 text-slate-300 hover:text-white hover:border-cyan-500/40'
+                      ? 'bg-[#c9a24d] text-[#050507] border-[#e0be6f] shadow-[0_0_12px_rgba(201,162,77,0.3)]'
+                      : 'bg-[#171a1c] border-[#2c3339] text-[#e2dcd0] hover:text-[#f3efe6] hover:border-[#789c80]/50'
                   }`}
                 >
                   {tab.label}
@@ -448,18 +448,18 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
 
           {/* Time Period Filter: All Time vs Weekly */}
           <div className="flex items-center gap-2">
-            <span className="text-xs font-mono-code text-slate-400 flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-purple-400" />
+            <span className="text-xs font-mono-code text-[#9c968a] flex items-center gap-1">
+              <Calendar className="w-3.5 h-3.5 text-[#c9a24d]" />
               <span>Period:</span>
             </span>
-            <div className="flex items-center p-1 rounded-xl bg-slate-950 border border-purple-500/30">
+            <div className="flex items-center p-1 rounded-xl bg-[#050507] border border-[#2c3339]">
               <button
                 type="button"
                 onClick={() => handleTimePeriodChange('all_time')}
                 className={`px-3 py-1 rounded-lg font-hud text-xs font-bold transition cursor-pointer ${
                   filters.timePeriod === 'all_time'
-                    ? 'bg-purple-500 text-white shadow-[0_0_10px_rgba(168,85,247,0.4)]'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#1f4f39] text-[#f3efe6] shadow-md'
+                    : 'text-[#9c968a] hover:text-[#f3efe6]'
                 }`}
               >
                 ALL TIME
@@ -469,8 +469,8 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                 onClick={() => handleTimePeriodChange('weekly')}
                 className={`px-3 py-1 rounded-lg font-hud text-xs font-bold transition cursor-pointer ${
                   filters.timePeriod === 'weekly'
-                    ? 'bg-purple-500 text-white shadow-[0_0_10px_rgba(168,85,247,0.4)]'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#1f4f39] text-[#f3efe6] shadow-md'
+                    : 'text-[#9c968a] hover:text-[#f3efe6]'
                 }`}
               >
                 WEEKLY (7D)
@@ -483,8 +483,8 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
           {/* Stream Filter Pills */}
           <div className="lg:col-span-7 flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-mono-code text-slate-400 mr-1 flex items-center gap-1">
-              <Layers className="w-3.5 h-3.5 text-cyan-400" />
+            <span className="text-xs font-mono-code text-[#9c968a] mr-1 flex items-center gap-1">
+              <Layers className="w-3.5 h-3.5 text-[#789c80]" />
               <span>Stream:</span>
             </span>
             {(['ALL', 'PCM', 'PCB', 'COMMERCE', 'HUMANITIES'] as const).map((st) => {
@@ -500,8 +500,8 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                   onClick={() => handleStreamSelect(st)}
                   className={`px-3 py-1 rounded-xl font-hud text-xs font-bold border transition cursor-pointer ${
                     isSelected
-                      ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400 shadow-[0_0_10px_rgba(0,240,255,0.25)]'
-                      : 'bg-slate-950/80 border-slate-800 text-slate-400 hover:text-white hover:border-cyan-500/30'
+                      ? 'bg-[#1f4f39] text-[#f3efe6] border-[#789c80] shadow-[0_0_10px_rgba(120,156,128,0.25)]'
+                      : 'bg-[#050507] border-[#2c3339] text-[#9c968a] hover:text-[#f3efe6] hover:border-[#789c80]/40'
                   }`}
                 >
                   {st === 'ALL' ? `ALL STREAMS (${count})` : `${st} (${count})`}
@@ -512,12 +512,12 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
 
           {/* Quiz Selector Dropdown */}
           <div className="lg:col-span-5 flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-cyan-400 shrink-0" />
+            <BookOpen className="w-4 h-4 text-[#c9a24d] shrink-0" />
             <select
               aria-label="Filter Leaderboard by Quiz"
               value={filters.selectedQuizId}
               onChange={(e) => handleQuizSelect(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-cyan-500/40 text-white font-hud text-xs outline-none focus:border-cyan-400"
+              className="w-full px-3 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-[#f3efe6] font-hud text-xs outline-none focus:border-[#c9a24d]"
             >
               <option value="ALL">All Completed Quizzes (Cumulative Ranking)</option>
               {publishedQuizzes.map((q) => (
@@ -530,10 +530,10 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
         </div>
 
         {/* Summary Metrics & Show Unattempted Toggle */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-[11px] font-mono-code text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2c3339] text-[11px] font-mono-code text-[#9c968a]">
           <div className="flex items-center gap-3 flex-wrap">
             <span>
-              Ranked Scholars: <strong className="text-cyan-300">{rankedEntries.length}</strong> /{' '}
+              Ranked Scholars: <strong className="text-[#9ab8a0]">{rankedEntries.length}</strong> /{' '}
               {rankedEntries.length + unattemptedEntries.length} eligible
             </span>
             <span>•</span>
@@ -542,12 +542,12 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
             </span>
             <span>•</span>
             <span>
-              Quizzes Represented: <strong className="text-purple-300">{uniqueQuizzesCount}</strong>
+              Quizzes Represented: <strong className="text-[#e0be6f]">{uniqueQuizzesCount}</strong>
             </span>
             {DuplicateAttemptsIgnored > 0 && (
               <>
                 <span>•</span>
-                <span className="text-amber-300">
+                <span className="text-[#e0be6f]">
                   Repeat Attempts Deduplicated: {DuplicateAttemptsIgnored}
                 </span>
               </>
@@ -563,7 +563,7 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                   showUnattemptedStudents: !filters.showUnattemptedStudents,
                 });
               }}
-              className="flex items-center gap-1.5 text-cyan-300 hover:text-cyan-200 underline cursor-pointer"
+              className="flex items-center gap-1.5 text-[#e0be6f] hover:text-[#f3efe6] underline cursor-pointer"
             >
               <Users className="w-3.5 h-3.5" />
               <span>
@@ -578,7 +578,7 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
 
       {/* 3. CURRENT SELECTED STUDENT'S STANDING CARD */}
       {activeStudent && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-cyan-950/50 via-slate-950/90 to-purple-950/40 border border-cyan-400/50 shadow-[0_0_20px_rgba(0,240,255,0.12)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#153929]/55 via-[#111315] to-[#171a1c] border border-[#c9a24d]/50 shadow-[0_0_20px_rgba(201,162,77,0.12)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             {/* Avatar & Rank Badge */}
             <div className="relative">
@@ -590,7 +590,7 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                 {getInitials(activeStudent.name)}
               </div>
               {currentStudentEntry?.rank && (
-                <span className="absolute -top-2 -right-2 px-2 py-0.5 rounded-lg bg-cyan-400 text-black font-hud font-black text-[10px] shadow">
+                <span className="absolute -top-2 -right-2 px-2 py-0.5 rounded-lg bg-[#c9a24d] text-[#050507] font-hud font-black text-[10px] shadow">
                   #{currentStudentEntry.rank}
                 </span>
               )}
@@ -598,10 +598,10 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
 
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-mono-code uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 font-bold">
+                <span className="text-[10px] font-mono-code uppercase tracking-wider px-2 py-0.5 rounded bg-[#c9a24d]/20 text-[#e0be6f] border border-[#c9a24d]/40 font-bold">
                   YOUR CURRENT STANDING
                 </span>
-                <h4 className="font-hud font-bold text-base sm:text-lg text-white">
+                <h4 className="font-hud font-bold text-base sm:text-lg text-[#f3efe6]">
                   {activeStudent.name}
                 </h4>
                 <span
@@ -614,17 +614,17 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
               </div>
 
               {currentStudentEntry && currentStudentEntry.rank !== null ? (
-                <p className="text-xs font-mono-code text-slate-300 mt-1">
+                <p className="text-xs font-mono-code text-[#e2dcd0] mt-1">
                   Rank{' '}
-                  <strong className="text-cyan-300">
+                  <strong className="text-[#9ab8a0]">
                     #{currentStudentEntry.rank}
                     {currentStudentEntry.isTied ? ' (Tied)' : ''}
                   </strong>{' '}
                   • Lvl {currentStudentEntry.level} {currentStudentEntry.levelTitle} •{' '}
-                  <span className="text-amber-300 font-bold">{currentStudentEntry.totalXP} XP</span>
+                  <span className="text-[#e0be6f] font-bold">{currentStudentEntry.totalXP} XP</span>
                 </p>
               ) : (
-                <p className="text-xs font-mono-code text-slate-400 mt-1">
+                <p className="text-xs font-mono-code text-[#9c968a] mt-1">
                   {filters.streamFilter !== 'ALL' && activeStudent.stream !== filters.streamFilter
                     ? `${activeStudent.name} belongs to ${activeStudent.stream} stream (currently viewing ${filters.streamFilter} filter).`
                     : `No completed quiz attempts recorded for ${activeStudent.name} in this filter yet.`}
@@ -636,27 +636,27 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
           {/* Current Student Performance Metrics */}
           {currentStudentEntry && currentStudentEntry.rank !== null ? (
             <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full md:w-auto">
-              <div className="px-3 py-2 rounded-xl bg-slate-950/80 border border-cyan-500/30 text-center">
-                <div className="text-[10px] font-mono-code text-slate-400 uppercase">Points</div>
-                <div className="font-hud font-bold text-sm sm:text-base text-white">
+              <div className="px-3 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-center">
+                <div className="text-[10px] font-mono-code text-[#9c968a] uppercase">Points</div>
+                <div className="font-hud font-bold text-sm sm:text-base text-[#f3efe6]">
                   {currentStudentEntry.totalPoints}
                 </div>
               </div>
-              <div className="px-3 py-2 rounded-xl bg-slate-950/80 border border-cyan-500/30 text-center">
-                <div className="text-[10px] font-mono-code text-slate-400 uppercase">Quizzes</div>
-                <div className="font-hud font-bold text-sm sm:text-base text-cyan-300">
+              <div className="px-3 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-center">
+                <div className="text-[10px] font-mono-code text-[#9c968a] uppercase">Quizzes</div>
+                <div className="font-hud font-bold text-sm sm:text-base text-[#9ab8a0]">
                   {currentStudentEntry.completedQuizzes}
                 </div>
               </div>
-              <div className="px-3 py-2 rounded-xl bg-slate-950/80 border border-cyan-500/30 text-center">
-                <div className="text-[10px] font-mono-code text-slate-400 uppercase">Avg %</div>
+              <div className="px-3 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-center">
+                <div className="text-[10px] font-mono-code text-[#9c968a] uppercase">Avg %</div>
                 <div className="font-hud font-bold text-sm sm:text-base text-emerald-300">
                   {currentStudentEntry.averagePercentage}%
                 </div>
               </div>
-              <div className="px-3 py-2 rounded-xl bg-slate-950/80 border border-cyan-500/30 text-center">
-                <div className="text-[10px] font-mono-code text-slate-400 uppercase">Correct</div>
-                <div className="font-hud font-bold text-sm sm:text-base text-purple-300">
+              <div className="px-3 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-center">
+                <div className="text-[10px] font-mono-code text-[#9c968a] uppercase">Correct</div>
+                <div className="font-hud font-bold text-sm sm:text-base text-[#e0be6f]">
                   {currentStudentEntry.totalCorrectAnswers}/{currentStudentEntry.totalQuestionsAnswered}
                 </div>
               </div>
@@ -668,7 +668,7 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                 audioFX.playClick();
                 onSwitchToQuizzesTab();
               }}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-hud text-xs font-bold shadow-[0_0_15px_rgba(0,240,255,0.3)] transition cursor-pointer shrink-0"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud text-xs font-bold shadow-[0_0_15px_rgba(201,162,77,0.3)] transition cursor-pointer shrink-0"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>START QUIZ AS {activeStudent.name.toUpperCase()}</span>
@@ -679,15 +679,15 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
 
       {/* 4. EMPTY STATE WHEN NO COMPLETED QUIZ ATTEMPTS EXIST */}
       {rankedEntries.length === 0 ? (
-        <div className="p-8 sm:p-12 rounded-3xl jarvis-panel border border-cyan-500/30 text-center space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center mx-auto text-cyan-300 shadow-[0_0_25px_rgba(0,240,255,0.2)]">
+        <div className="p-8 sm:p-12 rounded-3xl jarvis-panel border border-[#2c3339] bg-[#111315] text-center space-y-4">
+          <div className="w-16 h-16 rounded-2xl bg-[#c9a24d]/15 border border-[#c9a24d]/40 flex items-center justify-center mx-auto text-[#e0be6f] shadow-[0_0_25px_rgba(201,162,77,0.18)]">
             <Trophy className="w-8 h-8" />
           </div>
           <div className="space-y-1.5 max-w-lg mx-auto">
-            <h3 className="font-hud font-bold text-lg sm:text-xl text-white">
+            <h3 className="font-hud font-bold text-lg sm:text-xl text-[#f3efe6]">
               NO VERIFIED QUIZ ATTEMPTS RECORDED YET
             </h3>
-            <p className="text-xs sm:text-sm text-slate-300 font-sans">
+            <p className="text-xs sm:text-sm text-[#e2dcd0] font-sans">
               {selectedQuizObj
                 ? `No Class 11 student has completed "${selectedQuizObj.title}" yet.`
                 : filters.streamFilter !== 'ALL'
@@ -704,7 +704,7 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                 audioFX.playClick();
                 onSwitchToQuizzesTab();
               }}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-hud text-xs font-bold shadow-[0_0_15px_rgba(0,240,255,0.35)] transition cursor-pointer"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud text-xs font-bold shadow-[0_0_15px_rgba(201,162,77,0.3)] transition cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>TAKE A QUIZ NOW</span>
@@ -723,7 +723,7 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                     timePeriod: 'all_time',
                   });
                 }}
-                className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-hud text-xs font-bold transition cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#171a1c] hover:bg-[#1f2428] border border-[#2c3339] text-[#e2dcd0] font-hud text-xs font-bold transition cursor-pointer"
               >
                 RESET FILTERS
               </button>
@@ -741,16 +741,16 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
               const stStyle = STREAM_BADGE_STYLES[entry.stream];
 
               const cardStyle = isFirst
-                ? 'bg-gradient-to-b from-amber-500/20 via-slate-950/90 to-cyan-950/40 border-amber-400/60 shadow-[0_0_25px_rgba(245,158,11,0.25)]'
+                ? 'bg-gradient-to-b from-[#c9a24d]/20 via-[#111315] to-[#050507] border-[#c9a24d]/65 shadow-[0_0_25px_rgba(201,162,77,0.22)]'
                 : isSecond
-                ? 'bg-gradient-to-b from-cyan-500/15 via-slate-950/90 to-purple-950/40 border-cyan-400/50 shadow-[0_0_20px_rgba(0,240,255,0.18)]'
-                : 'bg-gradient-to-b from-emerald-500/15 via-slate-950/90 to-slate-950 border-emerald-400/50 shadow-[0_0_18px_rgba(16,185,129,0.15)]';
+                ? 'bg-gradient-to-b from-[#789c80]/15 via-[#111315] to-[#050507] border-[#789c80]/55 shadow-[0_0_20px_rgba(120,156,128,0.16)]'
+                : 'bg-gradient-to-b from-[#1f4f39]/25 via-[#111315] to-[#050507] border-[#2d6a4f]/60 shadow-[0_0_18px_rgba(31,79,57,0.18)]';
 
               const badgeStyle = isFirst
-                ? 'bg-amber-400 text-black shadow-[0_0_15px_rgba(245,158,11,0.6)]'
+                ? 'bg-[#c9a24d] text-[#050507] shadow-[0_0_15px_rgba(201,162,77,0.45)]'
                 : isSecond
-                ? 'bg-cyan-300 text-black shadow-[0_0_12px_rgba(0,240,255,0.5)]'
-                : 'bg-emerald-400 text-black shadow-[0_0_12px_rgba(16,185,129,0.4)]';
+                ? 'bg-[#9ab8a0] text-[#050507] shadow-[0_0_12px_rgba(154,184,160,0.4)]'
+                : 'bg-[#2d6a4f] text-[#f3efe6] shadow-[0_0_12px_rgba(45,106,79,0.4)]';
 
               const placeLabel = isFirst
                 ? '1ST PLACE CHAMPION'
@@ -778,7 +778,7 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                         #{entry.rank} {entry.isTied ? '(TIED)' : ''}
                       </span>
                     </span>
-                    <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-slate-300">
+                    <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-[#e2dcd0]">
                       {placeLabel}
                     </span>
                   </div>
@@ -791,7 +791,7 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                       {getInitials(entry.studentName)}
                     </div>
                     <div className="min-w-0">
-                      <h4 className="font-hud font-bold text-lg text-white truncate">
+                      <h4 className="font-hud font-bold text-lg text-[#f3efe6] truncate">
                         {entry.studentName}
                       </h4>
                       <div className="flex items-center gap-1.5 flex-wrap mt-1">
@@ -800,7 +800,7 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                         >
                           {entry.stream}
                         </span>
-                        <span className="text-[10px] font-mono-code text-slate-400">
+                        <span className="text-[10px] font-mono-code text-[#9c968a]">
                           Lvl {entry.level}
                         </span>
                       </div>
@@ -808,28 +808,28 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                   </div>
 
                   {/* Key Metrics Grid */}
-                  <div className="grid grid-cols-2 gap-2 pt-3 border-t border-white/10 font-mono-code text-xs">
-                    <div className="p-2.5 rounded-xl bg-black/40 border border-white/10">
-                      <div className="text-[10px] text-slate-400 uppercase">Total Points</div>
-                      <div className="font-hud font-black text-base text-white mt-0.5">
-                        {entry.totalPoints} <span className="text-[10px] text-cyan-300">pts</span>
+                  <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#2c3339] font-mono-code text-xs">
+                    <div className="p-2.5 rounded-xl bg-[#050507] border border-[#2c3339]">
+                      <div className="text-[10px] text-[#9c968a] uppercase">Total Points</div>
+                      <div className="font-hud font-black text-base text-[#f3efe6] mt-0.5">
+                        {entry.totalPoints} <span className="text-[10px] text-[#c9a24d]">pts</span>
                       </div>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-black/40 border border-white/10">
-                      <div className="text-[10px] text-slate-400 uppercase">Avg Accuracy</div>
-                      <div className="font-hud font-black text-base text-cyan-300 mt-0.5">
+                    <div className="p-2.5 rounded-xl bg-[#050507] border border-[#2c3339]">
+                      <div className="text-[10px] text-[#9c968a] uppercase">Avg Accuracy</div>
+                      <div className="font-hud font-black text-base text-[#9ab8a0] mt-0.5">
                         {entry.averagePercentage}%
                       </div>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-black/40 border border-white/10">
-                      <div className="text-[10px] text-slate-400 uppercase">Completed</div>
+                    <div className="p-2.5 rounded-xl bg-[#050507] border border-[#2c3339]">
+                      <div className="text-[10px] text-[#9c968a] uppercase">Completed</div>
                       <div className="font-hud font-bold text-sm text-emerald-300 mt-0.5">
                         {entry.completedQuizzes} Quiz{entry.completedQuizzes === 1 ? '' : 'zes'}
                       </div>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-black/40 border border-white/10">
-                      <div className="text-[10px] text-slate-400 uppercase">Correct Ans</div>
-                      <div className="font-hud font-bold text-sm text-purple-300 mt-0.5">
+                    <div className="p-2.5 rounded-xl bg-[#050507] border border-[#2c3339]">
+                      <div className="text-[10px] text-[#9c968a] uppercase">Correct Ans</div>
+                      <div className="font-hud font-bold text-sm text-[#e0be6f] mt-0.5">
                         {entry.totalCorrectAnswers}/{entry.totalQuestionsAnswered}
                       </div>
                     </div>
@@ -840,11 +840,11 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
           </div>
 
           {/* 6. FULL RANKINGS TABLE */}
-          <div className="p-4 sm:p-6 rounded-2xl jarvis-panel border border-cyan-500/30 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cyan-500/20 pb-3">
+          <div className="p-4 sm:p-6 rounded-2xl jarvis-panel border border-[#2c3339] bg-[#111315] space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#2c3339] pb-3">
               <div>
-                <h3 className="font-hud font-bold text-base text-white uppercase flex items-center gap-2">
-                  <Trophy className="w-5 h-5 text-cyan-400" />
+                <h3 className="font-hud font-bold text-base text-[#f3efe6] uppercase flex items-center gap-2">
+                  <Trophy className="w-5 h-5 text-[#c9a24d]" />
                   <span>
                     {selectedQuizObj
                       ? `Quiz Standings: ${selectedQuizObj.title}`
@@ -855,13 +855,13 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                       : 'Overall Class 11 Leaderboard'}
                   </span>
                 </h3>
-                <p className="text-xs font-mono-code text-slate-400 mt-0.5">
+                <p className="text-xs font-mono-code text-[#9c968a] mt-0.5">
                   {filters.timePeriod === 'weekly'
                     ? 'Showing verified quiz completions from the last 7 days'
                     : 'Showing all-time verified quiz completions stored on this device'}
                 </p>
               </div>
-              <span className="text-xs font-mono-code text-cyan-300 bg-cyan-950/50 border border-cyan-500/30 px-3 py-1 rounded-xl">
+              <span className="text-xs font-mono-code text-[#9ab8a0] bg-[#153929]/50 border border-[#789c80]/30 px-3 py-1 rounded-xl">
                 {rankedEntries.length} Ranked Scholar{rankedEntries.length === 1 ? '' : 's'}
               </span>
             </div>
@@ -874,12 +874,12 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
 
                 const rankBadgeClass =
                   rankNum === 1
-                    ? 'bg-amber-400 text-black shadow-[0_0_12px_rgba(245,158,11,0.5)]'
+                    ? 'bg-[#c9a24d] text-[#050507] shadow-[0_0_12px_rgba(201,162,77,0.45)]'
                     : rankNum === 2
-                    ? 'bg-cyan-300 text-black shadow-[0_0_10px_rgba(0,240,255,0.4)]'
+                    ? 'bg-[#9ab8a0] text-[#050507] shadow-[0_0_10px_rgba(154,184,160,0.4)]'
                     : rankNum === 3
-                    ? 'bg-emerald-400 text-black shadow-[0_0_10px_rgba(16,185,129,0.4)]'
-                    : 'bg-slate-800 text-slate-200 border border-slate-700';
+                    ? 'bg-[#2d6a4f] text-[#f3efe6] shadow-[0_0_10px_rgba(45,106,79,0.4)]'
+                    : 'bg-[#1f2428] text-[#e2dcd0] border border-[#2c3339]';
 
                 return (
                   <div
@@ -887,8 +887,8 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                     onClick={() => onSelectStudent?.(entry.studentName)}
                     className={`p-3.5 sm:p-4 rounded-2xl border transition flex flex-col lg:flex-row lg:items-center justify-between gap-4 cursor-pointer ${
                       isCurrentStudent
-                        ? 'bg-cyan-950/40 border-cyan-400 shadow-[0_0_18px_rgba(0,240,255,0.2)]'
-                        : 'bg-slate-950/70 border-cyan-500/20 hover:border-cyan-500/40'
+                        ? 'bg-[#153929]/45 border-[#c9a24d] shadow-[0_0_18px_rgba(201,162,77,0.18)]'
+                        : 'bg-[#050507] border-[#2c3339] hover:border-[#789c80]/50'
                     }`}
                   >
                     {/* Left: Rank, Avatar, Name, Stream, Level & Badges */}
@@ -900,7 +900,7 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                           #{rankNum}
                         </span>
                         {entry.isTied && (
-                          <span className="text-[9px] font-mono-code font-bold text-amber-300 mt-0.5">
+                          <span className="text-[9px] font-mono-code font-bold text-[#e0be6f] mt-0.5">
                             TIED
                           </span>
                         )}
@@ -914,11 +914,11 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
 
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="font-hud font-bold text-sm sm:text-base text-white">
+                          <h4 className="font-hud font-bold text-sm sm:text-base text-[#f3efe6]">
                             {entry.studentName}
                           </h4>
                           {isCurrentStudent && (
-                            <span className="px-2 py-0.5 rounded bg-cyan-400 text-black font-hud font-black text-[9px] uppercase">
+                            <span className="px-2 py-0.5 rounded bg-[#c9a24d] text-[#050507] font-hud font-black text-[9px] uppercase">
                               YOU
                             </span>
                           )}
@@ -927,16 +927,16 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                           >
                             {entry.stream}
                           </span>
-                          <span className="text-[10px] font-mono-code px-2 py-0.5 rounded bg-slate-900 text-cyan-300 border border-cyan-500/25">
+                          <span className="text-[10px] font-mono-code px-2 py-0.5 rounded bg-[#171a1c] text-[#9ab8a0] border border-[#789c80]/30">
                             Lvl {entry.level} • {entry.levelTitle}
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-3 flex-wrap text-[11px] font-mono-code text-slate-400 mt-1">
+                        <div className="flex items-center gap-3 flex-wrap text-[11px] font-mono-code text-[#9c968a] mt-1">
                           <span>ID: {entry.studentId}</span>
                           <span>•</span>
-                          <span className="flex items-center gap-1 text-slate-300">
-                            <Clock className="w-3 h-3 text-cyan-400" />
+                          <span className="flex items-center gap-1 text-[#e2dcd0]">
+                            <Clock className="w-3 h-3 text-[#789c80]" />
                             <span>{entry.totalTimeSeconds}s total time</span>
                           </span>
                           {entry.earnedBadgeIds.length > 0 && (
@@ -961,30 +961,30 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                     </div>
 
                     {/* Right: Total Points, Completed Quizzes, Average %, Correct Answers, XP */}
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 lg:gap-4 items-center border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-800/80">
-                      <div className="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-center">
-                        <div className="text-[10px] font-mono-code text-slate-400 uppercase">
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 lg:gap-4 items-center border-t lg:border-t-0 pt-3 lg:pt-0 border-[#2c3339]">
+                      <div className="px-3 py-1.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-center">
+                        <div className="text-[10px] font-mono-code text-[#9c968a] uppercase">
                           Total Points
                         </div>
-                        <div className="font-hud font-extrabold text-sm sm:text-base text-white">
+                        <div className="font-hud font-extrabold text-sm sm:text-base text-[#f3efe6]">
                           {entry.totalPoints}{' '}
-                          <span className="text-[10px] font-mono-code text-slate-400">
+                          <span className="text-[10px] font-mono-code text-[#9c968a]">
                             / {entry.maxPossiblePoints}
                           </span>
                         </div>
                       </div>
 
-                      <div className="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-center">
-                        <div className="text-[10px] font-mono-code text-slate-400 uppercase">
+                      <div className="px-3 py-1.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-center">
+                        <div className="text-[10px] font-mono-code text-[#9c968a] uppercase">
                           Quizzes
                         </div>
-                        <div className="font-hud font-bold text-sm sm:text-base text-cyan-300">
+                        <div className="font-hud font-bold text-sm sm:text-base text-[#9ab8a0]">
                           {entry.completedQuizzes}
                         </div>
                       </div>
 
-                      <div className="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-center">
-                        <div className="text-[10px] font-mono-code text-slate-400 uppercase">
+                      <div className="px-3 py-1.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-center">
+                        <div className="text-[10px] font-mono-code text-[#9c968a] uppercase">
                           Average %
                         </div>
                         <div className="font-hud font-bold text-sm sm:text-base text-emerald-300">
@@ -992,23 +992,23 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                         </div>
                       </div>
 
-                      <div className="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-center">
-                        <div className="text-[10px] font-mono-code text-slate-400 uppercase">
+                      <div className="px-3 py-1.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-center">
+                        <div className="text-[10px] font-mono-code text-[#9c968a] uppercase">
                           Correct Ans
                         </div>
-                        <div className="font-hud font-bold text-sm sm:text-base text-purple-300">
+                        <div className="font-hud font-bold text-sm sm:text-base text-[#e0be6f]">
                           {entry.totalCorrectAnswers}
-                          <span className="text-[10px] text-slate-400">
+                          <span className="text-[10px] text-[#9c968a]">
                             /{entry.totalQuestionsAnswered}
                           </span>
                         </div>
                       </div>
 
-                      <div className="col-span-2 sm:col-span-1 px-3 py-1.5 rounded-xl bg-amber-950/30 border border-amber-500/30 text-center">
-                        <div className="text-[10px] font-mono-code text-amber-300/80 uppercase">
+                      <div className="col-span-2 sm:col-span-1 px-3 py-1.5 rounded-xl bg-[#c9a24d]/15 border border-[#c9a24d]/35 text-center">
+                        <div className="text-[10px] font-mono-code text-[#e0be6f] uppercase">
                           Total XP
                         </div>
-                        <div className="font-hud font-extrabold text-sm text-amber-400 flex items-center justify-center gap-1">
+                        <div className="font-hud font-extrabold text-sm text-[#e0be6f] flex items-center justify-center gap-1">
                           <Zap className="w-3.5 h-3.5 fill-current" />
                           <span>{entry.totalXP}</span>
                         </div>
@@ -1024,15 +1024,15 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
 
       {/* 7. OPTIONAL UNATTEMPTED ELIGIBLE STUDENTS SECTION (NEVER ASSIGNED FAKE RANKS OR SCORES) */}
       {filters.showUnattemptedStudents && unattemptedEntries.length > 0 && (
-        <div className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-slate-800 space-y-3">
+        <div className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-[#2c3339] bg-[#111315] space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="font-hud font-bold text-xs uppercase tracking-wider text-slate-300 flex items-center gap-2">
-              <User className="w-4 h-4 text-slate-400" />
+            <h4 className="font-hud font-bold text-xs uppercase tracking-wider text-[#e2dcd0] flex items-center gap-2">
+              <User className="w-4 h-4 text-[#9c968a]" />
               <span>
                 Eligible Class 11 Students Awaiting First Attempt ({unattemptedEntries.length})
               </span>
             </h4>
-            <span className="text-[11px] font-mono-code text-slate-400">
+            <span className="text-[11px] font-mono-code text-[#9c968a]">
               Unranked until a valid quiz is completed
             </span>
           </div>
@@ -1043,7 +1043,7 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                 <div
                   key={st.studentId}
                   onClick={() => onSelectStudent?.(st.studentName)}
-                  className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/90 hover:border-cyan-500/30 flex items-center justify-between gap-2 cursor-pointer transition"
+                  className="p-3 rounded-xl bg-[#050507] border border-[#2c3339] hover:border-[#789c80]/50 flex items-center justify-between gap-2 cursor-pointer transition"
                 >
                   <div className="flex items-center gap-2.5">
                     <div
@@ -1052,10 +1052,10 @@ export const QuizLeaderboardPanel: React.FC<QuizLeaderboardPanelProps> = ({
                       {getInitials(st.studentName)}
                     </div>
                     <div>
-                      <div className="font-hud font-bold text-xs text-slate-200">
+                      <div className="font-hud font-bold text-xs text-[#f3efe6]">
                         {st.studentName}
                       </div>
-                      <div className="text-[10px] font-mono-code text-slate-500">
+                      <div className="text-[10px] font-mono-code text-[#9c968a]">
                         No attempts yet
                       </div>
                     </div>

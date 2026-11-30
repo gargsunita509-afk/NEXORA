@@ -162,18 +162,18 @@ export const YouTubeModule: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl jarvis-panel border border-cyan-500/30">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl jarvis-panel border border-[#2c3339]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono-code text-xs font-bold uppercase">
+            <span className="px-2.5 py-0.5 rounded bg-[#1f4f39]/60 border border-[#789c80]/40 text-[#b6cfb9] font-mono-code text-xs font-bold uppercase">
               MODULE 02
             </span>
-            <span className="text-xs font-mono-code text-slate-400">CLASSROOM MEDIA HUB</span>
+            <span className="text-xs font-mono-code text-[#9c968a]">CLASSROOM MEDIA HUB</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold font-hud text-white mt-1">
+          <h2 className="text-xl sm:text-2xl font-bold font-hud text-[#f3efe6] mt-1">
             YOUTUBE LEARNING GATEWAY
           </h2>
-          <p className="text-xs sm:text-sm text-slate-300 font-sans mt-0.5">
+          <p className="text-xs sm:text-sm text-[#c9c2b6] font-sans mt-0.5">
             Direct authenticated access to official YouTube and verified Class 11 educational channels
           </p>
         </div>
@@ -182,7 +182,7 @@ export const YouTubeModule: React.FC = () => {
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={handleOpenDirectYouTube}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-hud text-xs sm:text-sm font-bold tracking-wider shadow-[0_0_20px_rgba(239,68,68,0.4)] transition"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-600 border border-red-500/40 text-[#f3efe6] font-hud text-xs sm:text-sm font-bold tracking-wider shadow-[0_6px_18px_rgba(185,28,28,0.28)] transition cursor-pointer"
           >
             <Youtube className="w-5 h-5" />
             <span>LAUNCH YOUTUBE.COM</span>
@@ -194,7 +194,7 @@ export const YouTubeModule: React.FC = () => {
               audioFX.playClick();
               setIsAddOpen(!isAddOpen);
             }}
-            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 font-hud text-xs font-bold transition"
+            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#1f2428] hover:bg-[#153929] border border-[#c9a24d]/40 text-[#e0be6f] font-hud text-xs font-bold transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>ADD VIDEO LINK</span>
@@ -206,16 +206,16 @@ export const YouTubeModule: React.FC = () => {
       {isAddOpen && (
         <form
           onSubmit={handleAddVideo}
-          className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-cyan-500/40 space-y-3 animate-in fade-in"
+          className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-[#c9a24d]/35 space-y-3 animate-in fade-in"
         >
           <div className="flex items-center justify-between">
-            <h3 className="font-hud font-bold text-sm text-cyan-300 uppercase">
+            <h3 className="font-hud font-bold text-sm text-[#e0be6f] uppercase">
               Add Verified Class 11 Learning Video / Playlist
             </h3>
             <button
               type="button"
               onClick={() => setIsAddOpen(false)}
-              className="text-slate-400 hover:text-white"
+              className="text-[#9c968a] hover:text-[#f3efe6]"
             >
               ✕
             </button>
@@ -230,7 +230,7 @@ export const YouTubeModule: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="lg:col-span-2">
-              <label className="block text-[11px] font-mono-code text-slate-300 mb-1">
+              <label className="block text-[11px] font-mono-code text-[#c9c2b6] mb-1">
                 Lecture Title
               </label>
               <input
@@ -239,12 +239,12 @@ export const YouTubeModule: React.FC = () => {
                 placeholder="e.g. NCERT Physics Chapter 4 Motion in a Plane"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-cyan-500/30 text-white text-xs outline-none"
+                className="w-full px-3 py-2 rounded-lg bg-[#111315] border border-[#2c3339] focus:border-[#c9a24d] text-[#f3efe6] placeholder:text-[#7e786e] text-xs outline-none"
               />
             </div>
 
             <div className="lg:col-span-2">
-              <label className="block text-[11px] font-mono-code text-slate-300 mb-1">
+              <label className="block text-[11px] font-mono-code text-[#c9c2b6] mb-1">
                 YouTube URL (Validated)
               </label>
               <input
@@ -253,30 +253,30 @@ export const YouTubeModule: React.FC = () => {
                 placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
                 value={newUrl}
                 onChange={(e) => setNewUrl(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-cyan-500/30 text-white text-xs font-mono-code outline-none"
+                className="w-full px-3 py-2 rounded-lg bg-[#111315] border border-[#2c3339] focus:border-[#c9a24d] text-[#f3efe6] placeholder:text-[#7e786e] text-xs font-mono-code outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-mono-code text-slate-300 mb-1">
+              <label className="block text-[11px] font-mono-code text-[#c9c2b6] mb-1">
                 Subject
               </label>
               <input
                 type="text"
                 value={newSubject}
                 onChange={(e) => setNewSubject(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-cyan-500/30 text-white text-xs outline-none"
+                className="w-full px-3 py-2 rounded-lg bg-[#111315] border border-[#2c3339] focus:border-[#c9a24d] text-[#f3efe6] text-xs outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-mono-code text-slate-300 mb-1">
+              <label className="block text-[11px] font-mono-code text-[#c9c2b6] mb-1">
                 Target Stream
               </label>
               <select
                 value={newStream}
                 onChange={(e) => setNewStream(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-cyan-500/30 text-white text-xs outline-none"
+                className="w-full px-3 py-2 rounded-lg bg-[#111315] border border-[#2c3339] focus:border-[#c9a24d] text-[#f3efe6] text-xs outline-none"
               >
                 <option value="All Streams">All Streams</option>
                 <option value="PCM">PCM</option>
@@ -289,7 +289,7 @@ export const YouTubeModule: React.FC = () => {
             <div className="sm:col-span-2 flex items-end">
               <button
                 type="submit"
-                className="w-full py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-hud text-xs font-bold transition shadow-[0_0_12px_rgba(0,240,255,0.4)]"
+                className="w-full py-2 rounded-lg bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud text-xs font-bold transition shadow-[0_4px_16px_rgba(201,162,77,0.25)] cursor-pointer"
               >
                 VERIFY & SAVE VIDEO LINK
               </button>
@@ -303,21 +303,21 @@ export const YouTubeModule: React.FC = () => {
         {videos.map((vid) => (
           <div
             key={vid.id}
-            className="p-4 sm:p-5 rounded-xl jarvis-panel border border-cyan-500/20 hover:border-cyan-400/40 transition flex flex-col justify-between group"
+            className="p-4 sm:p-5 rounded-xl jarvis-panel border border-[#2c3339] hover:border-[#c9a24d]/45 transition flex flex-col justify-between group"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
+                <span className="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded bg-[#1f2428] text-[#e0be6f] border border-[#c9a24d]/30">
                   {vid.subject} • {vid.stream}
                 </span>
 
                 <div className="flex items-center gap-1">
-                  <span className="text-[10px] text-emerald-400 font-mono-code flex items-center gap-1">
+                  <span className="text-[10px] text-[#9ab8a0] font-mono-code flex items-center gap-1">
                     <Check className="w-3 h-3" /> VERIFIED URL
                   </span>
                   <button
                     onClick={() => handleDeleteVideo(vid.id)}
-                    className="p-1 rounded text-slate-500 hover:text-red-400 ml-2"
+                    className="p-1 rounded text-[#7e786e] hover:text-red-400 ml-2 cursor-pointer"
                     title="Remove Video Link"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -325,30 +325,30 @@ export const YouTubeModule: React.FC = () => {
                 </div>
               </div>
 
-              <h3 className="font-hud font-bold text-base text-white mt-2 group-hover:text-cyan-200 transition">
+              <h3 className="font-hud font-bold text-base text-[#f3efe6] mt-2 group-hover:text-[#e0be6f] transition">
                 {vid.title}
               </h3>
 
-              <p className="text-xs text-slate-400 font-sans mt-1">
+              <p className="text-xs text-[#c9c2b6] font-sans mt-1">
                 {vid.description}
               </p>
 
-              <div className="mt-2 text-[11px] font-mono-code text-cyan-400/80 truncate">
+              <div className="mt-2 text-[11px] font-mono-code text-[#789c80] truncate">
                 {vid.url}
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-cyan-500/10 flex items-center justify-between">
+            <div className="mt-4 pt-3 border-t border-[#2c3339] flex items-center justify-between">
               <button
                 onClick={() => handleOpenVideoUrl(vid.url)}
-                className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-red-600/30 hover:bg-red-600 border border-red-500/50 text-red-200 hover:text-white text-xs font-hud font-bold transition shadow-[0_0_12px_rgba(239,68,68,0.2)]"
+                className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-red-900/35 hover:bg-red-700 border border-red-500/45 text-red-200 hover:text-white text-xs font-hud font-bold transition cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 <span>OPEN ON YOUTUBE</span>
                 <ExternalLink className="w-3 h-3 ml-0.5" />
               </button>
 
-              <span className="text-[10px] font-mono-code text-slate-500">
+              <span className="text-[10px] font-mono-code text-[#9c968a]">
                 Direct Tab Launch
               </span>
             </div>

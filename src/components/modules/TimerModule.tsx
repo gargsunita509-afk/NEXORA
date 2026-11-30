@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Timer as TimerIcon,
   Play,
   Pause,
   RotateCcw,
@@ -10,7 +9,6 @@ import {
   VolumeX,
   Flag,
   Clock,
-  Sparkles,
 } from 'lucide-react';
 import { audioFX } from '../../services/audio';
 
@@ -32,31 +30,25 @@ interface LapRecord {
 export const TimerModule: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'timer' | 'stopwatch'>('timer');
 
-  // --- COUNTDOWN TIMER STATE ---
-  const [totalTimerDurationSec, setTotalTimerDurationSec] = useState<number>(300); // 5 min default
+  const [totalTimerDurationSec, setTotalTimerDurationSec] = useState<number>(300);
   const [timerRemainingMs, setTimerRemainingMs] = useState<number>(300 * 1000);
   const [isTimerRunning, setIsTimerRunning] = useState<boolean>(false);
   const [isTimerFullScreen, setIsTimerFullScreen] = useState<boolean>(false);
 
-  // Custom duration inputs
   const [customHours, setCustomHours] = useState(0);
   const [customMinutes, setCustomMinutes] = useState(5);
   const [customSeconds, setCustomSeconds] = useState(0);
 
-  // Ref tracking for exact elapsed time calculation
   const timerEndTimestampRef = useRef<number | null>(null);
 
-  // --- STOPWATCH STATE ---
   const [isStopwatchRunning, setIsStopwatchRunning] = useState<boolean>(false);
   const [stopwatchElapsedMs, setStopwatchElapsedMs] = useState<number>(0);
   const [laps, setLaps] = useState<LapRecord[]>([]);
   const stopwatchStartRef = useRef<number | null>(null);
   const stopwatchAccumulatedRef = useRef<number>(0);
 
-  // Sound mute state
   const [isMuted, setIsMuted] = useState<boolean>(audioFX.getMuted());
 
-  // Timer Tick & Tab-Visibility Re-sync
   useEffect(() => {
     let animId: number;
 
@@ -112,7 +104,6 @@ export const TimerModule: React.FC = () => {
     };
   }, [isTimerRunning, isStopwatchRunning]);
 
-  // Timer Controls
   const startTimer = () => {
     audioFX.playClick();
     const targetEnd = Date.now() + timerRemainingMs;
@@ -165,7 +156,6 @@ export const TimerModule: React.FC = () => {
     setTimerRemainingMs(total * 1000);
   };
 
-  // Stopwatch Controls
   const startStopwatch = () => {
     audioFX.playClick();
     stopwatchStartRef.current = Date.now();
@@ -203,7 +193,6 @@ export const TimerModule: React.FC = () => {
     setLaps([newLap, ...laps]);
   };
 
-  // Formatting helpers
   const formatTimerDisplay = (ms: number) => {
     const totalSec = Math.ceil(ms / 1000);
     const h = Math.floor(totalSec / 3600);
@@ -224,37 +213,36 @@ export const TimerModule: React.FC = () => {
   };
 
   return (
-    <div className={`space-y-6 ${isTimerFullScreen ? 'fixed inset-0 z-50 bg-[#040814] p-6' : ''}`}>
+    <div className={`space-y-6 ${isTimerFullScreen ? 'fixed inset-0 z-50 bg-[#050507] p-6' : ''}`}>
       {/* Header Banner */}
       {!isTimerFullScreen && (
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl jarvis-panel border border-cyan-500/30">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl jarvis-panel border border-[#789c80]/30">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono-code text-xs font-bold uppercase">
+              <span className="px-2.5 py-0.5 rounded bg-[#153929]/90 border border-[#789c80]/40 text-[#e0be6f] font-mono-code text-xs font-bold uppercase">
                 MODULE 05
               </span>
-              <span className="text-xs font-mono-code text-slate-400">CLASSROOM CHRONOMETER</span>
+              <span className="text-xs font-mono-code text-[#9c968a]">CLASSROOM CHRONOMETER</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold font-hud text-white mt-1">
-              TIMER & SMART STOPWATCH
+            <h2 className="text-xl sm:text-2xl font-bold font-hud text-[#f3efe6] mt-1">
+              TIMER &amp; SMART STOPWATCH
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 font-sans mt-0.5">
+            <p className="text-xs sm:text-sm text-[#c9c2b6] font-sans mt-0.5">
               Elapsed delta timing • Background tab resilient • Synthetic audio chimes
             </p>
           </div>
 
-          {/* Tab Switcher & Audio Toggle */}
           <div className="flex items-center gap-2">
-            <div className="flex items-center p-1 rounded-xl bg-slate-900 border border-cyan-500/20">
+            <div className="flex items-center p-1 rounded-xl bg-[#111315] border border-[#789c80]/25">
               <button
                 onClick={() => {
                   audioFX.playClick();
                   setActiveTab('timer');
                 }}
-                className={`px-4 py-2 rounded-lg font-hud text-xs font-bold transition ${
+                className={`px-4 py-2 rounded-lg font-hud text-xs font-bold transition cursor-pointer ${
                   activeTab === 'timer'
-                    ? 'bg-cyan-500 text-black shadow-[0_0_12px_rgba(0,240,255,0.4)]'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#c9a24d] text-[#050507]'
+                    : 'text-[#9c968a] hover:text-[#f3efe6]'
                 }`}
               >
                 COUNTDOWN TIMER
@@ -264,13 +252,13 @@ export const TimerModule: React.FC = () => {
                   audioFX.playClick();
                   setActiveTab('stopwatch');
                 }}
-                className={`px-4 py-2 rounded-lg font-hud text-xs font-bold transition ${
+                className={`px-4 py-2 rounded-lg font-hud text-xs font-bold transition cursor-pointer ${
                   activeTab === 'stopwatch'
-                    ? 'bg-cyan-500 text-black shadow-[0_0_12px_rgba(0,240,255,0.4)]'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#c9a24d] text-[#050507]'
+                    : 'text-[#9c968a] hover:text-[#f3efe6]'
                 }`}
               >
-                STOPWATCH & LAPS
+                STOPWATCH &amp; LAPS
               </button>
             </div>
 
@@ -280,7 +268,7 @@ export const TimerModule: React.FC = () => {
                 setIsMuted(muted);
               }}
               title={isMuted ? 'Unmute timer alert chime' : 'Mute timer chime'}
-              className="p-2.5 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-900/40"
+              className="p-2.5 rounded-xl bg-[#171a1c] border border-[#789c80]/30 text-[#c9a24d] hover:bg-[#153929]/70 cursor-pointer"
             >
               {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
@@ -291,35 +279,29 @@ export const TimerModule: React.FC = () => {
       {/* COUNTDOWN TIMER VIEW */}
       {activeTab === 'timer' && (
         <div className="space-y-6">
-          {/* Main Huge Display Card */}
-          <div className="p-6 sm:p-12 rounded-3xl jarvis-panel border border-cyan-500/30 text-center relative overflow-hidden flex flex-col items-center justify-center">
-            {/* Ambient glowing radial circle */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-cyan-500/5 blur-3xl pointer-events-none" />
-
-            <div className="flex items-center gap-2 text-xs font-mono-code text-cyan-400 uppercase tracking-widest mb-3">
-              <Clock className="w-4 h-4 animate-pulse" />
+          <div className="p-6 sm:p-12 rounded-3xl jarvis-panel border border-[#789c80]/30 text-center relative overflow-hidden flex flex-col items-center justify-center">
+            <div className="flex items-center gap-2 text-xs font-mono-code text-[#c9a24d] uppercase tracking-widest mb-3">
+              <Clock className="w-4 h-4 text-[#789c80]" />
               <span>
                 {isTimerRunning ? 'TIMER RUNNING' : timerRemainingMs === 0 ? 'TIME EXPIRED' : 'READY'}
               </span>
             </div>
 
-            {/* Huge HUD Digital Clock readout */}
             <div
-              className={`font-mono-code font-black tracking-wider transition-all drop-shadow-[0_0_30px_rgba(0,240,255,0.4)] ${
+              className={`font-mono-code font-black tracking-wider transition-all ${
                 isTimerFullScreen
                   ? 'text-7xl sm:text-9xl md:text-[14rem]'
                   : 'text-6xl sm:text-8xl md:text-9xl'
-              } ${timerRemainingMs <= 10000 && timerRemainingMs > 0 ? 'text-amber-300 animate-pulse' : 'text-white'}`}
+              } ${timerRemainingMs <= 10000 && timerRemainingMs > 0 ? 'text-[#e0be6f]' : 'text-[#f3efe6]'}`}
             >
               {formatTimerDisplay(timerRemainingMs)}
             </div>
 
-            {/* Primary Controls */}
             <div className="flex flex-wrap items-center justify-center gap-3 mt-8">
               {!isTimerRunning ? (
                 <button
                   onClick={startTimer}
-                  className="flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black font-hud text-base font-bold shadow-[0_0_25px_rgba(0,240,255,0.5)] transition"
+                  className="flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud text-base font-bold transition cursor-pointer"
                 >
                   <Play className="w-5 h-5 fill-current" />
                   <span>START</span>
@@ -327,7 +309,7 @@ export const TimerModule: React.FC = () => {
               ) : (
                 <button
                   onClick={pauseTimer}
-                  className="flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-hud text-base font-bold shadow-[0_0_25px_rgba(245,158,11,0.5)] transition"
+                  className="flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-[#1f4f39] hover:bg-[#2d6a4f] border border-[#c9a24d]/50 text-[#f3efe6] font-hud text-base font-bold transition cursor-pointer"
                 >
                   <Pause className="w-5 h-5 fill-current" />
                   <span>PAUSE</span>
@@ -336,7 +318,7 @@ export const TimerModule: React.FC = () => {
 
               <button
                 onClick={resetTimer}
-                className="flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white font-hud text-sm font-bold transition"
+                className="flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-[#171a1c] hover:bg-[#1f2428] border border-[#2c3339] text-[#c9c2b6] hover:text-[#f3efe6] font-hud text-sm font-bold transition cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>RESET</span>
@@ -344,7 +326,7 @@ export const TimerModule: React.FC = () => {
 
               <button
                 onClick={restartTimer}
-                className="flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 font-hud text-sm font-bold transition"
+                className="flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-[#171a1c] hover:bg-[#1f2428] border border-[#789c80]/30 text-[#e0be6f] font-hud text-sm font-bold transition cursor-pointer"
               >
                 <span>RESTART</span>
               </button>
@@ -354,7 +336,7 @@ export const TimerModule: React.FC = () => {
                   audioFX.playClick();
                   setIsTimerFullScreen(!isTimerFullScreen);
                 }}
-                className="p-3.5 rounded-2xl bg-cyan-950/40 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-900/50 transition"
+                className="p-3.5 rounded-2xl bg-[#153929]/80 border border-[#789c80]/35 text-[#e0be6f] hover:bg-[#1f4f39] transition cursor-pointer"
                 title={isTimerFullScreen ? 'Exit full screen' : 'Full screen timer for classroom'}
               >
                 {isTimerFullScreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
@@ -362,12 +344,10 @@ export const TimerModule: React.FC = () => {
             </div>
           </div>
 
-          {/* Presets and Custom Inputs (Hidden during fullscreen) */}
           {!isTimerFullScreen && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Presets */}
-              <div className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-cyan-500/20">
-                <h3 className="font-hud font-bold text-sm text-cyan-300 uppercase mb-3">
+              <div className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-[#789c80]/25">
+                <h3 className="font-hud font-bold text-sm text-[#c9a24d] uppercase mb-3">
                   Classroom Presets
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -375,10 +355,10 @@ export const TimerModule: React.FC = () => {
                     <button
                       key={pr.seconds}
                       onClick={() => selectPreset(pr.seconds)}
-                      className={`p-3 rounded-xl border text-xs font-hud font-bold transition ${
+                      className={`p-3 rounded-xl border text-xs font-hud font-bold transition cursor-pointer ${
                         totalTimerDurationSec === pr.seconds
-                          ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400 shadow-[0_0_12px_rgba(0,240,255,0.2)]'
-                          : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-cyan-500/40'
+                          ? 'bg-[#153929] text-[#e0be6f] border-[#c9a24d]'
+                          : 'bg-[#171a1c]/80 border-[#2c3339] text-[#c9c2b6] hover:border-[#789c80]/50'
                       }`}
                     >
                       {pr.label}
@@ -387,17 +367,16 @@ export const TimerModule: React.FC = () => {
                 </div>
               </div>
 
-              {/* Custom Duration Input */}
               <form
                 onSubmit={applyCustomDuration}
-                className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-cyan-500/20"
+                className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-[#789c80]/25"
               >
-                <h3 className="font-hud font-bold text-sm text-cyan-300 uppercase mb-3">
+                <h3 className="font-hud font-bold text-sm text-[#c9a24d] uppercase mb-3">
                   Custom Duration
                 </h3>
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-[10px] font-mono-code text-slate-400 mb-1">
+                    <label className="block text-[10px] font-mono-code text-[#9c968a] mb-1">
                       Hours
                     </label>
                     <input
@@ -406,11 +385,11 @@ export const TimerModule: React.FC = () => {
                       max="23"
                       value={customHours}
                       onChange={(e) => setCustomHours(Number(e.target.value))}
-                      className="w-full p-2.5 rounded-lg bg-slate-900 border border-cyan-500/30 text-white text-center font-mono-code font-bold outline-none"
+                      className="w-full p-2.5 rounded-lg bg-[#171a1c] border border-[#789c80]/30 text-[#f3efe6] text-center font-mono-code font-bold outline-none focus:border-[#c9a24d]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-mono-code text-slate-400 mb-1">
+                    <label className="block text-[10px] font-mono-code text-[#9c968a] mb-1">
                       Minutes
                     </label>
                     <input
@@ -419,11 +398,11 @@ export const TimerModule: React.FC = () => {
                       max="59"
                       value={customMinutes}
                       onChange={(e) => setCustomMinutes(Number(e.target.value))}
-                      className="w-full p-2.5 rounded-lg bg-slate-900 border border-cyan-500/30 text-white text-center font-mono-code font-bold outline-none"
+                      className="w-full p-2.5 rounded-lg bg-[#171a1c] border border-[#789c80]/30 text-[#f3efe6] text-center font-mono-code font-bold outline-none focus:border-[#c9a24d]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-mono-code text-slate-400 mb-1">
+                    <label className="block text-[10px] font-mono-code text-[#9c968a] mb-1">
                       Seconds
                     </label>
                     <input
@@ -432,13 +411,13 @@ export const TimerModule: React.FC = () => {
                       max="59"
                       value={customSeconds}
                       onChange={(e) => setCustomSeconds(Number(e.target.value))}
-                      className="w-full p-2.5 rounded-lg bg-slate-900 border border-cyan-500/30 text-white text-center font-mono-code font-bold outline-none"
+                      className="w-full p-2.5 rounded-lg bg-[#171a1c] border border-[#789c80]/30 text-[#f3efe6] text-center font-mono-code font-bold outline-none focus:border-[#c9a24d]"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
-                  className="w-full mt-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-300 font-hud text-xs font-bold transition"
+                  className="w-full mt-3 py-2 rounded-xl bg-[#153929]/80 hover:bg-[#1f4f39] border border-[#789c80]/40 text-[#e0be6f] font-hud text-xs font-bold transition cursor-pointer"
                 >
                   SET CUSTOM TIME
                 </button>
@@ -451,13 +430,12 @@ export const TimerModule: React.FC = () => {
       {/* STOPWATCH VIEW */}
       {activeTab === 'stopwatch' && (
         <div className="space-y-6">
-          {/* Main Stopwatch Readout */}
-          <div className="p-8 sm:p-12 rounded-3xl jarvis-panel border border-cyan-500/30 text-center flex flex-col items-center justify-center">
-            <div className="text-xs font-mono-code text-cyan-400 uppercase tracking-widest mb-3">
-              STOPWATCH & HIGH-PRECISION LAP TIMER
+          <div className="p-8 sm:p-12 rounded-3xl jarvis-panel border border-[#789c80]/30 text-center flex flex-col items-center justify-center">
+            <div className="text-xs font-mono-code text-[#c9a24d] uppercase tracking-widest mb-3">
+              STOPWATCH &amp; HIGH-PRECISION LAP TIMER
             </div>
 
-            <div className="text-6xl sm:text-8xl md:text-9xl font-mono-code font-black text-white tracking-wider drop-shadow-[0_0_30px_rgba(0,240,255,0.4)]">
+            <div className="text-6xl sm:text-8xl md:text-9xl font-mono-code font-black text-[#f3efe6] tracking-wider">
               {formatStopwatchDisplay(stopwatchElapsedMs)}
             </div>
 
@@ -465,7 +443,7 @@ export const TimerModule: React.FC = () => {
               {!isStopwatchRunning ? (
                 <button
                   onClick={startStopwatch}
-                  className="flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black font-hud text-base font-bold shadow-[0_0_25px_rgba(0,240,255,0.5)] transition"
+                  className="flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud text-base font-bold transition cursor-pointer"
                 >
                   <Play className="w-5 h-5 fill-current" />
                   <span>START</span>
@@ -473,7 +451,7 @@ export const TimerModule: React.FC = () => {
               ) : (
                 <button
                   onClick={pauseStopwatch}
-                  className="flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-hud text-base font-bold shadow-[0_0_25px_rgba(245,158,11,0.5)] transition"
+                  className="flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-[#1f4f39] hover:bg-[#2d6a4f] border border-[#c9a24d]/50 text-[#f3efe6] font-hud text-base font-bold transition cursor-pointer"
                 >
                   <Pause className="w-5 h-5 fill-current" />
                   <span>PAUSE</span>
@@ -483,7 +461,7 @@ export const TimerModule: React.FC = () => {
               <button
                 onClick={recordLap}
                 disabled={!isStopwatchRunning}
-                className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-cyan-950/40 border border-cyan-500/40 text-cyan-300 disabled:opacity-40 font-hud text-sm font-bold transition"
+                className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#153929]/80 border border-[#789c80]/40 text-[#e0be6f] disabled:opacity-40 font-hud text-sm font-bold transition cursor-pointer"
               >
                 <Flag className="w-4 h-4" />
                 <span>LAP</span>
@@ -491,7 +469,7 @@ export const TimerModule: React.FC = () => {
 
               <button
                 onClick={resetStopwatch}
-                className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-slate-900 border border-slate-700 text-slate-300 font-hud text-sm font-bold transition"
+                className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#171a1c] border border-[#2c3339] text-[#c9c2b6] hover:text-[#f3efe6] font-hud text-sm font-bold transition cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>RESET</span>
@@ -499,25 +477,24 @@ export const TimerModule: React.FC = () => {
             </div>
           </div>
 
-          {/* Laps Record Table */}
           {laps.length > 0 && (
-            <div className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-cyan-500/20">
-              <h3 className="font-hud font-bold text-sm text-cyan-300 uppercase mb-3">
+            <div className="p-4 sm:p-5 rounded-2xl jarvis-panel border border-[#789c80]/25">
+              <h3 className="font-hud font-bold text-sm text-[#c9a24d] uppercase mb-3">
                 Recorded Laps ({laps.length})
               </h3>
               <div className="max-h-60 overflow-y-auto space-y-2">
                 {laps.map((lap) => (
                   <div
                     key={lap.lap}
-                    className="p-3 rounded-xl bg-slate-950/60 border border-cyan-500/20 flex items-center justify-between text-xs font-mono-code"
+                    className="p-3 rounded-xl bg-[#0b0d0e]/85 border border-[#789c80]/20 flex items-center justify-between text-xs font-mono-code"
                   >
-                    <span className="font-hud font-bold text-cyan-400">
+                    <span className="font-hud font-bold text-[#c9a24d]">
                       LAP #{String(lap.lap).padStart(2, '0')}
                     </span>
-                    <span className="text-slate-300">
+                    <span className="text-[#c9c2b6]">
                       Split: {formatStopwatchDisplay(lap.splitTimeMs)}
                     </span>
-                    <span className="font-bold text-white">
+                    <span className="font-bold text-[#f3efe6]">
                       Overall: {formatStopwatchDisplay(lap.overallTimeMs)}
                     </span>
                   </div>

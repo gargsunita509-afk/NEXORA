@@ -45,13 +45,13 @@ const PRESET_COLORS = [
 ];
 
 const BG_PRESETS: { id: WhiteboardBg; label: string; previewColor: string }[] = [
-  { id: 'navy', label: 'Dark Navy', previewColor: '#050a1a' },
-  { id: 'black', label: 'Pure Black', previewColor: '#000000' },
+  { id: 'navy', label: 'Graphite Dark', previewColor: '#111315' },
+  { id: 'black', label: 'Pure Black', previewColor: '#050507' },
   { id: 'white', label: 'Whiteboard', previewColor: '#ffffff' },
   { id: 'lightGrey', label: 'Light Grey', previewColor: '#f1f5f9' },
-  { id: 'grid', label: 'Square Grid', previewColor: '#081432' },
-  { id: 'dots', label: 'Dotted Grid', previewColor: '#081432' },
-  { id: 'cartesian', label: 'Cartesian Axes', previewColor: '#081432' },
+  { id: 'grid', label: 'Square Grid', previewColor: '#141918' },
+  { id: 'dots', label: 'Dotted Grid', previewColor: '#141918' },
+  { id: 'cartesian', label: 'Cartesian Axes', previewColor: '#141918' },
 ];
 
 export const SketchboardModule: React.FC = () => {
@@ -66,7 +66,7 @@ export const SketchboardModule: React.FC = () => {
   const [activeTool, setActiveTool] = useState<DrawingTool>('pen');
 
   // Separate Pen & Highlighter & Eraser Settings
-  const [penColor, setPenColor] = useState<string>('#00f0ff');
+  const [penColor, setPenColor] = useState<string>('#e0be6f');
   const [penSize, setPenSize] = useState<number>(4);
 
   const [highlighterColor, setHighlighterColor] = useState<string>('#eab308');
@@ -163,17 +163,17 @@ export const SketchboardModule: React.FC = () => {
     const height = canvas.height;
 
     // 1. Determine background color
-    let fill = '#050a1a'; // default navy
+    let fill = '#111315'; // default graphite dark
     if (customBgColor) {
       fill = customBgColor;
     } else if (bgType === 'black') {
-      fill = '#000000';
+      fill = '#050507';
     } else if (bgType === 'white') {
       fill = '#ffffff';
     } else if (bgType === 'lightGrey') {
       fill = '#f1f5f9';
     } else if (bgType === 'navy' || bgType === 'grid' || bgType === 'dots' || bgType === 'cartesian') {
-      fill = '#050a1a';
+      fill = '#111315';
     }
 
     ctx.clearRect(0, 0, width, height);
@@ -181,9 +181,9 @@ export const SketchboardModule: React.FC = () => {
     ctx.fillRect(0, 0, width, height);
 
     const isLightBg = fill === '#ffffff' || fill === '#f1f5f9';
-    const gridLineColor = isLightBg ? 'rgba(0, 0, 0, 0.1)' : 'rgba(0, 240, 255, 0.08)';
-    const dotColor = isLightBg ? 'rgba(0, 0, 0, 0.25)' : 'rgba(0, 240, 255, 0.25)';
-    const axisColor = isLightBg ? '#0284c7' : 'rgba(0, 240, 255, 0.6)';
+    const gridLineColor = isLightBg ? 'rgba(0, 0, 0, 0.1)' : 'rgba(120, 156, 128, 0.12)';
+    const dotColor = isLightBg ? 'rgba(0, 0, 0, 0.25)' : 'rgba(201, 162, 77, 0.28)';
+    const axisColor = isLightBg ? '#1f4f39' : 'rgba(201, 162, 77, 0.65)';
 
     // 2. Draw chosen pattern without deleting strokes
     if (bgType === 'grid') {
@@ -663,11 +663,11 @@ export const SketchboardModule: React.FC = () => {
   return (
     <div
       className={`flex flex-col gap-3 animate-in fade-in ${
-        isFullScreen ? 'fixed inset-0 z-50 bg-[#040814] p-3' : 'h-[calc(100vh-140px)] min-h-[620px]'
+        isFullScreen ? 'fixed inset-0 z-50 bg-[#050507] p-3' : 'h-[calc(100vh-140px)] min-h-[620px]'
       }`}
     >
       {/* Top Controls Bar: Boards List & Essential Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-2 p-2 sm:p-3 rounded-2xl jarvis-panel border border-cyan-500/30 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 p-2 sm:p-3 rounded-2xl jarvis-panel border border-[#2c3339] text-xs">
         {/* Left: Named Boards Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full sm:max-w-xl scrollbar-none">
           {boards.map((b) => (
@@ -676,8 +676,8 @@ export const SketchboardModule: React.FC = () => {
               onClick={() => handleSwitchBoard(b.id)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-hud font-bold cursor-pointer whitespace-nowrap transition ${
                 b.id === activeBoardId
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 shadow-[0_0_10px_rgba(0,240,255,0.2)]'
-                  : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
+                  ? 'bg-[#1f4f39]/60 text-[#f3efe6] border border-[#c9a24d]/50'
+                  : 'bg-[#171a1c] text-[#9c968a] hover:text-[#f3efe6] border border-[#2c3339]'
               }`}
             >
               <span>{b.name}</span>
@@ -688,7 +688,7 @@ export const SketchboardModule: React.FC = () => {
                     setRenameInput(b.name);
                     setIsRenameOpen(true);
                   }}
-                  className="p-0.5 text-slate-400 hover:text-cyan-300"
+                  className="p-0.5 text-[#9c968a] hover:text-[#e0be6f]"
                   title="Rename board"
                 >
                   <Edit3 className="w-3 h-3" />
@@ -700,7 +700,7 @@ export const SketchboardModule: React.FC = () => {
                     e.stopPropagation();
                     handleDeleteBoard(b.id);
                   }}
-                  className="p-0.5 text-slate-500 hover:text-red-400"
+                  className="p-0.5 text-[#7e786e] hover:text-red-400"
                   title="Delete board"
                 >
                   ✕
@@ -711,7 +711,7 @@ export const SketchboardModule: React.FC = () => {
 
           <button
             onClick={handleCreateBoard}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-950/40 border border-cyan-500/30 text-cyan-400 hover:text-cyan-200"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f2428] border border-[#c9a24d]/35 text-[#e0be6f] hover:bg-[#153929] cursor-pointer"
             title="Create new classroom board"
           >
             <FolderPlus className="w-3.5 h-3.5" />
@@ -721,14 +721,14 @@ export const SketchboardModule: React.FC = () => {
 
         {/* Right: Actions (Undo, Redo, Clear All, Export, Settings, Fullscreen) */}
         <div className="flex items-center gap-1.5">
-          <span className="text-[10px] font-mono-code text-slate-400 hidden md:inline mr-1">
+          <span className="text-[10px] font-mono-code text-[#9c968a] hidden md:inline mr-1">
             {saveStatus}
           </span>
 
           <button
             onClick={handleUndo}
             disabled={strokes.length === 0}
-            className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 disabled:opacity-40 hover:text-white"
+            className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-[#171a1c] border border-[#2c3339] text-[#c9c2b6] disabled:opacity-40 hover:text-[#f3efe6] cursor-pointer"
             title="Undo"
           >
             <RotateCcw className="w-4 h-4" />
@@ -737,7 +737,7 @@ export const SketchboardModule: React.FC = () => {
           <button
             onClick={handleRedo}
             disabled={redoStack.length === 0}
-            className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 disabled:opacity-40 hover:text-white"
+            className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-[#171a1c] border border-[#2c3339] text-[#c9c2b6] disabled:opacity-40 hover:text-[#f3efe6] cursor-pointer"
             title="Redo"
           >
             <RotateCw className="w-4 h-4" />
@@ -745,7 +745,7 @@ export const SketchboardModule: React.FC = () => {
 
           <button
             onClick={handleClearAll}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-950/40 border border-red-500/30 text-red-300 hover:bg-red-900/50 hover:text-white font-hud font-bold"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-950/40 border border-red-500/35 text-red-300 hover:bg-red-900/50 hover:text-white font-hud font-bold cursor-pointer"
             title="Clear all drawings on current board"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -754,10 +754,10 @@ export const SketchboardModule: React.FC = () => {
 
           <button
             onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg border font-hud font-bold transition ${
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg border font-hud font-bold transition cursor-pointer ${
               isSettingsOpen
-                ? 'bg-cyan-500 text-black border-cyan-400 shadow-[0_0_10px_rgba(0,240,255,0.4)]'
-                : 'bg-slate-900 border-slate-700 text-cyan-300 hover:border-cyan-500/40'
+                ? 'bg-[#c9a24d] text-[#050507] border-[#e0be6f]'
+                : 'bg-[#171a1c] border-[#2c3339] text-[#e0be6f] hover:border-[#c9a24d]/45'
             }`}
             title="Tool & Canvas Settings"
           >
@@ -767,7 +767,7 @@ export const SketchboardModule: React.FC = () => {
 
           <button
             onClick={handleExportPNG}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 hover:bg-cyan-500/30 font-hud font-bold"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f4f39]/60 border border-[#789c80]/45 text-[#b6cfb9] hover:bg-[#1f4f39] font-hud font-bold cursor-pointer"
             title="Export high-resolution PNG"
           >
             <Download className="w-3.5 h-3.5" />
@@ -779,7 +779,7 @@ export const SketchboardModule: React.FC = () => {
               audioFX.playClick();
               setIsFullScreen(!isFullScreen);
             }}
-            className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white"
+            className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-[#171a1c] border border-[#2c3339] text-[#c9c2b6] hover:text-[#f3efe6] cursor-pointer"
             title={isFullScreen ? 'Exit Full Screen' : 'Full Screen Whiteboard'}
           >
             {isFullScreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -790,7 +790,7 @@ export const SketchboardModule: React.FC = () => {
       {/* Main Workspace (Tools Palette on Left + Canvas + Settings Drawer) */}
       <div className="flex-1 flex flex-col md:flex-row gap-2 relative min-h-0">
         {/* Left Toolbar: Drawing Tools & Shapes */}
-        <div className="flex md:flex-col items-center gap-1.5 p-2 rounded-2xl jarvis-panel border border-cyan-500/30 overflow-x-auto md:overflow-y-auto max-h-full shrink-0">
+        <div className="flex md:flex-col items-center gap-1.5 p-2 rounded-2xl jarvis-panel border border-[#2c3339] overflow-x-auto md:overflow-y-auto max-h-full shrink-0">
           {/* Freehand Tools */}
           {[
             { id: 'pen' as DrawingTool, label: 'Pen', icon: PenTool },
@@ -810,10 +810,10 @@ export const SketchboardModule: React.FC = () => {
                   setActiveTool(tool.id);
                 }}
                 title={tool.label}
-                className={`p-2.5 rounded-xl transition ${
+                className={`p-2.5 rounded-xl transition cursor-pointer ${
                   isSel
-                    ? 'bg-cyan-500 text-black shadow-[0_0_12px_rgba(0,240,255,0.6)] font-bold'
-                    : 'text-slate-400 hover:text-cyan-300 hover:bg-slate-900/60'
+                    ? 'bg-[#c9a24d] text-[#050507] font-bold shadow-[0_0_12px_rgba(201,162,77,0.35)]'
+                    : 'text-[#9c968a] hover:text-[#e0be6f] hover:bg-[#1f2428]'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -821,7 +821,7 @@ export const SketchboardModule: React.FC = () => {
             );
           })}
 
-          <div className="w-px h-5 md:w-5 md:h-px bg-cyan-500/20 my-0.5" />
+          <div className="w-px h-5 md:w-5 md:h-px bg-[#2c3339] my-0.5" />
 
           {/* Shapes Tools */}
           {[
@@ -844,10 +844,10 @@ export const SketchboardModule: React.FC = () => {
                   setActiveTool(shape.id);
                 }}
                 title={shape.label}
-                className={`p-2.5 rounded-xl transition ${
+                className={`p-2.5 rounded-xl transition cursor-pointer ${
                   isSel
-                    ? 'bg-cyan-500 text-black shadow-[0_0_12px_rgba(0,240,255,0.6)] font-bold'
-                    : 'text-slate-400 hover:text-cyan-300 hover:bg-slate-900/60'
+                    ? 'bg-[#c9a24d] text-[#050507] font-bold shadow-[0_0_12px_rgba(201,162,77,0.35)]'
+                    : 'text-[#9c968a] hover:text-[#e0be6f] hover:bg-[#1f2428]'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -859,7 +859,7 @@ export const SketchboardModule: React.FC = () => {
         {/* Canvas Workspace Area */}
         <div
           ref={containerRef}
-          className="flex-1 relative rounded-2xl overflow-hidden border border-cyan-500/40 shadow-inner bg-[#050a1a]"
+          className="flex-1 relative rounded-2xl overflow-hidden border border-[#c9a24d]/35 shadow-inner bg-[#111315]"
           style={{ touchAction: 'none' }}
         >
           <canvas
@@ -875,7 +875,7 @@ export const SketchboardModule: React.FC = () => {
           {/* In-place Text Insertion Dialog */}
           {textInputPos && (
             <div
-              className="absolute z-20 bg-slate-950/95 border border-cyan-400 p-2.5 rounded-xl shadow-2xl flex items-center gap-2"
+              className="absolute z-20 bg-[#111315]/95 border border-[#c9a24d] p-2.5 rounded-xl shadow-2xl flex items-center gap-2"
               style={{
                 left: Math.min(window.innerWidth - 320, Math.max(10, textInputPos.x)),
                 top: Math.max(10, textInputPos.y - 45),
@@ -891,17 +891,17 @@ export const SketchboardModule: React.FC = () => {
                   if (e.key === 'Escape') setTextInputPos(null);
                 }}
                 placeholder="Type text & hit Enter..."
-                className="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white font-sans text-sm border border-cyan-500/30 outline-none w-48"
+                className="px-2.5 py-1.5 rounded-lg bg-[#171a1c] text-[#f3efe6] font-sans text-sm border border-[#2c3339] focus:border-[#c9a24d] outline-none w-48"
               />
               <button
                 onClick={handleCommitText}
-                className="px-2.5 py-1.5 rounded-lg bg-cyan-500 text-black font-bold text-xs"
+                className="px-2.5 py-1.5 rounded-lg bg-[#c9a24d] text-[#050507] font-bold text-xs cursor-pointer"
               >
                 Place
               </button>
               <button
                 onClick={() => setTextInputPos(null)}
-                className="text-slate-400 hover:text-white px-1"
+                className="text-[#9c968a] hover:text-[#f3efe6] px-1"
               >
                 ✕
               </button>
@@ -909,7 +909,7 @@ export const SketchboardModule: React.FC = () => {
           )}
 
           {/* Quick Color & Size Floating Bar at Bottom */}
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex flex-wrap items-center justify-center gap-2 px-3 py-2 rounded-2xl bg-slate-950/90 border border-cyan-500/40 backdrop-blur-md shadow-2xl">
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex flex-wrap items-center justify-center gap-2 px-3 py-2 rounded-2xl bg-[#111315]/95 border border-[#c9a24d]/40 backdrop-blur-md shadow-2xl">
             {/* Color Presets */}
             <div className="flex items-center gap-1.5">
               {PRESET_COLORS.map((p) => {
@@ -926,8 +926,8 @@ export const SketchboardModule: React.FC = () => {
                         setPenColor(p.color);
                       }
                     }}
-                    className={`w-5 h-5 rounded-full transition-transform border ${p.border} ${
-                      isSelected ? 'scale-125 ring-2 ring-cyan-400 ring-offset-1 ring-offset-black' : 'hover:scale-110'
+                    className={`w-5 h-5 rounded-full transition-transform border ${p.border} cursor-pointer ${
+                      isSelected ? 'scale-125 ring-2 ring-[#e0be6f] ring-offset-1 ring-offset-[#050507]' : 'hover:scale-110'
                     }`}
                     style={{ backgroundColor: p.color }}
                     title={p.label}
@@ -937,10 +937,10 @@ export const SketchboardModule: React.FC = () => {
 
               {/* Custom Color Picker */}
               <label
-                className="w-5 h-5 rounded-full border border-slate-600 flex items-center justify-center cursor-pointer hover:border-cyan-400"
+                className="w-5 h-5 rounded-full border border-[#374047] flex items-center justify-center cursor-pointer hover:border-[#c9a24d]"
                 title="Custom Color"
               >
-                <Palette className="w-3 h-3 text-slate-300" />
+                <Palette className="w-3 h-3 text-[#c9c2b6]" />
                 <input
                   type="color"
                   value={activeTool === 'highlighter' ? highlighterColor : penColor}
@@ -956,11 +956,11 @@ export const SketchboardModule: React.FC = () => {
               </label>
             </div>
 
-            <div className="w-px h-5 bg-slate-700 mx-1" />
+            <div className="w-px h-5 bg-[#2c3339] mx-1" />
 
             {/* Thickness / Size Quick Selector */}
-            <div className="flex items-center gap-1 text-[11px] font-mono-code text-cyan-300">
-              <span className="text-slate-400">Size:</span>
+            <div className="flex items-center gap-1 text-[11px] font-mono-code text-[#e0be6f]">
+              <span className="text-[#9c968a]">Size:</span>
               <strong className="w-6 text-center">
                 {activeTool === 'highlighter'
                   ? `${highlighterSize}px`
@@ -974,17 +974,17 @@ export const SketchboardModule: React.FC = () => {
 
         {/* Slide-out Tool & Canvas Settings Drawer */}
         {isSettingsOpen && (
-          <div className="w-full md:w-72 p-4 rounded-2xl jarvis-panel border border-cyan-500/40 shrink-0 space-y-4 overflow-y-auto max-h-full animate-in slide-in-from-right-4">
-            <div className="flex items-center justify-between pb-2 border-b border-cyan-500/20">
+          <div className="w-full md:w-72 p-4 rounded-2xl jarvis-panel border border-[#c9a24d]/40 shrink-0 space-y-4 overflow-y-auto max-h-full animate-in slide-in-from-right-4">
+            <div className="flex items-center justify-between pb-2 border-b border-[#2c3339]">
               <div className="flex items-center gap-2">
-                <Settings2 className="w-4 h-4 text-cyan-400" />
-                <h4 className="font-hud font-bold text-xs text-white uppercase">
+                <Settings2 className="w-4 h-4 text-[#c9a24d]" />
+                <h4 className="font-hud font-bold text-xs text-[#f3efe6] uppercase">
                   Whiteboard Settings
                 </h4>
               </div>
               <button
                 onClick={() => setIsSettingsOpen(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#9c968a] hover:text-[#f3efe6]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -993,8 +993,8 @@ export const SketchboardModule: React.FC = () => {
             {/* Pen Thickness Slider */}
             <div>
               <div className="flex items-center justify-between text-xs font-mono-code mb-1">
-                <span className="text-slate-300">Pen Thickness</span>
-                <span className="text-cyan-400 font-bold">{penSize}px</span>
+                <span className="text-[#c9c2b6]">Pen Thickness</span>
+                <span className="text-[#e0be6f] font-bold">{penSize}px</span>
               </div>
               <input
                 type="range"
@@ -1002,15 +1002,15 @@ export const SketchboardModule: React.FC = () => {
                 max="36"
                 value={penSize}
                 onChange={(e) => setPenSize(Number(e.target.value))}
-                className="w-full accent-cyan-400 cursor-pointer"
+                className="w-full accent-[#c9a24d] cursor-pointer"
               />
             </div>
 
             {/* Highlighter Thickness & Opacity */}
-            <div className="pt-2 border-t border-cyan-500/10 space-y-2">
+            <div className="pt-2 border-t border-[#2c3339] space-y-2">
               <div className="flex items-center justify-between text-xs font-mono-code mb-1">
-                <span className="text-slate-300">Highlighter Width</span>
-                <span className="text-amber-400 font-bold">{highlighterSize}px</span>
+                <span className="text-[#c9c2b6]">Highlighter Width</span>
+                <span className="text-[#e0be6f] font-bold">{highlighterSize}px</span>
               </div>
               <input
                 type="range"
@@ -1018,12 +1018,12 @@ export const SketchboardModule: React.FC = () => {
                 max="60"
                 value={highlighterSize}
                 onChange={(e) => setHighlighterSize(Number(e.target.value))}
-                className="w-full accent-amber-400 cursor-pointer"
+                className="w-full accent-[#c9a24d] cursor-pointer"
               />
 
               <div className="flex items-center justify-between text-xs font-mono-code mb-1">
-                <span className="text-slate-300">Highlighter Opacity</span>
-                <span className="text-amber-400 font-bold">{Math.round(highlighterOpacity * 100)}%</span>
+                <span className="text-[#c9c2b6]">Highlighter Opacity</span>
+                <span className="text-[#e0be6f] font-bold">{Math.round(highlighterOpacity * 100)}%</span>
               </div>
               <input
                 type="range"
@@ -1032,15 +1032,15 @@ export const SketchboardModule: React.FC = () => {
                 step="0.05"
                 value={highlighterOpacity}
                 onChange={(e) => setHighlighterOpacity(Number(e.target.value))}
-                className="w-full accent-amber-400 cursor-pointer"
+                className="w-full accent-[#c9a24d] cursor-pointer"
               />
             </div>
 
             {/* Eraser Width */}
-            <div className="pt-2 border-t border-cyan-500/10">
+            <div className="pt-2 border-t border-[#2c3339]">
               <div className="flex items-center justify-between text-xs font-mono-code mb-1">
-                <span className="text-slate-300">Eraser Size</span>
-                <span className="text-cyan-400 font-bold">{eraserSize}px</span>
+                <span className="text-[#c9c2b6]">Eraser Size</span>
+                <span className="text-[#9ab8a0] font-bold">{eraserSize}px</span>
               </div>
               <input
                 type="range"
@@ -1048,15 +1048,15 @@ export const SketchboardModule: React.FC = () => {
                 max="80"
                 value={eraserSize}
                 onChange={(e) => setEraserSize(Number(e.target.value))}
-                className="w-full accent-cyan-400 cursor-pointer"
+                className="w-full accent-[#789c80] cursor-pointer"
               />
             </div>
 
             {/* Polygon Sides (When polygon tool selected or configured) */}
-            <div className="pt-2 border-t border-cyan-500/10">
+            <div className="pt-2 border-t border-[#2c3339]">
               <div className="flex items-center justify-between text-xs font-mono-code mb-1">
-                <span className="text-slate-300">Polygon Sides</span>
-                <span className="text-purple-400 font-bold">{polygonSides} sides</span>
+                <span className="text-[#c9c2b6]">Polygon Sides</span>
+                <span className="text-[#b6cfb9] font-bold">{polygonSides} sides</span>
               </div>
               <input
                 type="range"
@@ -1064,13 +1064,13 @@ export const SketchboardModule: React.FC = () => {
                 max="10"
                 value={polygonSides}
                 onChange={(e) => setPolygonSides(Number(e.target.value))}
-                className="w-full accent-purple-400 cursor-pointer"
+                className="w-full accent-[#789c80] cursor-pointer"
               />
             </div>
 
             {/* Canvas Background Settings */}
-            <div className="pt-2 border-t border-cyan-500/10 space-y-2">
-              <span className="block text-xs font-mono-code text-cyan-300 uppercase font-bold">
+            <div className="pt-2 border-t border-[#2c3339] space-y-2">
+              <span className="block text-xs font-mono-code text-[#e0be6f] uppercase font-bold">
                 Canvas Background
               </span>
 
@@ -1083,14 +1083,14 @@ export const SketchboardModule: React.FC = () => {
                       setBgType(bg.id);
                       setCustomBgColor('');
                     }}
-                    className={`p-2 rounded-lg border text-[11px] font-mono-code text-left flex items-center gap-1.5 transition ${
+                    className={`p-2 rounded-lg border text-[11px] font-mono-code text-left flex items-center gap-1.5 transition cursor-pointer ${
                       bgType === bg.id && !customBgColor
-                        ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400 font-bold'
-                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                        ? 'bg-[#1f4f39]/60 text-[#f3efe6] border-[#c9a24d] font-bold'
+                        : 'bg-[#171a1c] border-[#2c3339] text-[#9c968a] hover:text-[#f3efe6]'
                     }`}
                   >
                     <span
-                      className="w-3.5 h-3.5 rounded-full border border-slate-600 shrink-0"
+                      className="w-3.5 h-3.5 rounded-full border border-[#374047] shrink-0"
                       style={{ backgroundColor: bg.previewColor }}
                     />
                     <span className="truncate">{bg.label}</span>
@@ -1100,12 +1100,12 @@ export const SketchboardModule: React.FC = () => {
 
               {/* Custom BG Color picker */}
               <div className="flex items-center justify-between pt-1 text-xs font-mono-code">
-                <span className="text-slate-400">Custom BG Color:</span>
+                <span className="text-[#9c968a]">Custom BG Color:</span>
                 <input
                   type="color"
-                  value={customBgColor || '#050a1a'}
+                  value={customBgColor || '#111315'}
                   onChange={(e) => setCustomBgColor(e.target.value)}
-                  className="w-7 h-7 rounded border border-slate-700 cursor-pointer bg-transparent"
+                  className="w-7 h-7 rounded border border-[#2c3339] cursor-pointer bg-transparent"
                 />
               </div>
             </div>
@@ -1116,8 +1116,8 @@ export const SketchboardModule: React.FC = () => {
       {/* Rename Board Modal */}
       {isRenameOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-sm rounded-2xl jarvis-panel border border-cyan-500/40 p-5 space-y-3 shadow-2xl">
-            <h4 className="font-hud font-bold text-sm text-white uppercase">
+          <div className="w-full max-w-sm rounded-2xl jarvis-panel border border-[#c9a24d]/40 p-5 space-y-3 shadow-2xl">
+            <h4 className="font-hud font-bold text-sm text-[#f3efe6] uppercase">
               Rename Whiteboard
             </h4>
             <input
@@ -1129,18 +1129,18 @@ export const SketchboardModule: React.FC = () => {
                 if (e.key === 'Enter') handleRenameBoard();
                 if (e.key === 'Escape') setIsRenameOpen(false);
               }}
-              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-white text-xs outline-none focus:border-cyan-400"
+              className="w-full px-3 py-2 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#f3efe6] text-xs outline-none focus:border-[#c9a24d]"
             />
             <div className="flex justify-end gap-2 pt-2">
               <button
                 onClick={() => setIsRenameOpen(false)}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs"
+                className="px-3 py-1.5 rounded-lg bg-[#1f2428] text-[#c9c2b6] text-xs cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleRenameBoard}
-                className="px-4 py-1.5 rounded-lg bg-cyan-500 text-black font-bold text-xs"
+                className="px-4 py-1.5 rounded-lg bg-[#c9a24d] text-[#050507] font-bold text-xs cursor-pointer"
               >
                 Save
               </button>

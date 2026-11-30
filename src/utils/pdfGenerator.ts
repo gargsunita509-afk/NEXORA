@@ -3,7 +3,8 @@ import type { Quiz, QuizQuestion } from '../types/index.ts';
 import {
   type TimetableVersion,
   getActiveTimetableVersion,
-  getActiveClassInCharge,
+  getActiveTimetableMetadata,
+  normalizeTimetableVersion,
 } from '../data/initialTimetable.ts';
 import { resolveApiUrl } from '../services/updateService.ts';
 import { apkAwareFetch } from '../services/apkApiBridge.ts';
@@ -26,7 +27,7 @@ export interface BuiltPdfDocument {
   byteLength: number;
   uint8: Uint8Array;
   base64: string;
-  docKind?: 'timetable' | 'timetable_old' | 'question_paper';
+  docKind?: 'timetable' | 'timetable_old' | 'timetable_winter' | 'timetable_summer' | 'question_paper';
   quizSpec?: Quiz;
   includeAnswerKey?: boolean;
 }
@@ -461,7 +462,7 @@ export function isAndroidApkEnvironment(): boolean {
 function finalizeBuiltPdf(
   doc: jsPDF,
   filename: string,
-  meta?: { docKind?: 'timetable' | 'timetable_old' | 'question_paper'; quizSpec?: Quiz; includeAnswerKey?: boolean }
+  meta?: { docKind?: BuiltPdfDocument['docKind']; quizSpec?: Quiz; includeAnswerKey?: boolean }
 ): BuiltPdfDocument {
   const cleanFilename = sanitizePdfFilename(filename);
   const pageCount = doc.getNumberOfPages();
@@ -639,7 +640,7 @@ export async function saveBuiltPdfDocument(
 
       let fullDownloadUrl = resolveApiUrl(data.downloadPath);
       if (data.embedded) {
-        if (docKind === 'timetable' || docKind === 'timetable_old') {
+        if (docKind === 'timetable' || docKind === 'timetable_old' || docKind === 'timetable_winter' || docKind === 'timetable_summer') {
           fullDownloadUrl += `${fullDownloadUrl.includes('?') ? '&' : '?'}spec=${docKind}`;
         } else if (quizSpec) {
           const compactSpec = encodeCompactQuizSpec(quizSpec, includeAnswerKey);
@@ -795,10 +796,11 @@ function downloadDocumentSync(built: BuiltPdfDocument): PdfGenerationResult {
  * Stage 1 for Timetable: Builds and validates the 1-page A4 landscape Timetable PDF
  * for whichever timetable version ('current' or 'old') is selected.
  */
-export function buildTimetablePdfDocument(version?: TimetableVersion): BuiltPdfDocument {
-  const activeVersion: TimetableVersion = version || getActiveTimetableVersion();
-  const isOld = activeVersion === 'old';
-  const activeInCharge = getActiveClassInCharge(activeVersion);
+export function buildTimetablePdfDocument(version?: TimetableVersion | 'current' | 'old'): BuiltPdfDocument {
+  const activeVersion = normalizeTimetableVersion(version || getActiveTimetableVersion());
+  const isSummer = activeVersion === 'summer';
+  const meta = getActiveTimetableMetadata(activeVersion);
+  const activeInCharge = meta.inCharge;
 
   const doc = new jsPDF({
     orientation: 'landscape',
@@ -812,26 +814,28 @@ export function buildTimetablePdfDocument(version?: TimetableVersion): BuiltPdfD
   const usableWidth = pageWidth - marginX * 2; // 277 mm
 
   // Header Section
-  doc.setFillColor(15, 23, 42); // slate-900
+  doc.setFillColor(17, 19, 21); // Graphite black
   doc.rect(marginX, 7, usableWidth, 12, 'F');
 
-  doc.setTextColor(255, 255, 255);
+  doc.setTextColor(243, 239, 230); // Ivory
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
   doc.text('THE ABHINAV SCHOOL — CLASS 11TH OFFICIAL TIMETABLE', marginX + 3, 12);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
-  doc.setTextColor(203, 213, 225); // slate-300
+  doc.setTextColor(201, 194, 182);
   doc.text(
-    `Class In-Charge: ${activeInCharge}   |   Academic Session: 2026–2027   |   Schedule: Monday to Saturday`,
+    `Class In-Charge: ${activeInCharge}   |   Academic Session: 2026–2027   |   Hours: ${meta.hoursLabel}   |   Monday to Saturday`,
     marginX + 3,
     16.5
   );
 
   doc.setFont('helvetica', 'bold');
-  doc.text(isOld ? 'OLD TIMETABLE' : 'CURRENT TIMETABLE', pageWidth - marginX - 3, 12, { align: 'right' });
+  doc.setTextColor(224, 190, 111); // Warm Gold
+  doc.text(meta.label, pageWidth - marginX - 3, 12, { align: 'right' });
   doc.setFont('helvetica', 'normal');
+  doc.setTextColor(201, 194, 182);
   doc.text(`Official Institutional Copy`, pageWidth - marginX - 3, 16.5, { align: 'right' });
 
   // Column definitions (Total = 277 mm)
@@ -855,7 +859,7 @@ export function buildTimetablePdfDocument(version?: TimetableVersion): BuiltPdfD
 
   // Table Header Row
   const headerHeight = 6.5;
-  doc.setFillColor(226, 232, 240); // slate-200
+  doc.setFillColor(226, 232, 240);
   doc.rect(marginX, curY, usableWidth, headerHeight, 'F');
   doc.setDrawColor(51, 65, 85);
   doc.setLineWidth(0.3);
@@ -952,7 +956,7 @@ export function buildTimetablePdfDocument(version?: TimetableVersion): BuiltPdfD
       data: { subject: string; teacher?: string; secondLine?: string }
     ) => {
       const isFree = data.subject.toLowerCase().includes('free');
-      const hasTeacher = Boolean(!isFree && data.teacher && data.teacher !== '—');
+      const hasTeacher = Boolean(!isFree && data.teacher && data.teacher.trim() !== '' && data.teacher !== '—');
       if (isFree) {
         doc.setFillColor(241, 245, 249);
         doc.rect(x + 0.2, curY + 0.2, width - 0.4, rowH - 0.4, 'F');
@@ -990,145 +994,55 @@ export function buildTimetablePdfDocument(version?: TimetableVersion): BuiltPdfD
     curY += rowH;
   };
 
-  // Helper to draw dual matrix split row (Old Timetable First Lecture & Fifth Lecture)
-  const drawDualMatrixRow = (
-    title: string,
-    time: string,
-    monWed: { pcm: string; pcb: string; hum: string; comm: string; pcmT?: string; pcbT?: string; humT?: string; commT?: string },
-    thuSat: { pcm: string; pcb: string; hum: string; comm: string; pcmT?: string; pcbT?: string; humT?: string; commT?: string },
-    rowH: number
-  ) => {
-    doc.setFillColor(255, 255, 255);
-    doc.rect(marginX, curY, usableWidth, rowH, 'F');
-    doc.setFillColor(248, 250, 252);
-    doc.rect(colX.timing, curY, colW.timing, rowH, 'F');
+  if (!isSummer) {
+    // --- WINTER TIMETABLE LECTURES (DEFAULT) ---
+    drawSpanningRow(
+      'School Entry Time',
+      '8:00 AM – 8:20 AM',
+      'Campus Gates Open, Student Entry, Arrival Verification & Settling In (All Streams)',
+      9.5,
+      [248, 250, 252]
+    );
 
-    doc.setDrawColor(71, 85, 105);
-    doc.setLineWidth(0.2);
-    doc.rect(marginX, curY, usableWidth, rowH, 'S');
-    doc.line(colX.pcm, curY, colX.pcm, curY + rowH);
-    doc.line(colX.pcb, curY, colX.pcb, curY + rowH);
-    doc.line(colX.humanities, curY, colX.humanities, curY + rowH);
-    doc.line(colX.commerce, curY, colX.commerce, curY + rowH);
+    drawSpanningRow(
+      'Zero Lecture',
+      '8:20 AM – 8:30 AM',
+      `Class Meeting, Attendance & Morning Announcements — ${activeInCharge} (All Streams)`,
+      9,
+      [241, 245, 249]
+    );
 
-    doc.setTextColor(15, 23, 42);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7.5);
-    doc.text(title, colX.timing + 2, curY + 3.8);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(6.8);
-    doc.setTextColor(71, 85, 105);
-    doc.text(time, colX.timing + 2, curY + 7.5);
-    doc.setFontSize(6);
-    doc.setTextColor(14, 116, 144);
-    doc.text('2-Group Matrix', colX.timing + 2, curY + 11);
+    drawSpanningRow(
+      'Morning Prayer',
+      '8:30 AM – 9:00 AM',
+      'Morning Assembly, School Prayer, Pledge, Thought for the Day & National Anthem (All Streams)',
+      9.5,
+      [248, 250, 252]
+    );
 
-    const halfH = rowH / 2;
-    doc.setDrawColor(203, 213, 225);
-    doc.line(colX.pcm, curY + halfH, marginX + usableWidth, curY + halfH);
-
-    const renderDualCell = (
-      x: number,
-      width: number,
-      mwSubj: string,
-      mwTeacher: string,
-      tsSubj: string,
-      tsTeacher: string
-    ) => {
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(6.8);
-      doc.setTextColor(15, 23, 42);
-      doc.text(`[M-W] ${mwSubj}`, x + width / 2, curY + 3.2, { align: 'center' });
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(6);
-      doc.setTextColor(71, 85, 105);
-      doc.text(mwTeacher, x + width / 2, curY + 6.4, { align: 'center' });
-
-      const isFree = tsSubj.toLowerCase().includes('free');
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(6.8);
-      doc.setTextColor(isFree ? 100 : 15, isFree ? 116 : 23, isFree ? 139 : 42);
-      doc.text(`[Th-S] ${tsSubj}`, x + width / 2, curY + halfH + 3.2, { align: 'center' });
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(6);
-      doc.setTextColor(71, 85, 105);
-      doc.text(tsTeacher, x + width / 2, curY + halfH + 6.4, { align: 'center' });
-    };
-
-    renderDualCell(colX.pcm, colW.pcm, monWed.pcm, monWed.pcmT || '', thuSat.pcm, thuSat.pcmT || '');
-    renderDualCell(colX.pcb, colW.pcb, monWed.pcb, monWed.pcbT || '', thuSat.pcb, thuSat.pcbT || '');
-    renderDualCell(colX.humanities, colW.humanities, monWed.hum, monWed.humT || '', thuSat.hum, thuSat.humT || '');
-    renderDualCell(colX.commerce, colW.commerce, monWed.comm, monWed.commT || '', thuSat.comm, thuSat.commT || '');
-
-    curY += rowH;
-  };
-
-  // --- COMMON MORNING ROWS ---
-  drawSpanningRow(
-    'School Entry Time',
-    '7:30 AM – 8:00 AM',
-    'Campus Gates Open, Student Entry, Arrival Verification & Settling In (All Streams)',
-    9.5,
-    [248, 250, 252]
-  );
-
-  drawSpanningRow(
-    'Morning Prayer',
-    '8:00 AM – 8:20 AM',
-    'Morning Assembly, School Prayer, Pledge, Thought for the Day & National Anthem (All Streams)',
-    9.5,
-    [248, 250, 252]
-  );
-
-  drawSpanningRow(
-    'Zero Lecture',
-    '8:20 AM – 8:30 AM',
-    `Class Meeting, Attendance & Morning Announcements — ${activeInCharge} (All Streams)`,
-    9,
-    [241, 245, 249]
-  );
-
-  if (isOld) {
-    // --- OLD TIMETABLE LECTURES ---
-    drawDualMatrixRow(
+    drawStreamRow(
       'First Lecture',
-      '8:30 AM – 9:10 AM',
-      {
-        pcm: 'Physics',
-        pcmT: 'Diksha Mam',
-        pcb: 'Physics',
-        pcbT: 'Diksha Mam',
-        hum: 'Economics',
-        humT: 'Alka Mam',
-        comm: 'Economics',
-        commT: 'Alka Mam',
-      },
-      {
-        pcm: 'Free Period',
-        pcmT: '',
-        pcb: 'Free Period',
-        pcbT: '',
-        hum: 'Economics',
-        humT: 'Alka Mam',
-        comm: 'Economics',
-        commT: 'Alka Mam',
-      },
-      14
+      '9:00 AM – 9:40 AM',
+      { subject: 'Physics', teacher: 'Diksha Mam' },
+      { subject: 'Physics', teacher: 'Diksha Mam' },
+      { subject: 'Free' },
+      { subject: 'Business Studies', teacher: 'Parul Mam' },
+      11
     );
 
     drawStreamRow(
       'Second Lecture',
-      '9:10 AM – 9:50 AM',
+      '9:40 AM – 10:20 AM',
       { subject: 'English', teacher: 'Nancy Mam' },
       { subject: 'English', teacher: 'Nancy Mam' },
       { subject: 'English', teacher: 'Nancy Mam' },
       { subject: 'English', teacher: 'Nancy Mam' },
-      10.5
+      11
     );
 
     drawSpanningRow(
       'Fruit Break',
-      '9:50 AM – 10:00 AM',
+      '10:20 AM – 10:30 AM',
       'Fruit Break (Nutrition & Classroom Relaxation — All Streams)',
       8.5,
       [254, 243, 199]
@@ -1136,69 +1050,89 @@ export function buildTimetablePdfDocument(version?: TimetableVersion): BuiltPdfD
 
     drawStreamRow(
       'Third Lecture',
-      '10:00 AM – 10:40 AM',
-      { subject: 'Mathematics', teacher: 'Anita Mam' },
-      { subject: 'Biology', teacher: 'Shalini Mam' },
-      { subject: 'Free' },
-      { subject: 'Free' },
-      10.5
+      '10:30 AM – 11:10 AM',
+      { subject: 'Chemistry' },
+      { subject: 'Chemistry' },
+      {
+        subject: '[M-W] Political Science',
+        secondLine: '[Th-S] History',
+        teacher: 'Ritu Mam',
+      },
+      { subject: 'Accountancy', teacher: 'Alka Mam' },
+      12
     );
 
     drawStreamRow(
       'Fourth Lecture',
-      '10:40 AM – 11:20 AM',
-      { subject: 'Physics', teacher: 'Diksha Mam' },
-      { subject: 'Physics', teacher: 'Diksha Mam' },
-      { subject: 'Political Science / History', teacher: 'Ritu Mam' },
-      { subject: 'Business Studies', teacher: 'Alka Mam' },
-      10.5
+      '11:10 AM – 11:50 AM',
+      { subject: 'Mathematics', teacher: 'Anita Mam' },
+      { subject: 'Biology', teacher: 'Shalini Mam' },
+      { subject: 'Free' },
+      { subject: 'Free' },
+      11
     );
 
     drawSpanningRow(
       'Lunch Break',
-      '11:20 AM – 11:45 AM',
+      '11:50 AM – 12:15 PM',
       'Lunch Break (Cafeteria & Recess — All Streams)',
       8.5,
       [254, 243, 199]
     );
 
-    drawDualMatrixRow(
+    drawStreamRow(
       'Fifth Lecture',
-      '11:45 AM – 12:25 PM',
-      {
-        pcm: 'Physical Education (PE) & AI',
-        pcmT: '',
-        pcb: 'Physical Education (PE) & AI',
-        pcbT: '',
-        hum: 'Physical Education (PE) & AI',
-        humT: '',
-        comm: 'Physical Education (PE) & AI',
-        commT: '',
-      },
-      {
-        pcm: 'Fine Arts and AI',
-        pcmT: '',
-        pcb: 'Fine Arts and AI',
-        pcbT: '',
-        hum: 'Fine Arts and AI',
-        humT: '',
-        comm: 'Fine Arts and AI',
-        commT: '',
-      },
-      14
+      '12:15 PM – 12:55 PM',
+      { subject: 'Free' },
+      { subject: 'Free' },
+      { subject: 'Economics', teacher: 'Alka Mam' },
+      { subject: 'Economics', teacher: 'Alka Mam' },
+      12
     );
 
     drawStreamRow(
       'Sixth Lecture',
-      '12:25 PM – 1:05 PM',
-      { subject: 'Chemistry', teacher: 'Harshu Mam' },
-      { subject: 'Chemistry', teacher: 'Harshu Mam' },
-      { subject: 'Free' },
-      { subject: 'Accounts', teacher: 'Alka Mam' },
-      10.5
+      '12:55 PM – 1:35 PM',
+      { subject: '[M-W] Physical Education', secondLine: '[Th-S] Fine Arts' },
+      { subject: '[M-W] Physical Education', secondLine: '[Th-S] Fine Arts' },
+      { subject: '[M-W] Physical Education', secondLine: '[Th-S] Fine Arts' },
+      { subject: '[M-W] Physical Education', secondLine: '[Th-S] Fine Arts' },
+      12
+    );
+
+    drawSpanningRow(
+      'Dispersal & Waiting',
+      '1:35 PM – 2:30 PM',
+      'School Off / Dispersal & Waiting Period: All regular classes finished at 1:35 PM. Bus/van and sibling pickup until 2:30 PM.',
+      9.5,
+      [241, 245, 249]
     );
   } else {
-    // --- CURRENT TIMETABLE LECTURES (DEFAULT) ---
+    // --- SUMMER TIMETABLE LECTURES (7:30 AM – 2:00 PM) ---
+    drawSpanningRow(
+      'School Entry Time',
+      '7:30 AM – 8:00 AM',
+      'Campus Gates Open, Student Entry, Arrival Verification & Settling In (All Streams)',
+      9.5,
+      [248, 250, 252]
+    );
+
+    drawSpanningRow(
+      'Morning Prayer',
+      '8:00 AM – 8:20 AM',
+      'Morning Assembly, School Prayer, Pledge, Thought for the Day & National Anthem (All Streams)',
+      9.5,
+      [248, 250, 252]
+    );
+
+    drawSpanningRow(
+      'Zero Lecture',
+      '8:20 AM – 8:30 AM',
+      `Class Meeting, Attendance & Morning Announcements — ${activeInCharge} (All Streams)`,
+      9,
+      [241, 245, 249]
+    );
+
     drawStreamRow(
       'First Lecture',
       '8:30 AM – 9:10 AM',
@@ -1230,8 +1164,8 @@ export function buildTimetablePdfDocument(version?: TimetableVersion): BuiltPdfD
     drawStreamRow(
       'Third Lecture',
       '10:00 AM – 10:40 AM',
-      { subject: 'Chemistry', teacher: 'Harshu Mam' },
-      { subject: 'Chemistry', teacher: 'Harshu Mam' },
+      { subject: 'Chemistry' },
+      { subject: 'Chemistry' },
       {
         subject: '[M-W] Political Science',
         secondLine: '[Th-S] History',
@@ -1278,17 +1212,17 @@ export function buildTimetablePdfDocument(version?: TimetableVersion): BuiltPdfD
       { subject: '[M-W] Physical Education', secondLine: '[Th-S] Fine Arts' },
       12
     );
+
+    drawSpanningRow(
+      'Dispersal & Waiting',
+      '1:05 PM – 2:00 PM',
+      'School Off / Dispersal & Waiting Period: All regular classes finished at 1:05 PM. Bus/van and student pickup until 2:00 PM.',
+      9.5,
+      [241, 245, 249]
+    );
   }
 
-  drawSpanningRow(
-    'Dispersal & Waiting',
-    '1:05 PM – 2:00 PM',
-    'School Off / Dispersal & Waiting Period: All regular classes end at 1:05 PM. Bus/van and student pickup until 2:00 PM.',
-    9.5,
-    [241, 245, 249]
-  );
-
-  // Institutional Info Row (No approval/verification statements)
+  // Institutional Info Row
   curY += 2;
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7.5);
@@ -1298,9 +1232,9 @@ export function buildTimetablePdfDocument(version?: TimetableVersion): BuiltPdfD
   doc.setFontSize(7);
   doc.setTextColor(71, 85, 105);
   doc.text('•   NEXORA Class 11 Command Center   •   Official Institutional Academic Timetable', marginX + 37, curY + 3);
-  doc.text(isOld ? 'Class 11th (Old Timetable)' : 'Class 11th (Current Timetable)', pageWidth - marginX, curY + 3, { align: 'right' });
+  doc.text(isSummer ? 'Class 11th (Summer Timetable)' : 'Class 11th (Winter Timetable)', pageWidth - marginX, curY + 3, { align: 'right' });
 
-  // EXACT TIMETABLE DISCLAIMER BOX AT BOTTOM (Single box, exact text required)
+  // EXACT TIMETABLE DISCLAIMER BOX AT BOTTOM
   curY += 5.5;
   doc.setFillColor(248, 250, 252);
   doc.setDrawColor(203, 213, 225);
@@ -1317,16 +1251,16 @@ export function buildTimetablePdfDocument(version?: TimetableVersion): BuiltPdfD
     { align: 'center' }
   );
 
-  const filename = `NEXORA_Class11_Timetable_Official.pdf`;
+  const filename = `NEXORA_Class11_Timetable_${isSummer ? 'Summer' : 'Winter'}.pdf`;
   return finalizeBuiltPdf(doc, filename, {
-    docKind: isOld ? 'timetable_old' : 'timetable',
+    docKind: isSummer ? 'timetable_summer' : 'timetable_winter',
   });
 }
 
 /**
  * Generates and downloads the Official Class 11 Timetable PDF (synchronous interface).
  */
-export function generateTimetablePdf(version?: TimetableVersion): PdfGenerationResult {
+export function generateTimetablePdf(version?: TimetableVersion | 'current' | 'old'): PdfGenerationResult {
   const built = buildTimetablePdfDocument(version);
   return downloadDocumentSync(built);
 }
@@ -1335,7 +1269,7 @@ export function generateTimetablePdf(version?: TimetableVersion): PdfGenerationR
  * Async two-stage Timetable PDF generator & saver (supports Android APK native downloader + browser).
  */
 export async function downloadTimetablePdf(
-  options: { forceServerBridge?: boolean; version?: TimetableVersion } = {}
+  options: { forceServerBridge?: boolean; version?: TimetableVersion | 'current' | 'old' } = {}
 ): Promise<PdfGenerationResult> {
   const built = buildTimetablePdfDocument(options.version);
   return saveBuiltPdfDocument(built, { forceServerBridge: options.forceServerBridge });

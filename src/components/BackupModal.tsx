@@ -93,18 +93,18 @@ export const BackupModal: React.FC<BackupModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg rounded-2xl jarvis-panel border border-cyan-500/40 p-6 shadow-[0_0_40px_rgba(0,240,255,0.2)]">
+      <div className="relative w-full max-w-lg rounded-2xl jarvis-panel border border-[#c9a24d]/40 p-6 shadow-[0_0_40px_rgba(201,162,77,0.16)]">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-cyan-500/20">
+        <div className="flex items-center justify-between pb-4 border-b border-[#2c3339]">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400">
+            <div className="p-2 rounded-lg bg-[#153929]/70 border border-[#789c80]/30 text-[#e0be6f]">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-hud font-bold text-lg text-white">
-                DATABASE PERSISTENCE & BACKUP
+              <h3 className="font-hud font-bold text-lg text-[#f3efe6]">
+                DATABASE PERSISTENCE &amp; BACKUP
               </h3>
-              <p className="text-xs text-slate-400 font-sans">
+              <p className="text-xs text-[#9c968a] font-sans">
                 Class 11th • The Abhinav School
               </p>
             </div>
@@ -114,7 +114,7 @@ export const BackupModal: React.FC<BackupModalProps> = ({
               audioFX.playClick();
               onClose();
             }}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60"
+            className="p-1.5 rounded-lg text-[#9c968a] hover:text-[#f3efe6] hover:bg-[#1f2428]"
             aria-label="Close backup modal"
           >
             <X className="w-5 h-5" />
@@ -142,20 +142,20 @@ export const BackupModal: React.FC<BackupModalProps> = ({
         {/* Actions Grid */}
         <div className="mt-5 space-y-3">
           {/* Export */}
-          <div className="p-4 rounded-xl bg-cyan-950/20 border border-cyan-500/20 hover:border-cyan-400/40 transition">
-            <div className="flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-[#111315]/90 border border-[#2c3339] hover:border-[#c9a24d]/40 transition">
+            <div className="flex items-center justify-between gap-3">
               <div>
-                <h4 className="text-sm font-semibold text-white font-hud">
+                <h4 className="text-sm font-semibold text-[#f3efe6] font-hud">
                   Export Versioned JSON Backup
                 </h4>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-[#9c968a] mt-0.5">
                   Download all timetable edits, diary records, quizzes, and sketches.
                 </p>
               </div>
               <button
                 onClick={handleExport}
                 disabled={isExporting}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-300 font-semibold text-xs transition"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#153929]/80 hover:bg-[#1f4f39] border border-[#789c80]/40 text-[#9ab8a0] hover:text-[#f3efe6] font-semibold text-xs transition shrink-0 cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>Export</span>
@@ -164,17 +164,17 @@ export const BackupModal: React.FC<BackupModalProps> = ({
           </div>
 
           {/* Import */}
-          <div className="p-4 rounded-xl bg-cyan-950/20 border border-cyan-500/20 hover:border-cyan-400/40 transition">
-            <div className="flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-[#111315]/90 border border-[#2c3339] hover:border-[#c9a24d]/40 transition">
+            <div className="flex items-center justify-between gap-3">
               <div>
-                <h4 className="text-sm font-semibold text-white font-hud">
+                <h4 className="text-sm font-semibold text-[#f3efe6] font-hud">
                   Restore From JSON Backup
                 </h4>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-[#9c968a] mt-0.5">
                   Safely load previous class records with schema verification.
                 </p>
               </div>
-              <label className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-500/20 hover:bg-blue-500/30 border border-blue-400/40 text-blue-300 font-semibold text-xs cursor-pointer transition">
+              <label className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#c9a24d]/15 hover:bg-[#c9a24d]/25 border border-[#c9a24d]/40 text-[#e0be6f] font-semibold text-xs cursor-pointer transition shrink-0">
                 <Upload className="w-4 h-4" />
                 <span>Import</span>
                 <input
@@ -188,35 +188,35 @@ export const BackupModal: React.FC<BackupModalProps> = ({
           </div>
 
           {/* Reset to Factory Defaults */}
-          <div className="p-4 rounded-xl bg-red-950/10 border border-red-500/20 hover:border-red-500/40 transition">
-            <div className="flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-red-950/15 border border-red-500/25 hover:border-red-500/45 transition">
+            <div className="flex items-center justify-between gap-3">
               <div>
                 <h4 className="text-sm font-semibold text-red-200 font-hud">
                   Reset to Original School Timetable
                 </h4>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Restores Alka Mam's standard Class 11 schedule and initial student list.
+                <p className="text-xs text-[#9c968a] mt-0.5">
+                  Restores Diksha Mam&apos;s standard Class 11 schedule and initial student list.
                 </p>
               </div>
               {!isResetConfirmOpen ? (
                 <button
                   onClick={() => setIsResetConfirmOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-red-950/40 hover:bg-red-900/50 border border-red-500/40 text-red-300 text-xs font-semibold transition"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-red-950/40 hover:bg-red-900/50 border border-red-500/40 text-red-300 text-xs font-semibold transition shrink-0 cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" />
                   <span>Reset</span>
                 </button>
               ) : (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={handleResetToDefaults}
-                    className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs"
+                    className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs cursor-pointer"
                   >
                     Confirm
                   </button>
                   <button
                     onClick={() => setIsResetConfirmOpen(false)}
-                    className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#171a1c] border border-[#2c3339] text-[#e2dcd0] text-xs cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -226,13 +226,13 @@ export const BackupModal: React.FC<BackupModalProps> = ({
           </div>
         </div>
 
-        <div className="mt-6 pt-4 border-t border-cyan-500/20 flex justify-end">
+        <div className="mt-6 pt-4 border-t border-[#2c3339] flex justify-end">
           <button
             onClick={() => {
               audioFX.playClick();
               onClose();
             }}
-            className="px-5 py-2 rounded-xl bg-cyan-950/40 border border-cyan-500/40 text-cyan-300 font-hud text-xs font-bold hover:bg-cyan-900/50 transition"
+            className="px-5 py-2 rounded-xl bg-[#171a1c] border border-[#c9a24d]/40 text-[#e0be6f] font-hud text-xs font-bold hover:bg-[#1f2428] transition cursor-pointer"
           >
             CLOSE PANEL
           </button>

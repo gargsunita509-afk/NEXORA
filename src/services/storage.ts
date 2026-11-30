@@ -1148,8 +1148,16 @@ class StorageService {
     return getActiveTimetableVersion();
   }
 
-  setActiveTimetableVersion(version: TimetableVersion): void {
+  setActiveTimetableVersion(version: TimetableVersion | 'current' | 'old'): void {
     setActiveTimetableVersion(version);
+  }
+
+  getWinterTimetable(): TimetableSchedule {
+    return getCurrentTimetable();
+  }
+
+  getSummerTimetable(): TimetableSchedule {
+    return getOldTimetable();
   }
 
   getCurrentTimetable(): TimetableSchedule {
@@ -1160,7 +1168,7 @@ class StorageService {
     return getOldTimetable();
   }
 
-  getTimetable(version?: TimetableVersion): TimetableSchedule {
+  getTimetable(version?: TimetableVersion | 'current' | 'old'): TimetableSchedule {
     return getInitialTimetable(version);
   }
 
@@ -1295,7 +1303,7 @@ class StorageService {
     dateKey: string,
     studentId: string,
     status: AttendanceStatus,
-    markedBy = 'Alka Mam'
+    markedBy = 'Diksha Mam'
   ): DailyAttendanceRecord {
     const all = this.getAllAttendanceRecords();
     const current = all[dateKey] || {
@@ -1328,7 +1336,7 @@ class StorageService {
   saveBulkAttendance(
     dateKey: string,
     statuses: Record<string, AttendanceStatus>,
-    markedBy = 'Alka Mam'
+    markedBy = 'Diksha Mam'
   ): DailyAttendanceRecord {
     const all = this.getAllAttendanceRecords();
     const current = all[dateKey] || {

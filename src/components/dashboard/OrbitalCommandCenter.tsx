@@ -1,0 +1,360 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  CalendarDays,
+  PenTool,
+  Calculator,
+  Trophy,
+  Bot,
+  Gamepad2,
+  Timer,
+  Users,
+  Youtube,
+} from 'lucide-react';
+import { NavModule, StaffUser } from '../../types';
+import { audioFX } from '../../services/audio';
+import { CentralInfoCore } from './CentralInfoCore';
+import { TopHudControlStrip } from './TopHudControlStrip';
+
+interface OrbitalCommandCenterProps {
+  onNavigate: (module: NavModule) => void;
+  staffUser?: StaffUser | null;
+  onOpenStaffPortal?: () => void;
+  onSwitchToMobile?: () => void;
+  onOpenDiagnostics?: () => void;
+  onToggleSidebar?: () => void;
+  onOpenUpdateModal?: () => void;
+  onOpenBackgroundStudio?: () => void;
+  isMobileLandscape?: boolean;
+}
+
+interface OrbitalNodeConfig {
+  id: NavModule;
+  label: string;
+  icon: React.ElementType;
+  angleDeg: number;
+}
+
+const ORBITAL_NODES: OrbitalNodeConfig[] = [
+  { id: 'timetable', label: 'Class Timetable', icon: CalendarDays, angleDeg: -90 },
+  { id: 'notes', label: 'Digital Sketchboard', icon: PenTool, angleDeg: -50 },
+  { id: 'calculator', label: 'Scientific Calculator', icon: Calculator, angleDeg: -10 },
+  { id: 'quiz', label: 'Quiz Arena & Papers', icon: Trophy, angleDeg: 30 },
+  { id: 'gemini', label: 'NEXSOLVE', icon: Bot, angleDeg: 70 },
+  { id: 'games', label: 'Retro Arcade Lounge', icon: Gamepad2, angleDeg: 110 },
+  { id: 'timer', label: 'Study Focus Timer', icon: Timer, angleDeg: 150 },
+  { id: 'intro', label: 'Class Showcase', icon: Users, angleDeg: 190 },
+  { id: 'youtube', label: 'YouTube Gateway', icon: Youtube, angleDeg: 230 },
+];
+
+function clamp(val: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, val));
+}
+
+export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
+  onNavigate,
+  staffUser,
+  onOpenStaffPortal,
+  onSwitchToMobile,
+  onOpenDiagnostics,
+  onToggleSidebar,
+  onOpenUpdateModal,
+  onOpenBackgroundStudio,
+  isMobileLandscape = false,
+}) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [dimensions, setDimensions] = useState({ width: 1200, height: 700 });
+
+  // Stages: 'initial' -> 'activating' -> 'deploying' -> 'ready'
+  const [stage, setStage] = useState<'initial' | 'activating' | 'deploying' | 'ready'>(() => {
+    try {
+      const previouslyDeployed = sessionStorage.getItem('nexora_orbital_deployed');
+      if (previouslyDeployed === 'true') {
+        return 'ready';
+      }
+    } catch {}
+    return 'initial';
+  });
+
+  const [selectedNodeId, setSelectedNodeId] = useState<NavModule | null>(null);
+
+  // Use ResizeObserver + window resize so dimensions accurately track measured stage space
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateDimensions = () => {
+      const rect = el.getBoundingClientRect();
+      setDimensions({
+        width: Math.max(Math.round(rect.width), 360),
+        height: Math.max(Math.round(rect.height), 360),
+      });
+    };
+
+    updateDimensions();
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(updateDimensions);
+      ro.observe(el);
+    }
+    window.addEventListener('resize', updateDimensions);
+    window.addEventListener('orientationchange', updateDimensions);
+
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', updateDimensions);
+      window.removeEventListener('orientationchange', updateDimensions);
+    };
+  }, []);
+
+  const handleStartDeployment = () => {
+    if (stage !== 'initial') return;
+    setStage('activating');
+    audioFX.playSuccess();
+
+    setTimeout(() => {
+      setStage('deploying');
+      try {
+        sessionStorage.setItem('nexora_orbital_deployed', 'true');
+      } catch {}
+
+      setTimeout(() => {
+        setStage('ready');
+      }, 850);
+    }, 450);
+  };
+
+  const handleNodeClick = (nodeId: NavModule) => {
+    if (stage !== 'ready' && stage !== 'deploying') return;
+    audioFX.playClick();
+    setSelectedNodeId(nodeId);
+
+    setTimeout(() => {
+      onNavigate(nodeId);
+      setSelectedNodeId(null);
+    }, 260);
+  };
+
+  const isDeployed = stage === 'deploying' || stage === 'ready';
+  const isActivating = stage === 'activating';
+
+  const centerX = dimensions.width / 2;
+  const centerY = dimensions.height / 2;
+
+  const isCompact = dimensions.height < 600 || dimensions.width < 840 || isMobileLandscape;
+  const isLargeScreen = dimensions.width >= 1400 && dimensions.height >= 820;
+
+  const nodeSize = isCompact ? 54 : isLargeScreen ? 74 : 64;
+  const nodeRadius = nodeSize / 2;
+
+  // Bounded core diameter scaled from available stage dimensions so it never collides with nodes or overflows
+  const minDim = Math.min(dimensions.width, dimensions.height);
+  const coreDiameter = isDeployed
+    ? clamp(Math.round(minDim * 0.44), 236, isLargeScreen ? 344 : 316)
+    : clamp(Math.round(minDim * 0.66), 275, isLargeScreen ? 470 : 420);
+  const coreRadius = coreDiameter / 2;
+
+  // Safe edge padding guarantees nodes and their labels below stay completely inside the viewport
+  const padX = isCompact ? 80 : 104;
+  const padY = isCompact ? 62 : 76;
+  const maxRx = Math.max(150, dimensions.width / 2 - padX);
+  const maxRy = Math.max(120, dimensions.height / 2 - padY);
+
+  const clearanceRadius = coreRadius + nodeRadius + (isCompact ? 22 : 34);
+  const radiusX = Math.min(maxRx, Math.max(clearanceRadius, dimensions.width * 0.36));
+  const radiusY = Math.min(maxRy, Math.max(clearanceRadius * 0.84, dimensions.height * 0.34));
+
+  return (
+    <div className="w-full h-[100dvh] flex flex-col bg-transparent relative text-[#f3efe6] overflow-hidden select-none">
+      {/* Top HUD Control Strip */}
+      <div
+        className={`transition-opacity duration-500 z-30 shrink-0 ${
+          isDeployed ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        <TopHudControlStrip
+          onToggleSidebar={onToggleSidebar}
+          onOpenDiagnostics={onOpenDiagnostics || (() => {})}
+          onOpenUpdateModal={onOpenUpdateModal}
+          onOpenDiary={onOpenStaffPortal}
+          onOpenBackgroundStudio={onOpenBackgroundStudio}
+          staffUser={staffUser}
+          onToggleSmartBoardMode={onSwitchToMobile}
+          isSmartBoardModeActive={true}
+        />
+      </div>
+
+      {/* Main Radial Orbital Workspace */}
+      <div
+        ref={containerRef}
+        className="flex-1 relative w-full min-h-0 flex items-center justify-center overflow-hidden"
+      >
+        {/* Architectural Grid & Static Orbital Ellipse Guides */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div
+            className="absolute inset-0 opacity-[0.045]"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, #789c80 1px, transparent 1px), linear-gradient(to bottom, #789c80 1px, transparent 1px)',
+              backgroundSize: '44px 44px',
+            }}
+          />
+
+          {isDeployed && (
+            <svg className="absolute inset-0 w-full h-full pointer-events-none">
+              <ellipse
+                cx={centerX}
+                cy={centerY}
+                rx={radiusX}
+                ry={radiusY}
+                fill="none"
+                stroke="rgba(120, 156, 128, 0.22)"
+                strokeWidth="1.2"
+                strokeDasharray="5 8"
+              />
+              <ellipse
+                cx={centerX}
+                cy={centerY}
+                rx={radiusX * 0.72}
+                ry={radiusY * 0.72}
+                fill="none"
+                stroke="rgba(201, 162, 77, 0.14)"
+                strokeWidth="1"
+              />
+            </svg>
+          )}
+        </div>
+
+        {/* SVG Connection Lines with crisp stroke-dashoffset draw-in */}
+        {isDeployed && (
+          <svg className="absolute inset-0 w-full h-full pointer-events-none z-0">
+            <defs>
+              <linearGradient id="orbitLineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#c9a24d" stopOpacity="0.65" />
+                <stop offset="55%" stopColor="#2d6a4f" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="#789c80" stopOpacity="0.7" />
+              </linearGradient>
+              <linearGradient id="orbitLineActiveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#f3efe6" stopOpacity="0.95" />
+                <stop offset="100%" stopColor="#c9a24d" stopOpacity="0.95" />
+              </linearGradient>
+            </defs>
+
+            {ORBITAL_NODES.map((node, index) => {
+              const rad = (node.angleDeg * Math.PI) / 180;
+              const targetX = centerX + radiusX * Math.cos(rad);
+              const targetY = centerY + radiusY * Math.sin(rad);
+
+              const startX = centerX + coreRadius * 0.96 * Math.cos(rad);
+              const startY = centerY + coreRadius * 0.96 * Math.sin(rad);
+
+              const endX = targetX - nodeRadius * Math.cos(rad);
+              const endY = targetY - nodeRadius * Math.sin(rad);
+
+              const lineLen = Math.max(10, Math.hypot(endX - startX, endY - startY));
+              const isSelected = selectedNodeId === node.id;
+
+              return (
+                <g key={`line-${node.id}`}>
+                  <line
+                    x1={startX}
+                    y1={startY}
+                    x2={endX}
+                    y2={endY}
+                    stroke={isSelected ? 'url(#orbitLineActiveGrad)' : 'url(#orbitLineGrad)'}
+                    strokeWidth={isSelected ? '2.8' : '1.5'}
+                    strokeDasharray={stage === 'deploying' ? `${lineLen}` : undefined}
+                    strokeDashoffset={stage === 'deploying' ? 0 : undefined}
+                    style={{
+                      transition: `stroke 0.25s ease, stroke-width 0.25s ease, stroke-dashoffset 0.55s cubic-bezier(0.16, 1, 0.3, 1) ${
+                        index * 0.04
+                      }s`,
+                    }}
+                  />
+                  <circle
+                    cx={startX + (endX - startX) * 0.55}
+                    cy={startY + (endY - startY) * 0.55}
+                    r={isSelected ? 3.2 : 2}
+                    fill={isSelected ? '#e0be6f' : '#789c80'}
+                  />
+                </g>
+              );
+            })}
+          </svg>
+        )}
+
+        {/* Central Information Core */}
+        <CentralInfoCore
+          isDeployed={isDeployed}
+          isActivating={isActivating}
+          onActivate={handleStartDeployment}
+          onViewTimetable={() => onNavigate('timetable')}
+          diameter={coreDiameter}
+        />
+
+        {/* Nine Radial Orbital Feature Nodes — GPU-composited translate3d outward deployment */}
+        {ORBITAL_NODES.map((node, index) => {
+          const rad = (node.angleDeg * Math.PI) / 180;
+          const dx = isDeployed ? radiusX * Math.cos(rad) : 0;
+          const dy = isDeployed ? radiusY * Math.sin(rad) : 0;
+
+          const Icon = node.icon;
+          const isSelected = selectedNodeId === node.id;
+          const scaleVal = isSelected ? 1.18 : isDeployed ? 1 : 0.25;
+
+          const nodeStyle: React.CSSProperties = {
+            position: 'absolute',
+            left: `${centerX}px`,
+            top: `${centerY}px`,
+            transform: `translate3d(calc(-50% + ${dx}px), calc(-50% + ${dy}px), 0) scale(${scaleVal})`,
+            opacity: isDeployed ? 1 : 0,
+            transition:
+              stage === 'deploying'
+                ? `transform 0.68s cubic-bezier(0.16, 1, 0.3, 1) ${index * 0.045}s, opacity 0.45s ease ${index * 0.045}s`
+                : 'transform 0.22s ease, opacity 0.22s ease',
+            pointerEvents: stage === 'ready' ? 'auto' : 'none',
+            willChange: 'transform, opacity',
+          };
+
+          return (
+            <div
+              key={node.id}
+              style={nodeStyle}
+              onClick={() => handleNodeClick(node.id)}
+              className="flex flex-col items-center justify-center cursor-pointer group z-20"
+            >
+              {/* Outer Circular Node Container */}
+              <div
+                style={{ width: `${nodeSize}px`, height: `${nodeSize}px` }}
+                className={`relative rounded-full flex items-center justify-center transition-all duration-200 ${
+                  isSelected
+                    ? 'bg-[#c9a24d] text-[#050507] border-2 border-[#f3efe6] shadow-[0_0_24px_rgba(201,162,77,0.6)]'
+                    : 'bg-gradient-to-br from-[#1b221e]/95 via-[#111513]/95 to-[#080a09]/98 border-2 border-[#789c80]/50 text-[#e0be6f] group-hover:border-[#c9a24d] group-hover:text-[#f3efe6] shadow-[0_8px_22px_rgba(0,0,0,0.65)] group-hover:shadow-[0_10px_28px_rgba(45,106,79,0.45)] group-hover:scale-105 backdrop-blur-md'
+                }`}
+              >
+                <div className="absolute inset-[-4px] rounded-full border border-dashed border-[#c9a24d]/25 group-hover:border-[#c9a24d]/60 pointer-events-none" />
+
+                <Icon
+                  className={`${
+                    isCompact ? 'w-5 h-5' : isLargeScreen ? 'w-7 h-7' : 'w-6 h-6'
+                  } transition-transform duration-200 group-hover:scale-110`}
+                />
+              </div>
+
+              {/* Node Label Below */}
+              <div className="mt-1.5 text-center max-w-[116px] sm:max-w-[136px] pointer-events-none">
+                <span
+                  className={`font-hud font-bold tracking-wider leading-tight block text-[10px] sm:text-xs transition-colors duration-200 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] ${
+                    isSelected ? 'text-[#e0be6f]' : 'text-[#f3efe6] group-hover:text-[#e0be6f]'
+                  }`}
+                >
+                  {node.label}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

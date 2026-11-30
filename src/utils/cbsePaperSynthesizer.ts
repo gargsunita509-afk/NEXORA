@@ -2661,7 +2661,7 @@ export function synthesizeCbseAssessment(
     difficulty = 'Medium',
     questionType = 'mixed',
     instructions = '',
-    teacherName = 'Alka Mam',
+    teacherName = 'Diksha Mam',
     recentQuestions = [],
     assignedStudentIds,
     assignedStudentNames,
@@ -3021,7 +3021,7 @@ export function synthesizeAcademicChatReply(payload: any): { status: number; bod
 2. **Step-by-Step Academic Breakdown:**
    - **Principle & Definition:** Begin every board answer with the precise NCERT statement, defining all symbols and their SI units.
    - **Analytical / Mathematical Formulation:** State the governing formula clearly, verify dimensional homogeneity, and substitute values in standard units.
-   - **Exam Tip (Alka Mam's Guidelines):** Highlight the final result inside a box and include a labeled schematic diagram wherever applicable for full CBSE step-marking credit.`;
+   - **Exam Tip (Diksha Mam's Guidelines):** Highlight the final result inside a box and include a labeled schematic diagram wherever applicable for full CBSE step-marking credit.`;
 
   return {
     status: 200,

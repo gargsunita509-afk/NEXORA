@@ -74,7 +74,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
   const [includeInitialTeacher, setIncludeInitialTeacher] = useState(false);
   const [teacherUsername, setTeacherUsername] = useState('alka.mam');
   const [teacherPassword, setTeacherPassword] = useState('');
-  const [teacherDisplayName, setTeacherDisplayName] = useState('Alka Mam (In-Charge)');
+  const [teacherDisplayName, setTeacherDisplayName] = useState('Alka Mam (Economics Faculty)');
   const [adminSetupKey, setAdminSetupKey] = useState('');
   const [showAdminSetupForm, setShowAdminSetupForm] = useState(false);
 
@@ -255,7 +255,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
       developerDisplayName: devDisplayName.trim() || 'Vansh (Developer)',
       teacherUsername: includeInitialTeacher ? teacherUsername.trim() : undefined,
       teacherPassword: includeInitialTeacher ? teacherPassword : undefined,
-      teacherDisplayName: includeInitialTeacher ? (teacherDisplayName.trim() || 'Alka Mam (In-Charge)') : undefined,
+      teacherDisplayName: includeInitialTeacher ? (teacherDisplayName.trim() || 'Alka Mam (Economics Faculty)') : undefined,
     });
     setLoading(false);
 
@@ -436,28 +436,28 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-2xl rounded-2xl bg-[#070b16] border border-cyan-500/30 shadow-[0_0_60px_rgba(6,182,212,0.22)] overflow-hidden max-h-[92vh] flex flex-col">
+      <div className="relative w-full max-w-2xl rounded-2xl bg-[#111315] border border-[#c9a24d]/35 shadow-[0_0_60px_rgba(201,162,77,0.16)] overflow-hidden max-h-[92vh] flex flex-col">
         {/* Top Accent Bar */}
-        <div className="h-1 w-full bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500" />
+        <div className="h-1 w-full bg-gradient-to-r from-[#1f4f39] via-[#c9a24d] to-[#789c80]" />
 
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
+        <div className="p-4 sm:p-5 border-b border-[#2c3339] flex items-center justify-between bg-[#171a1c]/70">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#153929]/70 border border-[#789c80]/40 flex items-center justify-center text-[#e0be6f] shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-white tracking-wide flex items-center gap-2 font-hud">
+              <h2 className="text-base sm:text-lg font-bold text-[#f3efe6] tracking-wide flex items-center gap-2 font-hud">
                 NEXORA STAFF PORTAL
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#9c968a]">
                 Teacher / In-Charge &amp; Developer Roles • Secure Class 11 Hub
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-lg text-[#9c968a] hover:text-[#f3efe6] hover:bg-[#1f2428] transition-colors cursor-pointer"
             aria-label="Close staff portal"
           >
             <X className="w-5 h-5" />
@@ -466,15 +466,15 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
 
         {/* Navigation Tabs when Authenticated */}
         {currentUser && (
-          <div className="px-4 pt-2.5 border-b border-white/10 flex items-center justify-between bg-slate-950/80 overflow-x-auto gap-2">
+          <div className="px-4 pt-2.5 border-b border-[#2c3339] flex items-center justify-between bg-[#050507]/90 overflow-x-auto gap-2">
             <div className="flex items-center gap-1 sm:gap-2">
               <button
                 type="button"
                 onClick={() => setActiveTab('login')}
-                className={`px-3 py-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors whitespace-nowrap ${
+                className={`px-3 py-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'login'
-                    ? 'border-cyan-400 text-cyan-300 bg-cyan-500/10'
-                    : 'border-transparent text-slate-400 hover:text-white'
+                    ? 'border-[#c9a24d] text-[#e0be6f] bg-[#c9a24d]/10'
+                    : 'border-transparent text-[#9c968a] hover:text-[#f3efe6]'
                 }`}
               >
                 Session Status
@@ -487,10 +487,10 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                   setActiveTab('manage_teachers');
                   loadTeachers();
                 }}
-                className={`px-3 py-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap ${
+                className={`px-3 py-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                   activeTab === 'manage_teachers'
-                    ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10'
-                    : 'border-transparent text-slate-400 hover:text-white'
+                    ? 'border-[#789c80] text-[#9ab8a0] bg-[#153929]/50'
+                    : 'border-transparent text-[#9c968a] hover:text-[#f3efe6]'
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
@@ -505,10 +505,10 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                     setActiveTab('manage_accounts');
                     loadAccounts();
                   }}
-                  className={`px-3 py-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap ${
+                  className={`px-3 py-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                     activeTab === 'manage_accounts'
-                      ? 'border-violet-400 text-violet-300 bg-violet-500/10'
-                      : 'border-transparent text-slate-400 hover:text-white'
+                      ? 'border-[#c9a24d] text-[#e0be6f] bg-[#c9a24d]/10'
+                      : 'border-transparent text-[#9c968a] hover:text-[#f3efe6]'
                   }`}
                 >
                   <Key className="w-3.5 h-3.5" />
@@ -524,10 +524,10 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                     setActiveTab('manage_characters');
                     loadStudents();
                   }}
-                  className={`px-3 py-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap ${
+                  className={`px-3 py-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                     activeTab === 'manage_characters'
-                      ? 'border-amber-400 text-amber-300 bg-amber-500/10'
-                      : 'border-transparent text-slate-400 hover:text-white'
+                      ? 'border-[#e0be6f] text-[#e0be6f] bg-[#c9a24d]/15'
+                      : 'border-transparent text-[#9c968a] hover:text-[#f3efe6]'
                   }`}
                 >
                   <GraduationCap className="w-3.5 h-3.5" />
@@ -536,7 +536,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
               )}
             </div>
 
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 shrink-0">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#153929]/70 border border-[#789c80]/40 text-[#9ab8a0] shrink-0">
               {currentUser.roleLabel}
             </span>
           </div>
@@ -559,50 +559,50 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
           )}
 
           {checkingStatus ? (
-            <div className="py-10 flex flex-col items-center justify-center gap-3 text-slate-400">
-              <RefreshCw className="w-6 h-6 animate-spin text-cyan-400" />
+            <div className="py-10 flex flex-col items-center justify-center gap-3 text-[#9c968a]">
+              <RefreshCw className="w-6 h-6 animate-spin text-[#e0be6f]" />
               <p className="text-xs">Verifying server authentication state...</p>
             </div>
           ) : currentUser && activeTab === 'login' ? (
             /* Active Session Status */
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
+              <div className="p-4 rounded-xl bg-[#171a1c]/80 border border-[#2c3339] space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-xs text-slate-400">Authenticated Staff Member</div>
-                    <div className="text-base font-bold text-white mt-0.5">
+                    <div className="text-xs text-[#9c968a]">Authenticated Staff Member</div>
+                    <div className="text-base font-bold text-[#f3efe6] mt-0.5">
                       {currentUser.displayName}
                     </div>
-                    <div className="text-xs text-cyan-400 font-mono mt-0.5">
+                    <div className="text-xs text-[#e0be6f] font-mono mt-0.5">
                       @{currentUser.username} • {currentUser.title}
                     </div>
                   </div>
-                  <div className="px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-xs font-semibold">
+                  <div className="px-3 py-1.5 rounded-lg bg-[#153929]/70 border border-[#789c80]/40 text-[#9ab8a0] text-xs font-semibold">
                     {currentUser.roleLabel}
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-white/10 text-xs text-slate-300 space-y-1.5">
+                <div className="pt-3 border-t border-[#2c3339] text-xs text-[#e2dcd0] space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#9ab8a0]" />
                     <span>Access to Protected Class Diary &amp; Attachments</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#9ab8a0]" />
                     <span>Access to Private Staff Quick Notes Feed</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#9ab8a0]" />
                     <span>Manage Faculty &amp; Teacher Accounts (Add Teachers / Reset Passwords)</span>
                   </div>
                   {isDeveloper && (
                     <>
                       <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-violet-400" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#e0be6f]" />
                         <span>Developer privilege: Manage System Accounts &amp; Developer Roles</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#e0be6f]" />
                         <span>Developer privilege: Add / Edit / Remove Class 11 Student Characters</span>
                       </div>
                     </>
@@ -618,7 +618,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                       setActiveTab('manage_teachers');
                       loadTeachers();
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                    className="px-3.5 py-2 rounded-xl bg-[#153929]/70 hover:bg-[#1f4f39] border border-[#789c80]/40 text-[#9ab8a0] hover:text-[#f3efe6] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Users className="w-3.5 h-3.5" />
                     Faculty Management
@@ -630,7 +630,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                         setActiveTab('manage_characters');
                         loadStudents();
                       }}
-                      className="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                      className="px-3.5 py-2 rounded-xl bg-[#c9a24d]/15 hover:bg-[#c9a24d]/25 border border-[#c9a24d]/40 text-[#e0be6f] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <GraduationCap className="w-3.5 h-3.5" />
                       Class Characters
@@ -644,7 +644,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                     await staffContentService.logout(false);
                     setSuccessMsg('Signed out and cleared active staff session.');
                   }}
-                  className="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition-colors ml-auto"
+                  className="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition-colors ml-auto cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   Sign Out
@@ -654,57 +654,57 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
           ) : currentUser && activeTab === 'manage_teachers' ? (
             /* TEACHER MANAGEMENT (Teachers & Developers) */
             <div className="space-y-4">
-              <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200">
-                <strong>Faculty &amp; Teacher Management:</strong> Add subject teachers, manage profiles, and securely set or reset passwords without exposing previous credentials.
+              <div className="p-3.5 rounded-xl bg-[#153929]/45 border border-[#789c80]/35 text-xs text-[#e2dcd0]">
+                <strong className="text-[#9ab8a0]">Faculty &amp; Teacher Management:</strong> Add subject teachers, manage profiles, and securely set or reset passwords without exposing previous credentials.
               </div>
 
               {/* Add New Teacher Form */}
-              <form onSubmit={handleCreateTeacher} className="space-y-3 p-4 rounded-xl bg-white/[0.02] border border-white/10">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+              <form onSubmit={handleCreateTeacher} className="space-y-3 p-4 rounded-xl bg-[#171a1c]/70 border border-[#2c3339]">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#9ab8a0] flex items-center gap-1.5">
                   <UserPlus className="w-3.5 h-3.5" />
                   Add New Teacher / Subject In-Charge
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">Teacher Full Name *</label>
+                    <label className="block text-[11px] text-[#9c968a] mb-1">Teacher Full Name *</label>
                     <input
                       type="text"
                       value={newTeacherName}
                       onChange={(e) => setNewTeacherName(e.target.value)}
                       placeholder="e.g. Diksha Mam"
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-white focus:border-emerald-400 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] focus:border-[#789c80] focus:outline-none"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">Teacher Username *</label>
+                    <label className="block text-[11px] text-[#9c968a] mb-1">Teacher Username *</label>
                     <input
                       type="text"
                       value={newTeacherUser}
                       onChange={(e) => setNewTeacherUser(e.target.value)}
                       placeholder="e.g. diksha.mam"
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-white focus:border-emerald-400 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] focus:border-[#789c80] focus:outline-none"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">Subject / Designation</label>
+                    <label className="block text-[11px] text-[#9c968a] mb-1">Subject / Designation</label>
                     <input
                       type="text"
                       value={newTeacherTitle}
                       onChange={(e) => setNewTeacherTitle(e.target.value)}
                       placeholder="e.g. Physics Department"
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-white focus:border-emerald-400 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] focus:border-[#789c80] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">Initial Password (min 6 chars) *</label>
+                    <label className="block text-[11px] text-[#9c968a] mb-1">Initial Password (min 6 chars) *</label>
                     <input
                       type="password"
                       value={newTeacherPass}
                       onChange={(e) => setNewTeacherPass(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-white focus:border-emerald-400 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] focus:border-[#789c80] focus:outline-none"
                       required
                     />
                   </div>
@@ -713,7 +713,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors disabled:opacity-50"
+                  className="w-full py-2.5 rounded-lg bg-[#1f4f39] hover:bg-[#255d43] border border-[#789c80]/40 text-[#f3efe6] text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   {loading ? 'Creating Teacher Account...' : 'Register Faculty Teacher'}
                 </button>
@@ -722,13 +722,13 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
               {/* Teachers List */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#9c968a]">
                     Registered Faculty Members ({teachers.length})
                   </h4>
                   <button
                     type="button"
                     onClick={loadTeachers}
-                    className="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1"
+                    className="text-xs text-[#9ab8a0] hover:text-[#e0be6f] flex items-center gap-1 cursor-pointer"
                   >
                     <RefreshCw className={`w-3 h-3 ${loadingTeachers ? 'animate-spin' : ''}`} />
                     Refresh
@@ -738,16 +738,16 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                 {teachers.map((t) => (
                   <div
                     key={t.id}
-                    className="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="p-3 rounded-xl bg-[#171a1c]/80 border border-[#2c3339] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-white">{t.displayName}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        <span className="text-xs font-bold text-[#f3efe6]">{t.displayName}</span>
+                        <span className="text-[10px] px-2 py-0.5 rounded font-semibold bg-[#153929]/70 text-[#9ab8a0] border border-[#789c80]/30">
                           {t.title || 'Teacher / In-Charge'}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+                      <div className="text-[11px] text-[#9c968a] font-mono mt-0.5">
                         @{t.username}
                       </div>
                     </div>
@@ -760,12 +760,12 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                             placeholder="New password"
                             value={resetTeacherPassInput}
                             onChange={(e) => setResetTeacherPassInput(e.target.value)}
-                            className="px-2 py-1 rounded bg-slate-900 border border-white/20 text-xs text-white w-28"
+                            className="px-2 py-1 rounded bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] w-28"
                           />
                           <button
                             type="button"
                             onClick={() => handleResetTeacherPassword(t.id)}
-                            className="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-semibold"
+                            className="px-2 py-1 rounded bg-[#1f4f39] text-[#f3efe6] text-[11px] font-semibold cursor-pointer"
                           >
                             Save
                           </button>
@@ -775,7 +775,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                               setResettingTeacherId(null);
                               setResetTeacherPassInput('');
                             }}
-                            className="text-slate-400 text-[11px] hover:text-white"
+                            className="text-[#9c968a] text-[11px] hover:text-[#f3efe6] cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -787,7 +787,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                             setResettingTeacherId(t.id);
                             setResetTeacherPassInput('');
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-[11px] font-semibold flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-lg bg-[#c9a24d]/15 hover:bg-[#c9a24d]/25 border border-[#c9a24d]/35 text-[#e0be6f] text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Key className="w-3 h-3" />
                           Reset Password
@@ -798,7 +798,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleDeleteTeacher(t.id, t.displayName)}
-                          className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400"
+                          className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 cursor-pointer"
                           title="Remove teacher account"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -812,14 +812,14 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
           ) : currentUser && activeTab === 'manage_characters' && isDeveloper ? (
             /* STUDENT / CHARACTER MANAGEMENT (Developer-Only) */
             <div className="space-y-4">
-              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
+              <div className="p-3.5 rounded-xl bg-[#c9a24d]/10 border border-[#c9a24d]/30 text-xs text-[#e0be6f]">
                 <strong>Developer Class Roster &amp; Character Engine:</strong> Add, edit, or customize Class 11 student characters across all 4 streams. As per security rules, this tool is strictly restricted to Developer mode.
               </div>
 
               {/* Add / Edit Character Form */}
-              <form onSubmit={handleAddOrEditStudent} className="space-y-3 p-4 rounded-xl bg-white/[0.02] border border-white/10">
+              <form onSubmit={handleAddOrEditStudent} className="space-y-3 p-4 rounded-xl bg-[#111315] border border-[#2c3339]">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#e0be6f] flex items-center gap-1.5">
                     <UserPlus className="w-3.5 h-3.5" />
                     {editingStudentId ? 'Edit Student Character' : 'Add New Student / Character'}
                   </h3>
@@ -832,7 +832,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                         setNewStudentStream('PCM');
                         setNewStudentGender('boy');
                       }}
-                      className="text-[11px] text-slate-400 hover:text-white"
+                      className="text-[11px] text-[#9c968a] hover:text-[#f3efe6]"
                     >
                       Cancel Edit
                     </button>
@@ -841,22 +841,22 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">Student / Character Name *</label>
+                    <label className="block text-[11px] text-[#9c968a] mb-1">Student / Character Name *</label>
                     <input
                       type="text"
                       value={newStudentName}
                       onChange={(e) => setNewStudentName(e.target.value)}
                       placeholder="e.g. Aryan"
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-white focus:border-amber-400 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] focus:border-[#c9a24d] focus:outline-none"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">Academic Stream *</label>
+                    <label className="block text-[11px] text-[#9c968a] mb-1">Academic Stream *</label>
                     <select
                       value={newStudentStream}
                       onChange={(e) => setNewStudentStream(e.target.value as StreamType)}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-white focus:border-amber-400 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] focus:border-[#c9a24d] focus:outline-none"
                     >
                       <option value="PCM">PCM (Physics, Chem, Math)</option>
                       <option value="PCB">PCB (Physics, Chem, Bio)</option>
@@ -865,11 +865,11 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">Gender</label>
+                    <label className="block text-[11px] text-[#9c968a] mb-1">Gender</label>
                     <select
                       value={newStudentGender}
                       onChange={(e) => setNewStudentGender(e.target.value as 'boy' | 'girl')}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/10 text-xs text-white focus:border-amber-400 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] focus:border-[#c9a24d] focus:outline-none"
                     >
                       <option value="boy">Boy (♂)</option>
                       <option value="girl">Girl (♀)</option>
@@ -881,14 +881,14 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex-1 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-colors disabled:opacity-50"
+                    className="flex-1 py-2 rounded-lg bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] text-xs font-bold transition-colors disabled:opacity-50"
                   >
                     {loading ? 'Saving...' : editingStudentId ? 'Update Character' : 'Add Character to Roster'}
                   </button>
                   <button
                     type="button"
                     onClick={handleResetStudentsRoster}
-                    className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5"
+                    className="px-3 py-2 rounded-lg bg-[#1f2428] hover:bg-[#2c3339] text-[#e2dcd0] text-xs font-semibold flex items-center gap-1.5"
                     title="Reset to verified 21 Class 11 CBSE students"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -900,13 +900,13 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
               {/* Current Students List */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#9c968a]">
                     Current Class Roster ({studentsList.length} Students)
                   </h4>
                   <button
                     type="button"
                     onClick={loadStudents}
-                    className="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1"
+                    className="text-xs text-[#e0be6f] hover:text-[#f3efe6] flex items-center gap-1"
                   >
                     <RefreshCw className={`w-3 h-3 ${loadingStudents ? 'animate-spin' : ''}`} />
                     Refresh
@@ -917,14 +917,14 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                   {studentsList.map((st) => (
                     <div
                       key={st.id}
-                      className="p-2.5 rounded-lg bg-white/[0.02] border border-white/10 flex items-center justify-between gap-2"
+                      className="p-2.5 rounded-lg bg-[#111315] border border-[#2c3339] flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-white truncate flex items-center gap-1.5">
+                        <div className="text-xs font-bold text-[#f3efe6] truncate flex items-center gap-1.5">
                           <span>{st.name}</span>
-                          <span className="text-[10px] text-slate-400">{st.gender === 'girl' ? '♀' : '♂'}</span>
+                          <span className="text-[10px] text-[#9c968a]">{st.gender === 'girl' ? '♀' : '♂'}</span>
                         </div>
-                        <div className="text-[10px] font-mono text-cyan-400">{st.stream}</div>
+                        <div className="text-[10px] font-mono text-[#9ab8a0]">{st.stream}</div>
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">
@@ -936,7 +936,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                             setNewStudentStream(st.stream);
                             setNewStudentGender(st.gender || 'boy');
                           }}
-                          className="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-slate-300 text-[10px]"
+                          className="px-2 py-1 rounded bg-[#1f2428] hover:bg-[#2c3339] text-[#e2dcd0] text-[10px]"
                         >
                           Edit
                         </button>
@@ -956,20 +956,20 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
           ) : currentUser && activeTab === 'manage_accounts' && isDeveloper ? (
             /* DEVELOPER ACCOUNTS TAB */
             <div className="space-y-4">
-              <div className="p-3.5 rounded-xl bg-violet-500/10 border border-violet-500/30 text-xs text-violet-200">
+              <div className="p-3.5 rounded-xl bg-[#c9a24d]/10 border border-[#c9a24d]/30 text-xs text-[#e0be6f]">
                 <strong>System Administrator &amp; Developer Roles:</strong> Manage elevated developer accounts and credentials.
               </div>
 
               {/* Developer Accounts List */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#9c968a]">
                     Active Accounts ({accounts.length})
                   </h4>
                   <button
                     type="button"
                     onClick={loadAccounts}
-                    className="text-xs text-violet-400 hover:text-violet-300 flex items-center gap-1"
+                    className="text-xs text-[#e0be6f] hover:text-[#f3efe6] flex items-center gap-1"
                   >
                     <RefreshCw className={`w-3 h-3 ${loadingAccounts ? 'animate-spin' : ''}`} />
                     Refresh
@@ -979,22 +979,22 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                 {accounts.map((acc) => (
                   <div
                     key={acc.id}
-                    className="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-3"
+                    className="p-3 rounded-xl bg-[#111315] border border-[#2c3339] flex items-center justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-white">{acc.displayName}</span>
+                        <span className="text-xs font-bold text-[#f3efe6]">{acc.displayName}</span>
                         <span
                           className={`text-[10px] px-2 py-0.5 rounded font-semibold ${
                             acc.role === 'developer'
-                              ? 'bg-violet-500/20 text-violet-300 border border-violet-500/30'
-                              : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
+                              ? 'bg-[#c9a24d]/15 text-[#e0be6f] border border-[#c9a24d]/35'
+                              : 'bg-[#153929]/50 text-[#9ab8a0] border border-[#789c80]/35'
                           }`}
                         >
                           {acc.roleLabel}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+                      <div className="text-[11px] text-[#9c968a] font-mono mt-0.5">
                         @{acc.username} • {acc.title}
                       </div>
                     </div>
@@ -1021,15 +1021,15 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
           ) : bootstrapRequired ? (
             /* Secure Setup-Required Screen (Disables public registration and requires authorized setup key) */
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs space-y-2">
-                <div className="font-bold flex items-center gap-2 text-amber-300 text-sm">
-                  <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0" />
+              <div className="p-4 rounded-xl bg-[#c9a24d]/10 border border-[#c9a24d]/30 text-[#e0be6f] text-xs space-y-2">
+                <div className="font-bold flex items-center gap-2 text-[#e0be6f] text-sm">
+                  <ShieldAlert className="w-5 h-5 text-[#c9a24d] shrink-0" />
                   STAFF PORTAL SETUP REQUIRED
                 </div>
-                <p className="text-[12px] text-amber-200/90 leading-relaxed">
+                <p className="text-[12px] text-[#e2dcd0] leading-relaxed">
                   Staff accounts have not yet been initialized on this server instance. Privileged accounts (Developer and Teacher / In-Charge) cannot be created publicly or without authorization.
                 </p>
-                <p className="text-[11px] text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-[#9c968a] leading-relaxed">
                   If accounts have already been provisioned on another device or backend server, click &quot;Check Server Status&quot; or ensure your client is connected to the shared production server URL below.
                 </p>
               </div>
@@ -1045,7 +1045,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                     setCheckingStatus(false);
                   }}
                   disabled={checkingStatus}
-                  className="flex-1 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-all flex items-center justify-center gap-2"
+                  className="flex-1 py-2.5 rounded-xl bg-[#1f4f39] hover:bg-[#255d43] text-[#f3efe6] text-xs font-bold transition-all flex items-center justify-center gap-2"
                 >
                   <RotateCcw className={`w-3.5 h-3.5 ${checkingStatus ? 'animate-spin' : ''}`} />
                   {checkingStatus ? 'Checking Server...' : 'Check Server Status'}
@@ -1053,23 +1053,23 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAdminSetupForm((v) => !v)}
-                  className="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5"
+                  className="px-3 py-2.5 rounded-xl bg-[#1f2428] hover:bg-[#2c3339] text-[#e2dcd0] text-xs font-semibold flex items-center gap-1.5"
                 >
-                  <KeyRound className="w-3.5 h-3.5 text-amber-400" />
+                  <KeyRound className="w-3.5 h-3.5 text-[#c9a24d]" />
                   {showAdminSetupForm ? 'Hide Setup' : 'Admin Setup'}
                 </button>
               </div>
 
               {/* Collapsible Administrator Setup Form: STRICTLY protected by Server Administrator Setup Key */}
               {showAdminSetupForm && (
-                <form onSubmit={handleBootstrapSubmit} className="space-y-3.5 pt-3 border-t border-white/10">
-                  <div className="p-3 rounded-lg bg-slate-900/90 border border-amber-500/40 space-y-2">
-                    <div className="text-xs font-bold text-amber-300 flex items-center gap-1.5 uppercase tracking-wider">
-                      <Lock className="w-3.5 h-3.5 text-amber-400" />
+                <form onSubmit={handleBootstrapSubmit} className="space-y-3.5 pt-3 border-t border-[#2c3339]">
+                  <div className="p-3 rounded-lg bg-[#111315] border border-[#c9a24d]/40 space-y-2">
+                    <div className="text-xs font-bold text-[#e0be6f] flex items-center gap-1.5 uppercase tracking-wider">
+                      <Lock className="w-3.5 h-3.5 text-[#c9a24d]" />
                       Authorized Administrator Verification
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                      <label className="block text-[11px] font-semibold text-[#e2dcd0] mb-1">
                         Server Setup Secret Key *
                       </label>
                       <input
@@ -1077,20 +1077,20 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                         value={adminSetupKey}
                         onChange={(e) => setAdminSetupKey(e.target.value)}
                         placeholder="Enter server setup key (NEXORA_SETUP_SECRET)"
-                        className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+                        className="w-full px-3 py-2 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] placeholder:text-[#6f6b63] focus:border-[#c9a24d] focus:outline-none"
                         required
                       />
                     </div>
                   </div>
 
-                  <div className="space-y-3 bg-slate-900/60 p-3.5 rounded-xl border border-white/10">
-                    <div className="text-xs font-bold text-cyan-300 flex items-center gap-1.5 uppercase tracking-wider">
+                  <div className="space-y-3 bg-[#111315] p-3.5 rounded-xl border border-[#2c3339]">
+                    <div className="text-xs font-bold text-[#9ab8a0] flex items-center gap-1.5 uppercase tracking-wider">
                       <KeyRound className="w-3.5 h-3.5" />
                       Initial Developer Account
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">
+                      <label className="block text-xs font-semibold text-[#e2dcd0] mb-1">
                         Developer Display Name
                       </label>
                       <input
@@ -1098,14 +1098,14 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                         value={devDisplayName}
                         onChange={(e) => setDevDisplayName(e.target.value)}
                         placeholder="e.g. Vansh (Developer)"
-                        className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                        className="w-full px-3 py-2 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] placeholder:text-[#6f6b63] focus:border-[#789c80] focus:outline-none"
                         required
                       />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">
+                        <label className="block text-xs font-semibold text-[#e2dcd0] mb-1">
                           Developer Username
                         </label>
                         <input
@@ -1114,13 +1114,13 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                           onChange={(e) => setDevUsername(e.target.value)}
                           placeholder="e.g. vansh.dev"
                           autoComplete="username"
-                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                          className="w-full px-3 py-2 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] placeholder:text-[#6f6b63] focus:border-[#789c80] focus:outline-none"
                           required
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 mb-1">
+                        <label className="block text-xs font-semibold text-[#e2dcd0] mb-1">
                           Password (min 6 chars)
                         </label>
                         <input
@@ -1129,14 +1129,14 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                           onChange={(e) => setDevPassword(e.target.value)}
                           placeholder="Create master password"
                           autoComplete="new-password"
-                          className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                          className="w-full px-3 py-2 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] placeholder:text-[#6f6b63] focus:border-[#789c80] focus:outline-none"
                           required
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">
+                      <label className="block text-xs font-semibold text-[#e2dcd0] mb-1">
                         Confirm Password
                       </label>
                       <input
@@ -1145,7 +1145,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                         onChange={(e) => setDevPasswordConfirm(e.target.value)}
                         placeholder="Re-enter master password"
                         autoComplete="new-password"
-                        className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                        className="w-full px-3 py-2 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] placeholder:text-[#6f6b63] focus:border-[#789c80] focus:outline-none"
                         required
                       />
                     </div>
@@ -1154,7 +1154,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-cyan-500 to-violet-600 hover:from-amber-400 hover:to-violet-500 text-white text-xs font-bold tracking-wide shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full py-3 rounded-xl bg-gradient-to-r from-[#1f4f39] to-[#c9a24d] hover:brightness-110 text-[#f3efe6] text-xs font-bold tracking-wide shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     <Lock className="w-4 h-4" />
                     {loading ? 'Authorizing & Initializing...' : 'Authorize & Provision Developer'}
@@ -1167,42 +1167,42 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
             <div className="space-y-4">
               <form onSubmit={handleLoginSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  <label className="block text-xs font-semibold text-[#e2dcd0] mb-1.5">
                     Staff Username
                   </label>
                   <div className="relative">
-                    <UserCheck className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <UserCheck className="w-4 h-4 text-[#9c968a] absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="Enter registered staff username"
                       autoComplete="username"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#050507] border border-[#2c3339] text-sm text-[#f3efe6] placeholder:text-[#6f6b63] focus:border-[#789c80] focus:outline-none"
                       required
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  <label className="block text-xs font-semibold text-[#e2dcd0] mb-1.5">
                     Password
                   </label>
                   <div className="relative">
-                    <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <KeyRound className="w-4 h-4 text-[#9c968a] absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter staff password"
                       autoComplete="current-password"
-                      className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                      className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#050507] border border-[#2c3339] text-sm text-[#f3efe6] placeholder:text-[#6f6b63] focus:border-[#789c80] focus:outline-none"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9c968a] hover:text-[#f3efe6]"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1213,16 +1213,16 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-600 hover:from-cyan-400 hover:to-violet-500 text-white text-sm font-bold tracking-wide shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-3 rounded-xl bg-gradient-to-r from-[#1f4f39] via-[#255d43] to-[#c9a24d] hover:brightness-110 text-[#f3efe6] text-sm font-bold tracking-wide shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <Lock className="w-4 h-4" />
                   {loading ? 'Verifying Credentials...' : 'Sign In to Staff Workspace'}
                 </button>
 
                 {/* Authorized Staff Directory / Quick Sign-In Helper */}
-                <div className="p-3 rounded-xl bg-cyan-950/30 border border-cyan-500/20 text-xs space-y-2">
-                  <div className="flex items-center justify-between text-slate-400 text-[11px]">
-                    <span className="font-mono-code flex items-center gap-1 text-cyan-400">
+                <div className="p-3 rounded-xl bg-[#111315] border border-[#2c3339] text-xs space-y-2">
+                  <div className="flex items-center justify-between text-[#9c968a] text-[11px]">
+                    <span className="font-mono-code flex items-center gap-1 text-[#9ab8a0]">
                       <ShieldCheck className="w-3.5 h-3.5" /> AUTHORIZED ROSTER
                     </span>
                     <span className="text-[10px]">Tap to autofill</span>
@@ -1234,13 +1234,13 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                         setUsername('alka.mam');
                         setPassword('AlkaMam@2026');
                       }}
-                      className="p-2 rounded-lg bg-slate-900/80 border border-cyan-500/30 hover:border-cyan-400 text-left transition group"
+                      className="p-2 rounded-lg bg-[#171a1c] border border-[#789c80]/30 hover:border-[#9ab8a0] text-left transition group"
                     >
-                      <div className="text-cyan-300 font-semibold group-hover:text-cyan-200">
+                      <div className="text-[#9ab8a0] font-semibold group-hover:text-[#f3efe6]">
                         Alka Mam
                       </div>
-                      <div className="text-[10px] text-slate-400 font-mono-code truncate">
-                        Class 11 In-Charge
+                      <div className="text-[10px] text-[#9c968a] font-mono-code truncate">
+                        Economics &amp; Staff Faculty
                       </div>
                     </button>
                     <button
@@ -1249,12 +1249,12 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                         setUsername('vansh.dev');
                         setPassword('Vansh@2026');
                       }}
-                      className="p-2 rounded-lg bg-slate-900/80 border border-violet-500/30 hover:border-violet-400 text-left transition group"
+                      className="p-2 rounded-lg bg-[#171a1c] border border-[#c9a24d]/30 hover:border-[#e0be6f] text-left transition group"
                     >
-                      <div className="text-violet-300 font-semibold group-hover:text-violet-200">
+                      <div className="text-[#e0be6f] font-semibold group-hover:text-[#f3efe6]">
                         Vansh
                       </div>
-                      <div className="text-[10px] text-slate-400 font-mono-code truncate">
+                      <div className="text-[10px] text-[#9c968a] font-mono-code truncate">
                         Lead Developer
                       </div>
                     </button>
@@ -1266,18 +1266,18 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
 
           {/* Optional Remote Server Endpoint Config for APK / Multi-Device Sync */}
           {(isNativeAndroidApp() || showServerConfig) && (
-            <div className="pt-3 border-t border-white/10">
-              <div className="p-3 rounded-xl bg-slate-900/80 border border-white/10 space-y-2">
+            <div className="pt-3 border-t border-[#2c3339]">
+              <div className="p-3 rounded-xl bg-[#111315] border border-[#2c3339] space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
-                    <Server className="w-3.5 h-3.5 text-cyan-400" />
+                  <span className="text-[11px] font-semibold text-[#e2dcd0] flex items-center gap-1.5">
+                    <Server className="w-3.5 h-3.5 text-[#9ab8a0]" />
                     NEXORA Live Server URL (Website ↔ APK Sync)
                   </span>
                   {!isNativeAndroidApp() && (
                     <button
                       type="button"
                       onClick={() => setShowServerConfig(false)}
-                      className="text-[10px] text-slate-400 hover:text-white"
+                      className="text-[10px] text-[#9c968a] hover:text-[#f3efe6]"
                     >
                       Hide
                     </button>
@@ -1289,12 +1289,12 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
                     value={backendUrlInput}
                     onChange={(e) => setBackendUrlInput(e.target.value)}
                     placeholder="https://ais-pre-...run.app"
-                    className="flex-1 px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs text-white font-mono"
+                    className="flex-1 px-2.5 py-1.5 rounded-lg bg-[#050507] border border-[#2c3339] text-xs text-[#f3efe6] font-mono"
                   />
                   <button
                     type="button"
                     onClick={handleSaveServerUrl}
-                    className="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-xs font-semibold"
+                    className="px-3 py-1.5 rounded-lg bg-[#153929]/60 hover:bg-[#1f4f39] border border-[#789c80]/40 text-[#9ab8a0] text-xs font-semibold"
                   >
                     Apply
                   </button>
@@ -1308,7 +1308,7 @@ export const StaffAuthModal: React.FC<StaffAuthModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowServerConfig(true)}
-                className="text-[11px] text-slate-500 hover:text-slate-300 flex items-center gap-1"
+                className="text-[11px] text-[#6f6b63] hover:text-[#e2dcd0] flex items-center gap-1"
               >
                 <Server className="w-3 h-3" />
                 Configure APK / Remote Sync Server

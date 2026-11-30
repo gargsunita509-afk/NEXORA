@@ -196,10 +196,10 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
       role="dialog"
       aria-modal="true"
       aria-labelledby="paper-preview-title"
-      className="printable-modal fixed inset-0 z-50 flex flex-col bg-slate-950/90 backdrop-blur-md overflow-hidden animate-in fade-in"
+      className="printable-modal fixed inset-0 z-50 flex flex-col bg-[#050507]/92 backdrop-blur-md overflow-hidden animate-in fade-in"
     >
       {/* Top Floating Control Bar (Hidden on print) */}
-      <div className="no-print bg-[#060b19] border-b border-cyan-500/30 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4 shadow-xl shrink-0 flex-wrap">
+      <div className="no-print bg-[#111315] border-b border-[#2c3339] px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4 shadow-xl shrink-0 flex-wrap">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -207,17 +207,17 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
               audioFX.playClick();
               onClose();
             }}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 border border-cyan-500/40 text-cyan-300 hover:text-white hover:bg-cyan-950/50 text-xs font-hud font-bold transition cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#171a1c] border border-[#789c80]/40 text-[#9ab8a0] hover:text-[#f3efe6] hover:bg-[#153929]/50 text-xs font-hud font-bold transition cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>BACK TO TEACHER STUDIO</span>
           </button>
 
           <div className="hidden md:block">
-            <span className="text-[11px] font-mono-code text-cyan-400 uppercase tracking-widest font-bold block">
+            <span className="text-[11px] font-mono-code text-[#c9a24d] uppercase tracking-widest font-bold block">
               OFFICIAL QUESTION PAPER PREVIEW
             </span>
-            <h2 id="paper-preview-title" className="text-sm font-hud font-bold text-white truncate max-w-md">
+            <h2 id="paper-preview-title" className="text-sm font-hud font-bold text-[#f3efe6] truncate max-w-md">
               {examName} • {activePaper?.subject || 'Class 11TH'}
             </h2>
           </div>
@@ -234,8 +234,8 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
             }}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-hud font-bold transition cursor-pointer disabled:opacity-40 ${
               showMarkingScheme
-                ? 'bg-amber-500/20 border-amber-400 text-amber-300'
-                : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
+                ? 'bg-[#c9a24d]/20 border-[#c9a24d] text-[#e0be6f]'
+                : 'bg-[#171a1c] border-[#2c3339] text-[#e2dcd0] hover:text-[#f3efe6]'
             }`}
             title="Toggle solutions and marking rubric for teacher reference"
           >
@@ -250,7 +250,7 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
             type="button"
             disabled={!activePaper || isLoadingPaper}
             onClick={handlePrint}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-hud font-extrabold text-xs uppercase tracking-wider transition shadow-[0_0_15px_rgba(0,240,255,0.4)] cursor-pointer disabled:opacity-40"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud font-extrabold text-xs uppercase tracking-wider transition shadow-[0_0_15px_rgba(201,162,77,0.3)] cursor-pointer disabled:opacity-40"
           >
             <Printer className="w-4 h-4" />
             <span>PRINT QUESTION PAPER</span>
@@ -261,7 +261,7 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
             type="button"
             onClick={() => handleDownloadPdf(false)}
             disabled={isExportingPdf || !activePaper || isLoadingPaper}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-hud font-extrabold text-xs uppercase tracking-wider transition shadow-[0_0_15px_rgba(16,185,129,0.4)] cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#1f4f39] to-[#2d6a4f] hover:brightness-110 border border-[#789c80]/50 text-[#f3efe6] font-hud font-extrabold text-xs uppercase tracking-wider transition shadow-[0_0_15px_rgba(31,79,57,0.4)] cursor-pointer disabled:opacity-50"
             title="Download multi-page official examination question paper PDF"
           >
             {isExportingPdf ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
@@ -274,10 +274,10 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
               type="button"
               onClick={() => handleDownloadPdf(true)}
               disabled={isExportingPdf || !activePaper || isLoadingPaper}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400 hover:bg-amber-500/30 text-amber-300 font-hud font-bold text-xs uppercase tracking-wider transition cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#c9a24d]/20 border border-[#c9a24d] hover:bg-[#c9a24d]/30 text-[#e0be6f] font-hud font-bold text-xs uppercase tracking-wider transition cursor-pointer disabled:opacity-50"
               title="Download separate teacher marking scheme with solutions and explanations"
             >
-              <Download className="w-4 h-4 text-amber-400" />
+              <Download className="w-4 h-4 text-[#c9a24d]" />
               <span>KEY PDF</span>
             </button>
           )}
@@ -288,7 +288,7 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
               audioFX.playClick();
               onClose();
             }}
-            className="p-2 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 transition cursor-pointer"
+            className="p-2 rounded-xl bg-[#171a1c] text-[#9c968a] hover:text-[#f3efe6] border border-[#2c3339] transition cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -337,7 +337,7 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
             <button
               type="button"
               onClick={() => setPdfNotice(null)}
-              className="px-2 py-0.5 text-slate-400 hover:text-white cursor-pointer"
+              className="px-2 py-0.5 text-[#9c968a] hover:text-[#f3efe6] cursor-pointer"
             >
               Dismiss
             </button>
@@ -346,31 +346,31 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
       )}
 
       {/* Main Preview Container */}
-      <div className="flex-1 overflow-y-auto p-3 sm:p-8 bg-[#040814]/80">
+      <div className="flex-1 overflow-y-auto p-3 sm:p-8 bg-[#050507]/85">
         {isLoadingPaper ? (
-          <div className="max-w-xl mx-auto my-16 p-8 rounded-2xl bg-slate-900/90 border border-cyan-500/40 text-center space-y-3 shadow-2xl">
-            <RefreshCw className="w-8 h-8 text-cyan-400 animate-spin mx-auto" />
-            <h3 className="font-hud font-bold text-base text-white uppercase tracking-wider">
+          <div className="max-w-xl mx-auto my-16 p-8 rounded-2xl bg-[#111315] border border-[#789c80]/40 text-center space-y-3 shadow-2xl">
+            <RefreshCw className="w-8 h-8 text-[#c9a24d] animate-spin mx-auto" />
+            <h3 className="font-hud font-bold text-base text-[#f3efe6] uppercase tracking-wider">
               Loading Question Paper...
             </h3>
-            <p className="text-xs font-mono-code text-slate-400">
+            <p className="text-xs font-mono-code text-[#9c968a]">
               Retrieving saved questions, section structure, and marking scheme from Teacher Studio.
             </p>
           </div>
         ) : loadError || !activePaper || !Array.isArray(activePaper.questions) || activePaper.questions.length === 0 ? (
-          <div className="max-w-xl mx-auto my-16 p-8 rounded-2xl bg-slate-900/95 border border-red-500/40 text-center space-y-4 shadow-2xl">
+          <div className="max-w-xl mx-auto my-16 p-8 rounded-2xl bg-[#111315] border border-red-500/40 text-center space-y-4 shadow-2xl">
             <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
-            <h3 className="font-hud font-bold text-base text-white uppercase tracking-wider">
+            <h3 className="font-hud font-bold text-base text-[#f3efe6] uppercase tracking-wider">
               Unable to Load Question Paper
             </h3>
-            <p className="text-xs font-sans text-slate-300 leading-relaxed">
+            <p className="text-xs font-sans text-[#e2dcd0] leading-relaxed">
               {loadError || 'This question paper contains no questions or could not be retrieved.'}
             </p>
             <div className="flex items-center justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => void loadAndValidatePaper()}
-                className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-hud font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>RETRY</span>
@@ -378,7 +378,7 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-hud font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#1f2428] hover:bg-[#2c3339] text-[#e2dcd0] font-hud font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>BACK TO TEACHER STUDIO</span>

@@ -368,9 +368,9 @@ const INITIAL_SEED_ACCOUNTS: EmbeddedStaffAccount[] = [
   {
     id: 'staff-tch-4d948c6f328c',
     username: 'alka.mam',
-    displayName: 'Alka Mam (In-Charge)',
+    displayName: 'Alka Mam (Economics Faculty)',
     role: 'teacher_in_charge',
-    title: 'Class 11th In-Charge',
+    title: 'Economics & Commerce Faculty',
     passwordHash:
       'scrypt:2bd1f31ecc5d3e241a55c01a88e9ca52:3d9aaa0428a8ec02502e82a01fa7c44d607890c2377a14f61d47899c3871183035410de57f1108c270fcd6ba13535a7f30e8c9f38bc558b026012b791abbde6a',
     active: true,
@@ -1409,9 +1409,9 @@ export async function handleEmbeddedApiRequest(
           updatedAt: ts,
           publishedAt: cycleInfo.cycleStartMs,
           authorId: 'staff-tch-4d948c6f328c',
-          authorName: 'Alka Mam (In-Charge)',
+          authorName: 'Diksha Mam (In-Charge)',
           authorRole: 'teacher_in_charge',
-          authorRoleLabel: 'Teacher / In-Charge',
+          authorRoleLabel: 'Class In-Charge',
           status: 'published',
           attachments: [],
           version: 1,

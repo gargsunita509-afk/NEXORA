@@ -3,14 +3,8 @@ import {
   Bot,
   Send,
   ExternalLink,
-  Sparkles,
   AlertCircle,
-  RefreshCw,
   Trash2,
-  CheckCircle,
-  BookOpen,
-  Code,
-  Zap,
 } from 'lucide-react';
 import { geminiClient, ChatMessage, HealthCheckResponse } from '../../services/gemini';
 import { audioFX } from '../../services/audio';
@@ -77,7 +71,7 @@ export const GeminiModule: React.FC = () => {
       console.error(err);
       setErrorMessage(
         err.message ||
-          'Unable to reach Gemini AI backend. Verify server configuration or use the official Gemini shortcut.'
+          'Unable to reach NEXSOLVE backend. Verify server configuration or use the external study link.'
       );
       audioFX.playError();
     } finally {
@@ -86,14 +80,14 @@ export const GeminiModule: React.FC = () => {
   };
 
   const handleClearHistory = () => {
-    if (!window.confirm('Clear conversation history?')) return;
+    if (!window.confirm('Clear NEXSOLVE conversation history?')) return;
     audioFX.playClick();
     geminiClient.clearLocalHistory();
     setMessages([
       {
         id: 'msg-reset',
         role: 'model',
-        text: 'Conversation history cleared. Ready for new Class 11 questions.',
+        text: 'Conversation history cleared. NEXSOLVE is ready for new Class 11 questions.',
         timestamp: Date.now(),
       },
     ]);
@@ -109,44 +103,44 @@ export const GeminiModule: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl jarvis-panel border border-cyan-500/30">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl jarvis-panel border border-[#789c80]/30">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono-code text-xs font-bold uppercase">
+            <span className="px-2.5 py-0.5 rounded bg-[#153929]/90 border border-[#789c80]/40 text-[#e0be6f] font-mono-code text-xs font-bold uppercase">
               MODULE 08
             </span>
-            <span className="text-xs font-mono-code text-slate-400">ACADEMIC COPILOT</span>
+            <span className="text-xs font-mono-code text-[#9c968a]">ACADEMIC COPILOT</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold font-hud text-white mt-1">
-            GEMINI AI CLASSROOM ASSISTANT
+          <h2 className="text-xl sm:text-2xl font-bold font-hud text-[#f3efe6] mt-1">
+            NEXSOLVE — ACADEMIC SOLVER
           </h2>
-          <p className="text-xs sm:text-sm text-slate-300 font-sans mt-0.5">
+          <p className="text-xs sm:text-sm text-[#c9c2b6] font-sans mt-0.5">
             Syllabus tutoring • Step-by-step math derivations • Concept clarifications
           </p>
         </div>
 
-        {/* Official Gemini Shortcut Action */}
+        {/* External Companion Action */}
         <div className="flex items-center gap-3">
           <button
             onClick={handleOpenOfficialGemini}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-hud text-xs sm:text-sm font-bold shadow-[0_0_20px_rgba(79,70,229,0.4)] transition"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#153929] to-[#1f4f39] hover:from-[#1f4f39] hover:to-[#2d6a4f] border border-[#c9a24d]/45 text-[#f3efe6] font-hud text-xs sm:text-sm font-bold transition cursor-pointer"
           >
-            <Bot className="w-4 h-4" />
-            <span>LAUNCH GEMINI.GOOGLE.COM</span>
-            <ExternalLink className="w-3.5 h-3.5 ml-0.5" />
+            <Bot className="w-4 h-4 text-[#e0be6f]" />
+            <span>OPEN WEB STUDY LINK</span>
+            <ExternalLink className="w-3.5 h-3.5 ml-0.5 text-[#c9a24d]" />
           </button>
         </div>
       </div>
 
       {/* Backend Status Notice Banner if Not Configured */}
       {!isConfigured && (
-        <div className="p-4 rounded-xl bg-cyan-950/20 border border-cyan-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono-code">
+        <div className="p-4 rounded-xl bg-[#171a1c]/85 border border-[#c9a24d]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono-code">
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-[#c9a24d] shrink-0 mt-0.5" />
             <div>
-              <strong className="text-white">Server-side GEMINI_API_KEY:</strong>{' '}
-              <span className="text-slate-300">
-                To activate in-app AI study chat, configure <code className="text-cyan-300">GEMINI_API_KEY</code> in project secrets. You can also use the direct button above to access official Gemini anytime.
+              <strong className="text-[#f3efe6]">Server-side GEMINI_API_KEY:</strong>{' '}
+              <span className="text-[#c9c2b6]">
+                To activate in-app NEXSOLVE chat, configure <code className="text-[#e0be6f]">GEMINI_API_KEY</code> in server environment settings.
               </span>
             </div>
           </div>
@@ -155,7 +149,7 @@ export const GeminiModule: React.FC = () => {
 
       {/* Quick Prompts Carousel */}
       <div className="space-y-1.5">
-        <div className="text-[11px] font-mono-code text-cyan-400/80 uppercase font-bold">
+        <div className="text-[11px] font-mono-code text-[#c9a24d] uppercase font-bold">
           Quick Study Prompts
         </div>
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
@@ -163,7 +157,7 @@ export const GeminiModule: React.FC = () => {
             <button
               key={idx}
               onClick={() => handleSendMessage(prompt)}
-              className="px-3 py-1.5 rounded-lg bg-slate-900/80 hover:bg-cyan-950/40 border border-cyan-500/20 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-200 text-xs font-sans whitespace-nowrap transition"
+              className="px-3 py-1.5 rounded-lg bg-[#111315]/90 hover:bg-[#153929]/70 border border-[#789c80]/25 hover:border-[#c9a24d]/50 text-[#e2dcd0] hover:text-[#e0be6f] text-xs font-sans whitespace-nowrap transition cursor-pointer"
             >
               ⚡ {prompt}
             </button>
@@ -172,19 +166,19 @@ export const GeminiModule: React.FC = () => {
       </div>
 
       {/* Main Chat Interface */}
-      <div className="rounded-2xl jarvis-panel border border-cyan-500/30 overflow-hidden flex flex-col h-[520px]">
+      <div className="rounded-2xl jarvis-panel border border-[#789c80]/30 overflow-hidden flex flex-col h-[520px]">
         {/* Chat Header */}
-        <div className="px-4 py-3 border-b border-cyan-500/20 bg-slate-950/60 flex items-center justify-between">
+        <div className="px-4 py-3 border-b border-[#789c80]/20 bg-[#0b0d0e]/90 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Bot className="w-4 h-4 text-cyan-400 animate-pulse" />
-            <span className="font-hud font-bold text-xs text-white uppercase tracking-wider">
-              NEXORA ACADEMIC ASSISTANT (GEMINI-3.8-FLASH)
+            <Bot className="w-4 h-4 text-[#c9a24d]" />
+            <span className="font-hud font-bold text-xs text-[#f3efe6] uppercase tracking-wider">
+              NEXSOLVE ACADEMIC COPILOT
             </span>
           </div>
 
           <button
             onClick={handleClearHistory}
-            className="flex items-center gap-1 text-[11px] font-mono-code text-slate-400 hover:text-red-400 transition"
+            className="flex items-center gap-1 text-[11px] font-mono-code text-[#9c968a] hover:text-red-400 transition cursor-pointer"
             title="Clear Chat History"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -202,16 +196,16 @@ export const GeminiModule: React.FC = () => {
                 className={`flex gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}
               >
                 {!isUser && (
-                  <div className="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center shrink-0 mt-0.5">
-                    <Bot className="w-4 h-4 text-cyan-300" />
+                  <div className="w-7 h-7 rounded-lg bg-[#153929] border border-[#789c80]/40 flex items-center justify-center shrink-0 mt-0.5">
+                    <Bot className="w-4 h-4 text-[#e0be6f]" />
                   </div>
                 )}
 
                 <div
                   className={`p-3.5 sm:p-4 rounded-2xl max-w-[85%] text-xs sm:text-sm font-sans leading-relaxed whitespace-pre-wrap ${
                     isUser
-                      ? 'bg-cyan-600 text-black font-medium rounded-tr-none shadow-[0_0_15px_rgba(0,240,255,0.3)]'
-                      : 'bg-slate-900/90 border border-cyan-500/20 text-slate-100 rounded-tl-none shadow-md'
+                      ? 'bg-[#c9a24d] text-[#050507] font-semibold rounded-tr-none shadow-md'
+                      : 'bg-[#171a1c]/95 border border-[#789c80]/25 text-[#f3efe6] rounded-tl-none shadow-md'
                   }`}
                 >
                   {m.text}
@@ -222,11 +216,11 @@ export const GeminiModule: React.FC = () => {
 
           {isLoading && (
             <div className="flex gap-3 justify-start items-center">
-              <div className="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center shrink-0">
-                <Bot className="w-4 h-4 text-cyan-300 animate-spin" />
+              <div className="w-7 h-7 rounded-lg bg-[#153929] border border-[#789c80]/40 flex items-center justify-center shrink-0">
+                <Bot className="w-4 h-4 text-[#e0be6f] animate-spin" />
               </div>
-              <div className="p-3 rounded-xl bg-slate-900/90 border border-cyan-500/20 text-xs font-mono-code text-cyan-400 animate-pulse">
-                Analyzing Class 11 academic syllabus...
+              <div className="p-3 rounded-xl bg-[#171a1c] border border-[#789c80]/25 text-xs font-mono-code text-[#b6cfb9]">
+                NEXSOLVE is analyzing Class 11 syllabus...
               </div>
             </div>
           )}
@@ -249,21 +243,21 @@ export const GeminiModule: React.FC = () => {
             e.preventDefault();
             handleSendMessage();
           }}
-          className="p-3 border-t border-cyan-500/20 bg-slate-950/80 flex items-center gap-2"
+          className="p-3 border-t border-[#789c80]/20 bg-[#0b0d0e]/90 flex items-center gap-2"
         >
           <input
             type="text"
             value={inputPrompt}
             onChange={(e) => setInputPrompt(e.target.value)}
-            placeholder="Ask a question in Physics, Chemistry, Maths, Economics, English..."
+            placeholder="Ask NEXSOLVE in Physics, Chemistry, Maths, Economics, English..."
             disabled={isLoading}
-            className="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 border border-cyan-500/30 text-white text-xs sm:text-sm outline-none focus:border-cyan-400 disabled:opacity-50"
+            className="flex-1 px-4 py-2.5 rounded-xl bg-[#171a1c] border border-[#789c80]/30 text-[#f3efe6] placeholder:text-[#9c968a] text-xs sm:text-sm outline-none focus:border-[#c9a24d] disabled:opacity-50"
           />
 
           <button
             type="submit"
             disabled={isLoading || !inputPrompt.trim()}
-            className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-40 text-black font-hud text-xs font-bold transition shadow-[0_0_12px_rgba(0,240,255,0.4)] flex items-center gap-1.5"
+            className="px-5 py-2.5 rounded-xl bg-[#c9a24d] hover:bg-[#e0be6f] disabled:opacity-40 text-[#050507] font-hud text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
           >
             <span>SEND</span>
             <Send className="w-3.5 h-3.5" />

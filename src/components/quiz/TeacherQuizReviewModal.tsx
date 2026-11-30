@@ -331,10 +331,10 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in">
-        <div className="relative w-full max-w-5xl my-auto rounded-3xl jarvis-panel border border-cyan-500/50 shadow-[0_0_50px_rgba(0,240,255,0.2)] bg-[#040814] flex flex-col max-h-[94vh]">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in">
+        <div className="relative w-full max-w-5xl my-auto rounded-3xl jarvis-panel border border-[#2c3339] shadow-[0_0_50px_rgba(0,0,0,0.6)] bg-[#050507] flex flex-col max-h-[94vh]">
           {/* Header Bar */}
-          <div className="p-4 sm:p-6 border-b border-cyan-500/20 flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0 bg-slate-950/90 rounded-t-3xl">
+          <div className="p-4 sm:p-6 border-b border-[#2c3339] flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0 bg-[#111315] rounded-t-3xl">
             <div>
               <div className="flex items-center gap-2 flex-wrap mb-2">
                 <UniversalBackButton
@@ -342,20 +342,20 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                   onClick={onClose}
                   className="py-1.5 min-h-[38px] text-xs"
                 />
-                <span className="px-2.5 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono-code text-[11px] font-bold uppercase">
+                <span className="px-2.5 py-1 rounded-xl bg-[#153929]/50 border border-[#789c80]/40 text-[#9ab8a0] font-mono-code text-[11px] font-bold uppercase">
                   TEACHER STUDIO • REVIEW &amp; EDIT
                 </span>
-                <span className="text-xs font-mono-code text-slate-400">
+                <span className="text-xs font-mono-code text-[#9c968a]">
                   {editedQuiz.classLevel || 'Class 11TH'} • {editedQuiz.stream}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-400/30 text-[10px] font-mono-code font-bold">
+                <span className="px-2 py-0.5 rounded bg-[#c9a24d]/15 text-[#e0be6f] border border-[#c9a24d]/35 text-[10px] font-mono-code font-bold">
                   {editedQuiz.difficulty || 'Medium'}
                 </span>
                 <span className="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-mono-code font-bold">
                   {totalMarks} TOTAL MARKS
                 </span>
                 {editedQuiz.isDraft && (
-                  <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[10px] font-mono-code font-bold">
+                  <span className="px-2 py-0.5 rounded bg-[#c9a24d]/20 text-[#e0be6f] border border-[#c9a24d]/40 text-[10px] font-mono-code font-bold">
                     DRAFT
                   </span>
                 )}
@@ -366,18 +366,18 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                 type="text"
                 value={editedQuiz.title}
                 onChange={(e) => setEditedQuiz({ ...editedQuiz, title: e.target.value })}
-                className="mt-1.5 text-lg sm:text-xl font-hud font-bold text-white bg-transparent border-b border-cyan-500/30 focus:border-cyan-400 outline-none w-full max-w-xl pb-0.5"
+                className="mt-1.5 text-lg sm:text-xl font-hud font-bold text-[#f3efe6] bg-transparent border-b border-[#2c3339] focus:border-[#c9a24d] outline-none w-full max-w-xl pb-0.5"
                 placeholder="Question Paper / Quiz Title"
               />
 
-              <div className="flex items-center gap-3 text-xs font-mono-code text-slate-400 mt-1 flex-wrap">
-                <span>Subject: <strong className="text-cyan-300">{editedQuiz.subject}</strong></span>
+              <div className="flex items-center gap-3 text-xs font-mono-code text-[#9c968a] mt-1 flex-wrap">
+                <span>Subject: <strong className="text-[#e0be6f]">{editedQuiz.subject}</strong></span>
                 <span>•</span>
-                <span>Questions: <strong className="text-white">{editedQuiz.questions.length}</strong></span>
+                <span>Questions: <strong className="text-[#f3efe6]">{editedQuiz.questions.length}</strong></span>
                 <span>•</span>
                 <span>Max Marks: <strong className="text-emerald-300">{totalMarks}</strong></span>
                 <span>•</span>
-                <span>Duration: <strong className="text-white">{Math.round(editedQuiz.timeLimitSeconds / 60)} min</strong></span>
+                <span>Duration: <strong className="text-[#f3efe6]">{Math.round(editedQuiz.timeLimitSeconds / 60)} min</strong></span>
                 {editedQuiz.assignedStudentIds && editedQuiz.assignedStudentIds.length > 0 && (
                   <>
                     <span>•</span>
@@ -400,7 +400,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                   audioFX.playClick();
                   setIsPaperPreviewOpen(true);
                 }}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-600/30 border border-purple-400/50 hover:bg-purple-600 text-purple-200 hover:text-white font-hud text-xs font-bold transition shadow-[0_0_15px_rgba(168,85,247,0.3)] cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#c9a24d]/15 border border-[#c9a24d]/45 hover:bg-[#c9a24d] text-[#e0be6f] hover:text-[#050507] font-hud text-xs font-bold transition shadow-[0_0_15px_rgba(201,162,77,0.2)] cursor-pointer"
                 title="Open dedicated examination paper printable preview"
               >
                 <Eye className="w-3.5 h-3.5" />
@@ -434,7 +434,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                   }
                 }}
                 disabled={isDownloadingPdf}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600/30 border border-emerald-400/50 hover:bg-emerald-600 text-emerald-200 hover:text-white font-hud text-xs font-bold transition shadow-[0_0_15px_rgba(168,85,247,0.3)] cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600/30 border border-emerald-400/50 hover:bg-emerald-600 text-emerald-200 hover:text-white font-hud text-xs font-bold transition cursor-pointer disabled:opacity-50"
                 title="Download Question Paper PDF directly"
               >
                 {isDownloadingPdf ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
@@ -443,7 +443,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
 
               <button
                 onClick={handleAddQuestion}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 hover:border-cyan-400 text-cyan-300 hover:text-white font-hud text-xs font-bold transition cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#171a1c] border border-[#789c80]/40 hover:border-[#9ab8a0] text-[#9ab8a0] hover:text-[#f3efe6] font-hud text-xs font-bold transition cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>ADD</span>
@@ -452,7 +452,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
               <button
                 onClick={handleDuplicateDraft}
                 disabled={isSaving}
-                className="flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 text-slate-300 hover:text-white font-hud text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-1 px-3 py-2 rounded-xl bg-[#171a1c] border border-[#2c3339] hover:border-[#789c80] text-[#e2dcd0] hover:text-[#f3efe6] font-hud text-xs font-bold transition cursor-pointer disabled:opacity-50"
                 title="Duplicate this paper as a new draft"
               >
                 <Copy className="w-3.5 h-3.5" />
@@ -462,7 +462,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
               <button
                 onClick={handleSaveDraft}
                 disabled={isSaving}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-amber-300 hover:text-amber-200 font-hud text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#171a1c] border border-[#c9a24d]/40 text-[#e0be6f] hover:text-[#f3efe6] font-hud text-xs font-bold transition cursor-pointer disabled:opacity-50"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>SAVE DRAFT</span>
@@ -471,7 +471,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
               <button
                 onClick={handlePublish}
                 disabled={isSaving}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-white font-hud text-xs font-bold shadow-[0_0_15px_rgba(0,240,255,0.4)] transition cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#1f4f39] to-[#c9a24d] hover:brightness-110 text-[#f3efe6] font-hud text-xs font-bold shadow-[0_0_15px_rgba(201,162,77,0.3)] transition cursor-pointer disabled:opacity-50"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>PUBLISH</span>
@@ -479,7 +479,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
 
               <button
                 onClick={onClose}
-                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                className="p-2 rounded-xl text-[#9c968a] hover:text-[#f3efe6] hover:bg-[#1f2428] transition"
                 title="Close Review Mode"
               >
                 <X className="w-5 h-5" />
@@ -495,7 +495,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                   ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300'
                   : notice.type === 'error'
                   ? 'bg-red-950/40 border-red-500/30 text-red-300'
-                  : 'bg-cyan-950/40 border-cyan-500/30 text-cyan-300'
+                  : 'bg-[#153929]/50 border-[#789c80]/30 text-[#9ab8a0]'
               }`}
             >
               <span>{notice.message}</span>
@@ -509,7 +509,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                     OPEN PDF
                   </button>
                 )}
-                <button onClick={() => setNotice(null)} className="text-slate-400 hover:text-white">
+                <button onClick={() => setNotice(null)} className="text-[#9c968a] hover:text-[#f3efe6]">
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -526,19 +526,19 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
               return (
                 <div
                   key={q.id || qIdx}
-                  className={`p-4 sm:p-5 rounded-2xl bg-slate-950/70 border transition duration-200 ${
+                  className={`p-4 sm:p-5 rounded-2xl bg-[#111315] border transition duration-200 ${
                     isRegeneratingThis
-                      ? 'border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.3)] animate-pulse'
-                      : 'border-cyan-500/20 hover:border-cyan-500/40'
+                      ? 'border-[#c9a24d] shadow-[0_0_20px_rgba(201,162,77,0.3)] animate-pulse'
+                      : 'border-[#2c3339] hover:border-[#789c80]/50'
                   }`}
                 >
                   {/* Question Header & Order / Delete Controls */}
-                  <div className="flex items-center justify-between gap-3 pb-3 border-b border-cyan-500/10 flex-wrap">
+                  <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#2c3339] flex-wrap">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono-code text-xs font-bold">
+                      <span className="px-2.5 py-0.5 rounded bg-[#153929]/55 border border-[#789c80]/40 text-[#9ab8a0] font-mono-code text-xs font-bold">
                         Q{qIdx + 1}
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300 font-mono-code text-[11px] uppercase">
+                      <span className="px-2 py-0.5 rounded bg-[#171a1c] border border-[#2c3339] text-[#e2dcd0] font-mono-code text-[11px] uppercase">
                         {q.questionType === 'case_study'
                           ? 'CASE STUDY'
                           : q.questionType === 'short_2'
@@ -550,15 +550,15 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                           : 'MCQ'}
                       </span>
                       {q.chapter && (
-                        <span className="text-[11px] font-mono-code text-slate-400 flex items-center gap-1">
-                          <Layers className="w-3 h-3 text-cyan-400" />
+                        <span className="text-[11px] font-mono-code text-[#9c968a] flex items-center gap-1">
+                          <Layers className="w-3 h-3 text-[#c9a24d]" />
                           <span>{q.chapter}</span>
                         </span>
                       )}
 
                       {/* Marks Field */}
-                      <div className="flex items-center gap-1 text-xs font-mono-code bg-slate-900 px-2 py-0.5 rounded border border-slate-700">
-                        <span className="text-slate-400">Marks:</span>
+                      <div className="flex items-center gap-1 text-xs font-mono-code bg-[#171a1c] px-2 py-0.5 rounded border border-[#2c3339]">
+                        <span className="text-[#9c968a]">Marks:</span>
                         <input
                           type="number"
                           min={1}
@@ -575,7 +575,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                       <button
                         onClick={() => handleMoveQuestion(qIdx, 'up')}
                         disabled={qIdx === 0}
-                        className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white disabled:opacity-30 transition cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[#171a1c] border border-[#2c3339] text-[#9c968a] hover:text-[#f3efe6] disabled:opacity-30 transition cursor-pointer"
                         title="Move Question Up"
                       >
                         <ChevronUp className="w-4 h-4" />
@@ -585,7 +585,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                       <button
                         onClick={() => handleMoveQuestion(qIdx, 'down')}
                         disabled={qIdx === editedQuiz.questions.length - 1}
-                        className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white disabled:opacity-30 transition cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[#171a1c] border border-[#2c3339] text-[#9c968a] hover:text-[#f3efe6] disabled:opacity-30 transition cursor-pointer"
                         title="Move Question Down"
                       >
                         <ChevronDown className="w-4 h-4" />
@@ -596,10 +596,10 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleShuffleQuestionOptions(qIdx)}
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-950/40 border border-cyan-500/30 hover:border-cyan-400 text-cyan-300 hover:text-white font-mono-code text-[11px] transition cursor-pointer"
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#153929]/50 border border-[#789c80]/40 hover:border-[#9ab8a0] text-[#9ab8a0] hover:text-[#f3efe6] font-mono-code text-[11px] transition cursor-pointer"
                           title="Shuffle options A/B/C/D and update answer key via stable option ID"
                         >
-                          <Shuffle className="w-3 h-3 text-cyan-400" />
+                          <Shuffle className="w-3 h-3 text-[#789c80]" />
                           <span className="hidden sm:inline">SHUFFLE</span>
                         </button>
                       )}
@@ -608,13 +608,13 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                       <button
                         onClick={() => handleRegenerateQuestion(qIdx)}
                         disabled={isRegeneratingThis}
-                        className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-950/40 border border-purple-500/30 hover:border-purple-400 text-purple-300 hover:text-white font-mono-code text-[11px] transition cursor-pointer disabled:opacity-50"
+                        className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#c9a24d]/15 border border-[#c9a24d]/35 hover:border-[#c9a24d] text-[#e0be6f] hover:text-[#f3efe6] font-mono-code text-[11px] transition cursor-pointer disabled:opacity-50"
                         title="AI Regenerate this specific question"
                       >
                         {isRegeneratingThis ? (
                           <RefreshCw className="w-3 h-3 animate-spin" />
                         ) : (
-                          <Sparkles className="w-3 h-3 text-purple-400" />
+                          <Sparkles className="w-3 h-3 text-[#c9a24d]" />
                         )}
                         <span className="hidden sm:inline">REGENERATE</span>
                       </button>
@@ -622,7 +622,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                       {/* Delete Question */}
                       <button
                         onClick={() => handleDeleteQuestion(qIdx)}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-950/30 transition cursor-pointer"
+                        className="p-1.5 rounded-lg text-[#9c968a] hover:text-red-400 hover:bg-red-950/30 transition cursor-pointer"
                         title="Delete Question"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -634,38 +634,38 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                   {isCaseStudy && (
                     <div className="mt-3 space-y-3">
                       <div>
-                        <label className="block text-[11px] font-mono-code text-cyan-400 uppercase mb-1">
+                        <label className="block text-[11px] font-mono-code text-[#c9a24d] uppercase mb-1">
                           Case Study Passage / Source Text
                         </label>
                         <textarea
                           rows={3}
                           value={q.casePassage || ''}
                           onChange={(e) => handleUpdateQuestion(qIdx, { casePassage: e.target.value })}
-                          className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-slate-200 font-sans text-xs focus:border-cyan-400 outline-none transition"
+                          className="w-full px-3.5 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-[#e2dcd0] font-sans text-xs focus:border-[#c9a24d] outline-none transition"
                           placeholder="Enter or edit case study passage or observational scenario..."
                         />
                       </div>
 
                       {/* Subquestions editor */}
-                      <div className="pl-3 border-l-2 border-cyan-500/30 space-y-3">
-                        <div className="text-[11px] font-mono-code text-slate-400 uppercase">
+                      <div className="pl-3 border-l-2 border-[#789c80]/40 space-y-3">
+                        <div className="text-[11px] font-mono-code text-[#9c968a] uppercase">
                           Case Subquestions ({q.subQuestions?.length || 0})
                         </div>
                         {q.subQuestions && q.subQuestions.map((sq, sIdx) => (
-                          <div key={sq.id || sIdx} className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+                          <div key={sq.id || sIdx} className="p-3 rounded-xl bg-[#171a1c] border border-[#2c3339] space-y-2">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono-code font-bold text-cyan-400 text-xs">
+                              <span className="font-mono-code font-bold text-[#9ab8a0] text-xs">
                                 {sq.subNumber || `(${sIdx + 1})`}
                               </span>
                               <div className="flex items-center gap-1 text-xs">
-                                <span className="text-slate-400 text-[10px]">Marks:</span>
+                                <span className="text-[#9c968a] text-[10px]">Marks:</span>
                                 <input
                                   type="number"
                                   min={1}
                                   max={5}
                                   value={sq.marks}
                                   onChange={(e) => handleUpdateSubQuestion(qIdx, sIdx, { marks: Number(e.target.value) || 1 })}
-                                  className="w-10 bg-slate-950 border border-slate-700 text-emerald-300 text-center rounded text-xs"
+                                  className="w-10 bg-[#050507] border border-[#2c3339] text-emerald-300 text-center rounded text-xs"
                                 />
                               </div>
                             </div>
@@ -673,14 +673,14 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                               type="text"
                               value={sq.question}
                               onChange={(e) => handleUpdateSubQuestion(qIdx, sIdx, { question: e.target.value })}
-                              className="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-xs text-white"
+                              className="w-full bg-[#050507] border border-[#2c3339] rounded px-2.5 py-1 text-xs text-[#f3efe6]"
                               placeholder="Subquestion statement..."
                             />
                             <input
                               type="text"
                               value={sq.modelAnswer || ''}
                               onChange={(e) => handleUpdateSubQuestion(qIdx, sIdx, { modelAnswer: e.target.value })}
-                              className="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-[11px] text-emerald-300"
+                              className="w-full bg-[#050507] border border-[#2c3339] rounded px-2.5 py-1 text-[11px] text-emerald-300"
                               placeholder="Expected model answer key points..."
                             />
                           </div>
@@ -692,14 +692,14 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                   {/* Main Question Statement */}
                   {!isCaseStudy && (
                     <div className="mt-3">
-                      <label className="block text-[11px] font-mono-code text-slate-400 uppercase mb-1">
+                      <label className="block text-[11px] font-mono-code text-[#9c968a] uppercase mb-1">
                         Question Statement (Editable)
                       </label>
                       <textarea
                         rows={2}
                         value={q.question}
                         onChange={(e) => handleUpdateQuestion(qIdx, { question: e.target.value })}
-                        className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-cyan-500/30 text-white font-hud text-sm focus:border-cyan-400 outline-none transition"
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#050507] border border-[#2c3339] text-[#f3efe6] font-hud text-sm focus:border-[#c9a24d] outline-none transition"
                         placeholder="Enter question text..."
                       />
                     </div>
@@ -708,7 +708,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                   {/* MCQ Options Grid (if MCQ) */}
                   {isMCQ && q.options && (
                     <div className="mt-3">
-                      <label className="block text-[11px] font-mono-code text-slate-400 uppercase mb-1.5 flex items-center justify-between">
+                      <label className="block text-[11px] font-mono-code text-[#9c968a] uppercase mb-1.5 flex items-center justify-between">
                         <span>Options &amp; Correct Option Key (Click A/B/C/D to set correct option)</span>
                         <span className="text-emerald-400 font-bold">
                           Correct: Option {String.fromCharCode(65 + (q.correctIndex ?? 0))}
@@ -725,7 +725,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                               className={`p-2.5 rounded-xl border flex items-center gap-2.5 transition cursor-pointer ${
                                 isCorrect
                                   ? 'bg-emerald-950/40 border-emerald-400/80 shadow-[0_0_12px_rgba(16,185,129,0.2)]'
-                                  : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
+                                  : 'bg-[#171a1c] border-[#2c3339] hover:border-[#789c80]/50'
                               }`}
                             >
                               <button
@@ -737,7 +737,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                                 className={`w-6 h-6 rounded-lg flex items-center justify-center font-mono-code font-bold text-xs shrink-0 transition ${
                                   isCorrect
                                     ? 'bg-emerald-500 text-black shadow-md'
-                                    : 'bg-slate-800 text-slate-400 hover:text-white'
+                                    : 'bg-[#1f2428] text-[#9c968a] hover:text-[#f3efe6]'
                                 }`}
                               >
                                 {String.fromCharCode(65 + optIdx)}
@@ -748,7 +748,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                                 value={opt}
                                 onClick={(e) => e.stopPropagation()}
                                 onChange={(e) => handleUpdateOption(qIdx, optIdx, e.target.value)}
-                                className="flex-1 bg-transparent text-white text-xs font-sans outline-none focus:text-cyan-200"
+                                className="flex-1 bg-transparent text-[#f3efe6] text-xs font-sans outline-none focus:text-[#e0be6f]"
                                 placeholder={`Option ${String.fromCharCode(65 + optIdx)}`}
                               />
 
@@ -772,7 +772,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                         rows={2}
                         value={q.modelAnswer || q.explanation || ''}
                         onChange={(e) => handleUpdateQuestion(qIdx, { modelAnswer: e.target.value, explanation: e.target.value })}
-                        className="w-full px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-emerald-500/30 text-emerald-200 font-sans text-xs focus:border-emerald-400 outline-none transition"
+                        className="w-full px-3.5 py-1.5 rounded-xl bg-[#050507] border border-emerald-500/30 text-emerald-200 font-sans text-xs focus:border-emerald-400 outline-none transition"
                         placeholder="Expected step-by-step model response according to CBSE marking scheme..."
                       />
                     </div>
@@ -781,15 +781,15 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                   {/* Explanation for MCQs */}
                   {isMCQ && (
                     <div className="mt-3">
-                      <label className="block text-[11px] font-mono-code text-slate-400 uppercase mb-1 flex items-center gap-1">
-                        <HelpCircle className="w-3 h-3 text-cyan-400" />
+                      <label className="block text-[11px] font-mono-code text-[#9c968a] uppercase mb-1 flex items-center gap-1">
+                        <HelpCircle className="w-3 h-3 text-[#789c80]" />
                         <span>NCERT Explanation &amp; Rationale</span>
                       </label>
                       <textarea
                         rows={2}
                         value={q.explanation}
                         onChange={(e) => handleUpdateQuestion(qIdx, { explanation: e.target.value })}
-                        className="w-full px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-300 font-sans text-xs focus:border-cyan-400 outline-none transition"
+                        className="w-full px-3.5 py-1.5 rounded-xl bg-[#050507] border border-[#2c3339] text-[#e2dcd0] font-sans text-xs focus:border-[#c9a24d] outline-none transition"
                         placeholder="Step-by-step academic explanation for students..."
                       />
                     </div>
@@ -800,9 +800,9 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
           </div>
 
           {/* Footer Info Bar */}
-          <div className="p-4 border-t border-cyan-500/20 bg-slate-950/80 rounded-b-3xl flex items-center justify-between text-xs font-mono-code text-slate-400 shrink-0 flex-wrap gap-2">
+          <div className="p-4 border-t border-[#2c3339] bg-[#111315] rounded-b-3xl flex items-center justify-between text-xs font-mono-code text-[#9c968a] shrink-0 flex-wrap gap-2">
             <div>
-              <span>Live Assessment • Total Questions: <strong className="text-white">{editedQuiz.questions.length}</strong> • Total Marks: <strong className="text-emerald-300">{totalMarks}</strong></span>
+              <span>Live Assessment • Total Questions: <strong className="text-[#f3efe6]">{editedQuiz.questions.length}</strong> • Total Marks: <strong className="text-emerald-300">{totalMarks}</strong></span>
             </div>
             <div className="flex items-center gap-3">
               <button
@@ -810,7 +810,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                   audioFX.playClick();
                   setIsPaperPreviewOpen(true);
                 }}
-                className="text-purple-300 hover:text-white font-bold cursor-pointer flex items-center gap-1"
+                className="text-[#e0be6f] hover:text-[#f3efe6] font-bold cursor-pointer flex items-center gap-1"
               >
                 <Eye className="w-3 h-3" />
                 <span>Preview Paper</span>
@@ -818,14 +818,14 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
               <span>•</span>
               <button
                 onClick={handleSaveDraft}
-                className="text-amber-300 hover:underline cursor-pointer"
+                className="text-[#c9a24d] hover:underline cursor-pointer"
               >
                 Save as Draft
               </button>
               <span>•</span>
               <button
                 onClick={handlePublish}
-                className="text-cyan-400 hover:underline font-bold cursor-pointer"
+                className="text-[#9ab8a0] hover:underline font-bold cursor-pointer"
               >
                 Publish to Arena
               </button>

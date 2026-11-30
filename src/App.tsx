@@ -12,8 +12,11 @@ import { UpdateNotificationModal } from './components/UpdateNotificationModal';
 import { OfflineWarningModal } from './components/OfflineWarningModal';
 import { UniversalBackButton } from './components/UniversalBackButton';
 import { StaffAuthModal } from './components/StaffAuthModal';
+import { BackgroundStudioModal } from './components/BackgroundStudioModal';
 import { syncService } from './services/syncService';
 import { staffContentService } from './services/staffContentService';
+import { backgroundService, BackgroundConfig } from './services/backgroundService';
+import { resolveApiUrl } from './services/updateService';
 
 // Modules
 import { DashboardModule } from './components/modules/DashboardModule';
@@ -28,9 +31,33 @@ import { GamesModule } from './components/modules/GamesModule';
 import { GeminiModule } from './components/modules/GeminiModule';
 import { ClassIntroModule } from './components/modules/ClassIntroModule';
 import { CalculatorModule } from './components/modules/CalculatorModule';
+import { FullScreenModuleHeader } from './components/dashboard/FullScreenModuleHeader';
+import { useDeviceMode } from './hooks/useDeviceMode';
+
+const MODULE_TITLES: Record<string, string> = {
+  dashboard: 'NEXORA Command Center',
+  timetable: 'Class Timetable',
+  notes: 'Digital Sketchboard',
+  calculator: 'Scientific Calculator',
+  quiz: 'Quiz Arena & Papers',
+  gemini: 'NEXSOLVE',
+  games: 'Retro Arcade Lounge',
+  timer: 'Study Focus Timer',
+  youtube: 'YouTube Gateway',
+  intro: 'Class Showcase',
+  diary: 'Class Diary',
+  quick_notes: 'Staff Quick Notes',
+};
+
+const POSITION_MAP: Record<BackgroundConfig['position'], string> = {
+  center: 'center center',
+  top: 'center top',
+  bottom: 'center bottom',
+  left: 'left center',
+  right: 'right center',
+};
 
 export default function App() {
-  // Show welcome animation only once per session / page load
   const [showWelcome, setShowWelcome] = useState<boolean>(() => {
     try {
       const shown = sessionStorage.getItem('class_os_welcome_shown');
@@ -43,6 +70,11 @@ export default function App() {
   const [activeModule, setActiveModule] = useState<NavModule>('dashboard');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { isOrbitalActive } = useDeviceMode();
+
+  // Global Custom Background Studio State (persisted locally + synced with backend)
+  const [bgConfig, setBgConfig] = useState<BackgroundConfig>(() => backgroundService.getConfig());
+  const [isBackgroundStudioOpen, setIsBackgroundStudioOpen] = useState(false);
 
   // Staff Authentication state (Teacher/In-Charge & Developer)
   const [staffUser, setStaffUser] = useState<StaffUser | null>(
@@ -61,22 +93,31 @@ export default function App() {
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
   const [offlineBlockedFeature, setOfflineBlockedFeature] = useState<string | null>(null);
 
-  // Attempt sync & verify staff session when application mounts
   useEffect(() => {
     syncService.syncPendingAttempts();
     staffContentService.checkAuthStatus();
 
-    const unsub = staffContentService.subscribe(() => {
+    const unsubBg = backgroundService.subscribe((nextBg) => {
+      setBgConfig(nextBg);
+    });
+    backgroundService.fetchSyncedPreferences().then((syncedBg) => {
+      setBgConfig(syncedBg);
+    });
+
+    const unsubStaff = staffContentService.subscribe(() => {
       const current = staffContentService.getCurrentStaffUser();
       setStaffUser(current);
-      // If staff user logs out or session expires while on a protected module, immediately lock & redirect
       if (!current) {
         setActiveModule((prev) =>
           prev === 'diary' || prev === 'quick_notes' ? 'dashboard' : prev
         );
       }
     });
-    return unsub;
+
+    return () => {
+      unsubBg();
+      unsubStaff();
+    };
   }, []);
 
   // Guard against direct URL hash attempts (#diary, #quick_notes)
@@ -108,40 +149,46 @@ export default function App() {
       return;
     }
 
-    // Strict route-level permission guard for Diary and Quick Notes: never switch module for unauthorized users
     if (mod === 'diary' || mod === 'quick_notes') {
       if (!staffContentService.isStaffAuthenticated()) {
-        setActiveModule('dashboard');
+        setPendingProtectedModule(mod);
+        setStaffPortalTab('login');
+        setIsStaffPortalOpen(true);
         return;
       }
     }
 
-    // Strict offline blocking for internet-dependent features: Gemini AI & YouTube streaming
     if (
       (mod === 'youtube' || mod === 'gemini') &&
       typeof navigator !== 'undefined' &&
       !navigator.onLine
     ) {
-      setOfflineBlockedFeature(mod === 'youtube' ? 'YouTube Streaming' : 'Gemini AI');
+      setOfflineBlockedFeature(mod === 'youtube' ? 'YouTube Streaming' : 'NEXSOLVE AI');
       return;
     }
 
     setActiveModule(mod);
   };
 
-  const renderModuleContent = () => {
-    const isStaffAuthorized = Boolean(
-      staffUser &&
-        (staffUser.role === 'teacher_in_charge' || staffUser.role === 'developer')
-    );
+  const isStaffAuthorized = Boolean(
+    staffUser &&
+      (staffUser.role === 'teacher_in_charge' || staffUser.role === 'developer')
+  );
 
+  const renderModuleContent = () => {
     switch (activeModule) {
       case 'dashboard':
         return (
           <DashboardModule
             onNavigate={handleSelectModule}
             staffUser={staffUser}
-            onOpenStaffPortal={() => setIsStaffPortalOpen(true)}
+            onOpenStaffPortal={() => {
+              setStaffPortalTab('login');
+              setIsStaffPortalOpen(true);
+            }}
+            onOpenDiagnostics={() => setIsDiagnosticsOpen(true)}
+            onToggleSidebar={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            onOpenBackgroundStudio={() => setIsBackgroundStudioOpen(true)}
           />
         );
       case 'timetable':
@@ -151,11 +198,25 @@ export default function App() {
       case 'notes':
         return <SketchboardModule />;
       case 'diary':
-      case 'quick_notes':
-        return (
+        return isStaffAuthorized ? (
+          <DiaryModule />
+        ) : (
           <DashboardModule
             onNavigate={handleSelectModule}
             staffUser={staffUser}
+            onOpenStaffPortal={() => setIsStaffPortalOpen(true)}
+            onOpenBackgroundStudio={() => setIsBackgroundStudioOpen(true)}
+          />
+        );
+      case 'quick_notes':
+        return isStaffAuthorized ? (
+          <QuickNotesModule />
+        ) : (
+          <DashboardModule
+            onNavigate={handleSelectModule}
+            staffUser={staffUser}
+            onOpenStaffPortal={() => setIsStaffPortalOpen(true)}
+            onOpenBackgroundStudio={() => setIsBackgroundStudioOpen(true)}
           />
         );
       case 'timer':
@@ -184,34 +245,88 @@ export default function App() {
             onNavigate={handleSelectModule}
             staffUser={staffUser}
             onOpenStaffPortal={() => setIsStaffPortalOpen(true)}
+            onOpenBackgroundStudio={() => setIsBackgroundStudioOpen(true)}
           />
         );
     }
   };
 
+  const resolvedBgImage =
+    bgConfig.mode === 'image' && bgConfig.imageUrl
+      ? bgConfig.imageUrl.startsWith('data:') || bgConfig.imageUrl.startsWith('http')
+        ? bgConfig.imageUrl
+        : resolveApiUrl(bgConfig.imageUrl)
+      : null;
+
   return (
-    <div className="min-h-screen bg-[#040814] print:bg-white print:min-h-0 print:h-auto text-slate-100 print:text-slate-900 flex flex-col font-sans relative selection:bg-cyan-500 selection:text-black">
+    <div className="min-h-screen bg-[#050507] print:bg-white print:min-h-0 print:h-auto text-[#f3efe6] print:text-slate-900 flex flex-col font-sans relative selection:bg-[#c9a24d] selection:text-[#050507]">
+      {/* Global Custom Background Render Layer */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none no-print print:hidden overflow-hidden"
+        style={{
+          backgroundColor:
+            bgConfig.mode === 'solid' && bgConfig.solidColor ? bgConfig.solidColor : '#050507',
+        }}
+      >
+        {resolvedBgImage && (
+          <div
+            className="absolute inset-0 transition-opacity duration-300"
+            style={{
+              backgroundImage: `url("${resolvedBgImage}")`,
+              backgroundRepeat: 'no-repeat',
+              backgroundSize: bgConfig.fit === 'center' ? 'auto' : bgConfig.fit,
+              backgroundPosition: POSITION_MAP[bgConfig.position] || 'center center',
+              filter: `brightness(${bgConfig.brightness}%)`,
+            }}
+          />
+        )}
+        {bgConfig.mode !== 'default' && bgConfig.overlayOpacity > 0 && (
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundColor: `rgba(5, 5, 7, ${Math.min(0.95, Math.max(0, bgConfig.overlayOpacity / 100))})`,
+            }}
+          />
+        )}
+      </div>
+
       {/* Cinematic Welcome Animation (Runs once on first load) */}
       {showWelcome && <WelcomeAnimation onComplete={handleWelcomeComplete} />}
 
-      {/* Main Persistent Header */}
-      <div className="no-print print:hidden">
-        <Header
-          currentModule={activeModule}
+      {/* Main Persistent Header (Mobile & non-orbital layouts) */}
+      {!isOrbitalActive && (
+        <div className="no-print print:hidden relative z-30">
+          <Header
+            currentModule={activeModule}
+            isPresentationMode={isPresentationMode}
+            onTogglePresentation={() => setIsPresentationMode(!isPresentationMode)}
+            onOpenBackup={() => setIsBackupModalOpen(true)}
+            onOpenDiagnostics={() => setIsDiagnosticsOpen(true)}
+            isMobileMenuOpen={isMobileMenuOpen}
+            onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            staffUser={staffUser}
+            onOpenStaffPortal={() => setIsStaffPortalOpen(true)}
+            onOpenBackgroundStudio={() => setIsBackgroundStudioOpen(true)}
+          />
+        </div>
+      )}
+
+      {/* Full-Screen Module Header for Orbital / Smart Board Mode */}
+      {isOrbitalActive && activeModule !== 'dashboard' && (
+        <FullScreenModuleHeader
+          moduleTitle={MODULE_TITLES[activeModule] || activeModule}
+          onGoHome={() => handleSelectModule('dashboard')}
           isPresentationMode={isPresentationMode}
           onTogglePresentation={() => setIsPresentationMode(!isPresentationMode)}
-          onOpenBackup={() => setIsBackupModalOpen(true)}
-          onOpenDiagnostics={() => setIsDiagnosticsOpen(true)}
-          isMobileMenuOpen={isMobileMenuOpen}
-          onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          staffUser={staffUser}
-          onOpenStaffPortal={() => setIsStaffPortalOpen(true)}
+          onToggleSidebar={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          onOpenBackgroundStudio={() => setIsBackgroundStudioOpen(true)}
         />
-      </div>
+      )}
 
       {/* Main Application Body */}
-      <div className="flex-1 flex w-full relative print:block print:w-full">
-        {/* Navigation Sidebar */}
+      <div className="flex-1 flex w-full relative z-10 print:block print:w-full">
+        {/* Navigation Sidebar (Fixed overlay drawerOnly in Orbital/Smart Board mode so modules get 100% width) */}
         <div className="no-print print:hidden">
           <Navigation
             activeModule={activeModule}
@@ -222,16 +337,26 @@ export default function App() {
             onCloseMobile={() => setIsMobileMenuOpen(false)}
             staffUser={staffUser}
             onOpenStaffPortal={() => setIsStaffPortalOpen(true)}
+            drawerOnly={isOrbitalActive}
+            onOpenBackgroundStudio={() => setIsBackgroundStudioOpen(true)}
           />
         </div>
 
         {/* Dynamic Content Workspace */}
-        <main className="flex-1 p-3 sm:p-6 md:p-8 max-w-7xl mx-auto w-full pb-20 md:pb-12 min-w-0 print:p-0 print:m-0 print:max-w-none print:w-full print:pb-0 print:border-none print:shadow-none">
-          {activeModule !== 'dashboard' && (
+        <main
+          className={`flex-1 min-w-0 print:p-0 print:m-0 print:max-w-none print:w-full print:pb-0 print:border-none print:shadow-none ${
+            isOrbitalActive && activeModule === 'dashboard'
+              ? 'p-0 m-0 w-full max-w-none pb-0'
+              : isOrbitalActive
+              ? 'p-3 sm:p-5 md:p-6 w-full max-w-[1920px] mx-auto pb-12'
+              : 'p-3 sm:p-6 md:p-8 max-w-7xl mx-auto w-full pb-20 md:pb-12'
+          }`}
+        >
+          {!isOrbitalActive && activeModule !== 'dashboard' && (
             <div className="no-print print:hidden mb-4 sm:mb-6">
               <UniversalBackButton
                 label="BACK TO COMMAND CENTER"
-                sublabel={`Current Workspace: ${activeModule.toUpperCase()}`}
+                sublabel={`Current Workspace: ${(MODULE_TITLES[activeModule] || activeModule).toUpperCase()}`}
                 onClick={() => handleSelectModule('dashboard')}
               />
             </div>
@@ -241,22 +366,22 @@ export default function App() {
       </div>
 
       {/* Footer with 'By Vansh' branding */}
-      <div className="no-print print:hidden">
-        <Footer />
-      </div>
+      {!isOrbitalActive && (
+        <div className="no-print print:hidden relative z-10">
+          <Footer />
+        </div>
+      )}
 
       {/* Floating & Protected Modals (Screen Only) */}
       <div className="no-print print:hidden">
-        {/* 16:9 Smart Board Presentation Mode */}
         <PresentationMode
           isOpen={isPresentationMode}
           onClose={() => setIsPresentationMode(false)}
-          title={activeModule.toUpperCase()}
+          title={(MODULE_TITLES[activeModule] || activeModule).toUpperCase()}
         >
           {renderModuleContent()}
         </PresentationMode>
 
-        {/* Database Persistence & Backup Modal */}
         <BackupModal
           isOpen={isBackupModalOpen}
           onClose={() => setIsBackupModalOpen(false)}
@@ -265,23 +390,40 @@ export default function App() {
           }}
         />
 
-        {/* In-App System Verification Checks Modal */}
         <DiagnosticsModal
           isOpen={isDiagnosticsOpen}
           onClose={() => setIsDiagnosticsOpen(false)}
         />
 
-        {/* Automated In-App Update Detection Notification */}
+        <BackgroundStudioModal
+          isOpen={isBackgroundStudioOpen}
+          onClose={() => setIsBackgroundStudioOpen(false)}
+        />
+
+        <StaffAuthModal
+          isOpen={isStaffPortalOpen}
+          onClose={() => {
+            setIsStaffPortalOpen(false);
+            setPendingProtectedModule(null);
+          }}
+          initialTab={staffPortalTab}
+          onAuthSuccess={(user) => {
+            setStaffUser(user);
+            if (pendingProtectedModule) {
+              setActiveModule(pendingProtectedModule);
+              setPendingProtectedModule(null);
+            }
+          }}
+        />
+
         <UpdateNotificationModal />
 
-        {/* Internet Required Warning Modal */}
         <OfflineWarningModal
           isOpen={Boolean(offlineBlockedFeature)}
           onClose={() => setOfflineBlockedFeature(null)}
           featureName={offlineBlockedFeature || undefined}
         />
 
-        {/* Honest Offline Connectivity Alert */}
         <OfflineBanner />
       </div>
     </div>

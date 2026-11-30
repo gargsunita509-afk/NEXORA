@@ -16,9 +16,9 @@ export interface StudentProfileData {
 }
 
 // Confirmed Authoritative Subject-Teacher Directory
+// Note: Chemistry teacher is intentionally left blank until officially assigned.
 export const CONFIRMED_TEACHER_MAPPING: Record<string, string> = {
   Physics: 'Diksha Mam',
-  Chemistry: 'Harshu Mam',
   Mathematics: 'Anita Mam',
   English: 'Nancy Mam',
   Economics: 'Alka Mam',
@@ -26,7 +26,7 @@ export const CONFIRMED_TEACHER_MAPPING: Record<string, string> = {
   History: 'Ritu Mam',
   'Business Studies': 'Alka Mam',
   Accountancy: 'Alka Mam',
-  Biology: 'Shalini Mam', // Authoritative existing timetable record
+  Biology: 'Shalini Mam',
 };
 
 /**
@@ -38,14 +38,18 @@ export function normalizeStudentKey(name: string): string {
 
 /**
  * Returns the exact verified subjects and confirmed teachers for any of the 21 students.
- * Strictly respects all individual exceptions: Harshita, Vanshika, Diya, and Devansh.
+ * Respects individual electives: Geetika (AI instead of PE), Vanshika (Economics & Math, no PE),
+ * Harshita (AI), Diya (AI & Math), Devansh (Full Humanities roster).
  */
-export function getStudentProfileData(student: { id?: string; name: string; stream: StreamType; gender?: 'boy' | 'girl' }): StudentProfileData {
+export function getStudentProfileData(student: {
+  id?: string;
+  name: string;
+  stream: StreamType;
+  gender?: 'boy' | 'girl';
+}): StudentProfileData {
   const norm = normalizeStudentKey(student.name);
 
-  // 1. DEVANSH — SPECIAL CONFIRMED-SUBJECT EXCEPTION
-  // Display EXACTLY three confirmed subjects: English, Fine Arts, Physical Education
-  // Plus exact note: "3 other subjects not confirmed."
+  // 1. DEVANSH — FULL HUMANITIES SUBJECT ROSTER (unconfirmed note removed)
   if (norm === 'devansh') {
     return {
       id: student.id || 'std-17',
@@ -53,17 +57,35 @@ export function getStudentProfileData(student: { id?: string; name: string; stre
       stream: 'HUMANITIES',
       gender: student.gender || 'boy',
       subjects: [
+        { name: 'Political Science', teacher: CONFIRMED_TEACHER_MAPPING['Political Science'], isConfirmed: true },
+        { name: 'History', teacher: CONFIRMED_TEACHER_MAPPING['History'], isConfirmed: true },
         { name: 'English', teacher: CONFIRMED_TEACHER_MAPPING['English'], isConfirmed: true },
-        { name: 'Fine Arts', isConfirmed: true },
+        { name: 'Economics', teacher: CONFIRMED_TEACHER_MAPPING['Economics'], isConfirmed: true },
         { name: 'Physical Education', isConfirmed: true },
+        { name: 'Fine Arts', isConfirmed: true },
       ],
-      specialNote: '3 other subjects not confirmed.',
     };
   }
 
-  // 2. HARSHITA — PCM EXCEPTION
-  // Physics, Chemistry, Mathematics, English, Physical Education, Artificial Intelligence (AI)
-  // No Fine Arts!
+  // 2. GEETIKA — PCB EXCEPTION (Artificial Intelligence instead of Physical Education)
+  if (norm === 'geetika') {
+    return {
+      id: student.id || 'std-9',
+      name: 'Geetika',
+      stream: 'PCB',
+      gender: student.gender || 'girl',
+      subjects: [
+        { name: 'Physics', teacher: CONFIRMED_TEACHER_MAPPING['Physics'], isConfirmed: true },
+        { name: 'Chemistry', isConfirmed: true },
+        { name: 'Biology', teacher: CONFIRMED_TEACHER_MAPPING['Biology'], isConfirmed: true },
+        { name: 'English', teacher: CONFIRMED_TEACHER_MAPPING['English'], isConfirmed: true },
+        { name: 'Fine Arts', isConfirmed: true },
+        { name: 'Artificial Intelligence (AI)', isConfirmed: true },
+      ],
+    };
+  }
+
+  // 3. HARSHITA — PCM EXCEPTION
   if (norm === 'harshita') {
     return {
       id: student.id || 'std-10',
@@ -72,7 +94,7 @@ export function getStudentProfileData(student: { id?: string; name: string; stre
       gender: student.gender || 'girl',
       subjects: [
         { name: 'Physics', teacher: CONFIRMED_TEACHER_MAPPING['Physics'], isConfirmed: true },
-        { name: 'Chemistry', teacher: CONFIRMED_TEACHER_MAPPING['Chemistry'], isConfirmed: true },
+        { name: 'Chemistry', isConfirmed: true },
         { name: 'Mathematics', teacher: CONFIRMED_TEACHER_MAPPING['Mathematics'], isConfirmed: true },
         { name: 'English', teacher: CONFIRMED_TEACHER_MAPPING['English'], isConfirmed: true },
         { name: 'Physical Education', isConfirmed: true },
@@ -81,9 +103,7 @@ export function getStudentProfileData(student: { id?: string; name: string; stre
     };
   }
 
-  // 3. VANSHIKA — COMMERCE EXCEPTION
-  // Business Studies, Accountancy, English, Mathematics, Economics, Fine Arts
-  // Economics replaces Physical Education for Vanshika only!
+  // 4. VANSHIKA — COMMERCE EXCEPTION (Economics & Mathematics preserved, no PE)
   if (norm === 'vanshika') {
     return {
       id: student.id || 'std-13',
@@ -101,9 +121,7 @@ export function getStudentProfileData(student: { id?: string; name: string; stre
     };
   }
 
-  // 4. DIYA — HUMANITIES EXCEPTION
-  // Political Science, History, English, Mathematics, Physical Education, Artificial Intelligence (AI)
-  // No Economics or Fine Arts!
+  // 5. DIYA — HUMANITIES EXCEPTION
   if (norm === 'diya') {
     return {
       id: student.id || 'std-11',
@@ -132,7 +150,7 @@ export function getStudentProfileData(student: { id?: string; name: string; stre
         gender: student.gender || 'boy',
         subjects: [
           { name: 'Physics', teacher: CONFIRMED_TEACHER_MAPPING['Physics'], isConfirmed: true },
-          { name: 'Chemistry', teacher: CONFIRMED_TEACHER_MAPPING['Chemistry'], isConfirmed: true },
+          { name: 'Chemistry', isConfirmed: true },
           { name: 'Mathematics', teacher: CONFIRMED_TEACHER_MAPPING['Mathematics'], isConfirmed: true },
           { name: 'English', teacher: CONFIRMED_TEACHER_MAPPING['English'], isConfirmed: true },
           { name: 'Physical Education', isConfirmed: true },
@@ -141,7 +159,7 @@ export function getStudentProfileData(student: { id?: string; name: string; stre
       };
 
     case 'PCB':
-      // Lakshit / Shivam, Dikshit, Geetika
+      // Lakshit / Shivam, Dikshit
       return {
         id: student.id || `std-${student.name}`,
         name: student.name,
@@ -149,7 +167,7 @@ export function getStudentProfileData(student: { id?: string; name: string; stre
         gender: student.gender || 'boy',
         subjects: [
           { name: 'Physics', teacher: CONFIRMED_TEACHER_MAPPING['Physics'], isConfirmed: true },
-          { name: 'Chemistry', teacher: CONFIRMED_TEACHER_MAPPING['Chemistry'], isConfirmed: true },
+          { name: 'Chemistry', isConfirmed: true },
           { name: 'Biology', teacher: CONFIRMED_TEACHER_MAPPING['Biology'], isConfirmed: true },
           { name: 'English', teacher: CONFIRMED_TEACHER_MAPPING['English'], isConfirmed: true },
           { name: 'Physical Education', isConfirmed: true },

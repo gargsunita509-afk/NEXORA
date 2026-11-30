@@ -20,28 +20,28 @@ interface ClassIntroModuleProps {
 
 const STREAM_COLORS: Record<StreamType, { border: string; bg: string; badge: string; text: string }> = {
   PCM: {
-    border: 'border-cyan-500/30 hover:border-cyan-400',
-    bg: 'bg-cyan-950/20 hover:bg-cyan-950/40',
-    badge: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
-    text: 'text-cyan-200',
+    border: 'border-[#c9a24d]/35 hover:border-[#c9a24d]',
+    bg: 'bg-[#171a1c]/90 hover:bg-[#1f2428]',
+    badge: 'bg-[#c9a24d]/15 text-[#e0be6f] border-[#c9a24d]/40',
+    text: 'text-[#e0be6f]',
   },
   PCB: {
-    border: 'border-emerald-500/30 hover:border-emerald-400',
-    bg: 'bg-emerald-950/20 hover:bg-emerald-950/40',
-    badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-    text: 'text-emerald-200',
+    border: 'border-[#789c80]/35 hover:border-[#789c80]',
+    bg: 'bg-[#153929]/40 hover:bg-[#153929]/65',
+    badge: 'bg-[#1f4f39]/60 text-[#b6cfb9] border-[#789c80]/45',
+    text: 'text-[#b6cfb9]',
   },
   HUMANITIES: {
-    border: 'border-purple-500/30 hover:border-purple-400',
-    bg: 'bg-purple-950/20 hover:bg-purple-950/40',
-    badge: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
-    text: 'text-purple-200',
+    border: 'border-[#9ab8a0]/35 hover:border-[#9ab8a0]',
+    bg: 'bg-[#171c19]/90 hover:bg-[#1e2621]',
+    badge: 'bg-[#2c3339]/80 text-[#e2dcd0] border-[#9ab8a0]/40',
+    text: 'text-[#e2dcd0]',
   },
   COMMERCE: {
-    border: 'border-amber-500/30 hover:border-amber-400',
-    bg: 'bg-amber-950/20 hover:bg-amber-950/40',
-    badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-    text: 'text-amber-200',
+    border: 'border-[#c9a24d]/40 hover:border-[#e0be6f]',
+    bg: 'bg-[#1e1a12]/80 hover:bg-[#272116]',
+    badge: 'bg-[#c9a24d]/20 text-[#e0be6f] border-[#c9a24d]/45',
+    text: 'text-[#f3efe6]',
   },
 };
 
@@ -78,29 +78,29 @@ export const ClassIntroModule: React.FC<ClassIntroModuleProps> = ({
   return (
     <div
       className={`space-y-6 transition-all duration-300 animate-in fade-in ${
-        isFullScreen ? 'fixed inset-0 z-50 bg-[#040814] p-4 sm:p-8 overflow-y-auto' : ''
+        isFullScreen ? 'fixed inset-0 z-50 bg-[#050507] p-4 sm:p-8 overflow-y-auto' : ''
       }`}
     >
       {/* Top Banner & Fullscreen Toggle */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl jarvis-panel border border-cyan-500/30">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl jarvis-panel border border-[#2c3339]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono-code text-xs font-bold uppercase">
+            <span className="px-2.5 py-0.5 rounded bg-[#1f4f39]/60 border border-[#789c80]/40 text-[#b6cfb9] font-mono-code text-xs font-bold uppercase">
               MODULE 09
             </span>
-            <span className="text-xs font-mono-code text-slate-400">CLASS 11TH ROSTER</span>
+            <span className="text-xs font-mono-code text-[#9c968a]">CLASS 11TH ROSTER</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold font-hud text-white mt-1">
+          <h2 className="text-xl sm:text-2xl font-bold font-hud text-[#f3efe6] mt-1">
             CLASS 11TH ROSTER & ACADEMIC STREAMS
           </h2>
-          <p className="text-xs sm:text-sm text-slate-300 font-sans mt-0.5">
+          <p className="text-xs sm:text-sm text-[#c9c2b6] font-sans mt-0.5">
             The Abhinav School • Complete verified student registry
           </p>
         </div>
 
         <div className="flex items-center flex-wrap gap-2">
           {/* Stream Filter Pills */}
-          <div className="flex items-center gap-1 bg-slate-950/80 border border-cyan-500/20 p-1 rounded-xl overflow-x-auto">
+          <div className="flex items-center gap-1 bg-[#111315] border border-[#2c3339] p-1 rounded-xl overflow-x-auto">
             {(['ALL', 'PCM', 'PCB', 'HUMANITIES', 'COMMERCE'] as (StreamType | 'ALL')[]).map((st) => (
               <button
                 key={st}
@@ -108,10 +108,10 @@ export const ClassIntroModule: React.FC<ClassIntroModuleProps> = ({
                   audioFX.playClick();
                   setSelectedStream(st);
                 }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-mono-code font-bold transition whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-mono-code font-bold transition whitespace-nowrap cursor-pointer ${
                   selectedStream === st
-                    ? 'bg-cyan-500 text-black shadow-[0_0_10px_rgba(0,240,255,0.4)]'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#c9a24d] text-[#050507]'
+                    : 'text-[#9c968a] hover:text-[#f3efe6]'
                 }`}
               >
                 {st}
@@ -126,10 +126,10 @@ export const ClassIntroModule: React.FC<ClassIntroModuleProps> = ({
                 audioFX.playClick();
                 onOpenManageCharacters();
               }}
-              className="px-3 py-2 rounded-xl bg-purple-950/50 border border-purple-500/40 text-purple-300 hover:bg-purple-900/60 flex items-center gap-1.5 text-xs font-hud font-bold shadow-[0_0_15px_rgba(168,85,247,0.2)] transition"
+              className="px-3 py-2 rounded-xl bg-[#1f2428] border border-[#c9a24d]/45 text-[#e0be6f] hover:bg-[#c9a24d]/15 flex items-center gap-1.5 text-xs font-hud font-bold transition cursor-pointer"
               title="Developer Mode: Add or Manage Class Students / Characters"
             >
-              <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+              <Sparkles className="w-3.5 h-3.5 text-[#c9a24d]" />
               <span>+ MANAGE CHARACTERS</span>
             </button>
           )}
@@ -140,7 +140,7 @@ export const ClassIntroModule: React.FC<ClassIntroModuleProps> = ({
               audioFX.playClick();
               setIsFullScreen(!isFullScreen);
             }}
-            className="p-2 sm:px-3 sm:py-2 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-900/50 flex items-center gap-1.5 text-xs font-hud font-bold"
+            className="p-2 sm:px-3 sm:py-2 rounded-xl bg-[#1f2428] border border-[#2c3339] text-[#e0be6f] hover:border-[#c9a24d]/50 flex items-center gap-1.5 text-xs font-hud font-bold cursor-pointer"
             title={isFullScreen ? 'Exit Full Screen' : 'Full Screen Smart Board'}
           >
             {isFullScreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -150,23 +150,23 @@ export const ClassIntroModule: React.FC<ClassIntroModuleProps> = ({
       </div>
 
       {/* SECTION 1: CLASS IN-CHARGE (FIRST) */}
-      <div className="p-6 sm:p-8 rounded-2xl jarvis-panel-glow border border-cyan-400/40 text-center relative overflow-hidden">
+      <div className="p-6 sm:p-8 rounded-2xl jarvis-panel-glow border border-[#c9a24d]/40 text-center relative overflow-hidden">
         {/* Subtle background glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-32 rounded-full bg-cyan-400/10 blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-32 rounded-full bg-[#1f4f39]/25 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col items-center justify-center">
-          <span className="text-[11px] sm:text-xs font-mono-code text-cyan-400 uppercase tracking-[0.25em] font-semibold mb-1">
+          <span className="text-[11px] sm:text-xs font-mono-code text-[#c9a24d] uppercase tracking-[0.25em] font-semibold mb-1">
             CLASS IN-CHARGE
           </span>
           <h3
-            className="text-3xl sm:text-5xl font-hud font-black text-white tracking-wider"
+            className="text-3xl sm:text-5xl font-hud font-black text-[#f3efe6] tracking-wider"
             style={{
-              textShadow: '0 0 25px rgba(0, 240, 255, 0.5), 0 0 50px rgba(0, 119, 254, 0.3)',
+              textShadow: '0 0 25px rgba(201, 162, 77, 0.25)',
             }}
           >
             Diksha Mam
           </h3>
-          <p className="text-xs sm:text-sm font-sans text-slate-300 mt-1.5">
+          <p className="text-xs sm:text-sm font-sans text-[#c9c2b6] mt-1.5">
             Faculty Mentor & Department Coordinator • Class 11th, The Abhinav School
           </p>
         </div>
@@ -174,8 +174,8 @@ export const ClassIntroModule: React.FC<ClassIntroModuleProps> = ({
 
       {/* Glowing Divider & Instructions */}
       <div className="relative flex flex-col items-center justify-center py-2">
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent" />
-        <span className="bg-[#040814] px-4 text-xs font-hud font-bold text-cyan-300 uppercase tracking-widest border border-cyan-500/30 rounded-full py-0.5">
+        <div className="w-full h-px bg-gradient-to-r from-transparent via-[#c9a24d]/45 to-transparent" />
+        <span className="bg-[#050507] px-4 text-xs font-hud font-bold text-[#e0be6f] uppercase tracking-widest border border-[#c9a24d]/35 rounded-full py-0.5">
           ALL STUDENTS ({students.length}) • CLICK ANY STUDENT TO VIEW PROFILE
         </span>
       </div>
@@ -197,13 +197,13 @@ export const ClassIntroModule: React.FC<ClassIntroModuleProps> = ({
             >
               <div className="flex-1 min-w-0">
                 {/* Student Name */}
-                <div className="font-hud font-bold text-base sm:text-lg text-white group-hover:text-cyan-200 transition truncate flex items-center gap-1.5">
+                <div className="font-hud font-bold text-base sm:text-lg text-[#f3efe6] group-hover:text-[#e0be6f] transition truncate flex items-center gap-1.5">
                   <span>{student.name}</span>
-                  <span className="text-[10px] text-cyan-400 opacity-0 group-hover:opacity-100 transition">↗</span>
+                  <span className="text-[10px] text-[#c9a24d] opacity-0 group-hover:opacity-100 transition">↗</span>
                 </div>
                 {/* Stream Subtitle */}
-                <div className="text-xs font-mono-code text-slate-400 mt-0.5">
-                  Stream: <span className="font-semibold text-slate-200">{student.stream}</span>
+                <div className="text-xs font-mono-code text-[#9c968a] mt-0.5">
+                  Stream: <span className="font-semibold text-[#e2dcd0]">{student.stream}</span>
                 </div>
               </div>
 
@@ -219,7 +219,7 @@ export const ClassIntroModule: React.FC<ClassIntroModuleProps> = ({
       </div>
 
       {/* Footer Info Counter */}
-      <div className="p-3.5 rounded-xl bg-slate-950/40 border border-cyan-500/10 text-center text-xs font-mono-code text-slate-400">
+      <div className="p-3.5 rounded-xl bg-[#111315]/80 border border-[#2c3339] text-center text-xs font-mono-code text-[#9c968a]">
         Showing {filteredStudents.length} of {students.length} verified Class 11th students at The Abhinav School. Click any student to view their confirmed subject list.
       </div>
 

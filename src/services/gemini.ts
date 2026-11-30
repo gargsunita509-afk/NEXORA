@@ -31,7 +31,7 @@ class GeminiClientService {
         geminiConfigured: false,
         school: 'THE ABHINAV SCHOOL',
         class: 'CLASS 11TH',
-        inCharge: 'Alka Mam',
+        inCharge: 'Diksha Mam',
         timestamp: new Date().toISOString(),
       };
     }
@@ -66,8 +66,8 @@ class GeminiClientService {
       {
         id: 'msg-welcome',
         role: 'model',
-        text: `### Systems Online. Welcome to CLASS OS Academic Assistant.
-I am configured for **Class 11th at The Abhinav School** under **Alka Mam**.
+        text: `### Systems Online. Welcome to NEXSOLVE Academic Assistant.
+I am configured for **Class 11th at The Abhinav School** under **Diksha Mam**.
 How can I assist your lecture today?
 - Ask physics derivations (Kinematics, Newton's Laws)
 - Chemistry electronic configurations or stoichiometry

@@ -37,7 +37,7 @@ export const OfflineWarningModal: React.FC<OfflineWarningModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md rounded-2xl bg-gradient-to-br from-amber-950/90 via-slate-900/95 to-slate-950 border border-amber-500/50 p-6 text-white shadow-[0_0_40px_rgba(245,158,11,0.25)]"
+        className="relative w-full max-w-md rounded-2xl bg-gradient-to-br from-[#171a1c] via-[#111315] to-[#050507] border border-[#c9a24d]/45 p-6 text-[#f3efe6] shadow-[0_0_40px_rgba(201,162,77,0.18)]"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -45,29 +45,29 @@ export const OfflineWarningModal: React.FC<OfflineWarningModalProps> = ({
             audioFX.playClick();
             onClose();
           }}
-          className="absolute top-4 right-4 p-1.5 rounded-lg bg-black/40 hover:bg-black/70 text-slate-400 hover:text-white border border-slate-700/50 transition cursor-pointer"
+          className="absolute top-4 right-4 p-1.5 rounded-lg bg-[#050507]/60 hover:bg-[#1f2428] text-[#9c968a] hover:text-[#f3efe6] border border-[#2c3339] transition cursor-pointer"
           aria-label="Close"
         >
           <X className="w-4 h-4" />
         </button>
 
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0 shadow-[0_0_15px_rgba(245,158,11,0.3)]">
+          <div className="w-12 h-12 rounded-xl bg-[#c9a24d]/15 border border-[#c9a24d]/40 flex items-center justify-center text-[#e0be6f] shrink-0 shadow-[0_0_15px_rgba(201,162,77,0.25)]">
             <WifiOff className="w-6 h-6 animate-pulse" />
           </div>
           <div>
-            <span className="text-[10px] font-mono-code uppercase tracking-widest text-amber-400 font-bold">
+            <span className="text-[10px] font-mono-code uppercase tracking-widest text-[#e0be6f] font-bold">
               {featureName ? `${featureName.toUpperCase()} • ` : ''}CONNECTION REQUIRED
             </span>
-            <h3 id="offline-dialog-title" className="font-hud font-bold text-lg text-white">
+            <h3 id="offline-dialog-title" className="font-hud font-bold text-lg text-[#f3efe6]">
               Internet Required
             </h3>
           </div>
         </div>
 
         {/* Exact required warning text */}
-        <div className="p-4 rounded-xl bg-black/50 border border-amber-500/30 mb-5">
-          <p id="offline-dialog-desc" className="text-sm font-sans text-amber-100 font-medium leading-relaxed">
+        <div className="p-4 rounded-xl bg-[#050507]/70 border border-[#c9a24d]/30 mb-5">
+          <p id="offline-dialog-desc" className="text-sm font-sans text-[#e2dcd0] font-medium leading-relaxed">
             No internet access. Connect to the internet and try again.
           </p>
         </div>
@@ -78,7 +78,7 @@ export const OfflineWarningModal: React.FC<OfflineWarningModalProps> = ({
               audioFX.playClick();
               onClose();
             }}
-            className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-hud font-bold text-xs uppercase tracking-wider transition cursor-pointer shadow-lg shadow-amber-500/20"
+            className="px-5 py-2 rounded-xl bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud font-bold text-xs uppercase tracking-wider transition cursor-pointer shadow-lg shadow-[#c9a24d]/20"
           >
             OK
           </button>

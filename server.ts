@@ -3,6 +3,7 @@ import { GoogleGenAI } from '@google/genai';
 import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { validateAndNormalizeMCQ } from './src/utils/mcqValidator.ts';
 import { registerStaffBackendRoutes } from './src/server/staffBackend.ts';
@@ -91,7 +92,7 @@ app.post('/api/gemini/chat', async (req, res) => {
         },
       },
     });
-    const systemInstruction = `You are CLASS OS AI, the smart command-center academic copilot for The Abhinav School (Class In-charge: Alka Mam).
+    const systemInstruction = `You are NEXSOLVE, the smart command-center academic copilot for The Abhinav School (Class In-charge: Diksha Mam).
 You support students across all four streams:
 - PCM (Physics, Chemistry, Mathematics)
 - PCB (Physics, Chemistry, Biology)
@@ -236,7 +237,7 @@ function getSubjectClassLevel(subjectName?: string): 'Class 11' | 'Class 12' {
   return 'Class 11';
 }
 
-const ACADEMIC_SYSTEM_INSTRUCTION = `You are the Official CBSE Academic Assessment Generator for The Abhinav School (NEXORA Command Center, Class In-Charge: Alka Mam).
+const ACADEMIC_SYSTEM_INSTRUCTION = `You are the Official CBSE Academic Assessment Generator for The Abhinav School (NEXORA Command Center, Class In-Charge: Diksha Mam).
 You generate rigorous, authentic, NCERT/CBSE-grounded examination questions for students across PCM, PCB, Humanities, and Commerce.
 
 OFFICIAL SYLLABUS GROUNDING RULES:
@@ -269,7 +270,7 @@ app.post('/api/gemini/quiz', async (req, res) => {
     difficulty = 'Medium',
     questionType = 'mixed',
     instructions = '',
-    teacherName = 'Alka Mam',
+    teacherName = 'Diksha Mam',
     recentQuestions = [],
     studentName,
     // Assigned students metadata
@@ -1064,9 +1065,10 @@ app.get(['/downloads/nexora-paper/:token/:filename', '/api/pdf/download/:token/:
   if (!entry) {
     // Support stateless Android APK external downloader via compact ?spec= query parameter
     const specParam = typeof req.query.spec === 'string' ? req.query.spec.trim() : '';
-    if (specParam === 'timetable' || specParam === 'timetable_old') {
+    if (specParam === 'timetable' || specParam === 'timetable_winter' || specParam === 'timetable_summer' || specParam === 'timetable_old') {
       try {
-        const built = buildTimetablePdfDocument(specParam === 'timetable_old' ? 'old' : 'current');
+        const version = (specParam === 'timetable_summer' || specParam === 'timetable_old') ? 'summer' : 'winter';
+        const built = buildTimetablePdfDocument(version);
         const buf = Buffer.from(built.uint8);
         const dlName = requestedFilename.endsWith('.pdf') ? requestedFilename : built.filename;
         res.setHeader('Content-Type', 'application/pdf');
@@ -1343,6 +1345,243 @@ app.get('/api/updates/manifest', (_req, res) => {
     return res.sendFile(releaseFilePath);
   }
   return res.status(404).json({ error: 'Release manifest not found' });
+});
+
+// 4b. Custom Background Studio Persistence & Cross-Device Sync API
+const BG_STORAGE_DIR = path.resolve(__dirname, 'data/backgrounds');
+const BG_PREFS_PATH = path.resolve(__dirname, 'data/background-preferences.json');
+const DEFAULT_BG_SYNC_KEY = 'nexora-class11-default';
+
+interface StoredBackgroundPreferences {
+  mode: 'default' | 'solid' | 'image';
+  solidColor: string;
+  imageUrl?: string;
+  fit: 'cover' | 'contain' | 'center';
+  position: 'center' | 'top' | 'bottom' | 'left' | 'right';
+  brightness: number;
+  overlayOpacity: number;
+  syncKey: string;
+  updatedAt: number;
+}
+
+const DEFAULT_BACKGROUND_PREFS: StoredBackgroundPreferences = {
+  mode: 'default',
+  solidColor: '#050507',
+  imageUrl: undefined,
+  fit: 'cover',
+  position: 'center',
+  brightness: 100,
+  overlayOpacity: 45,
+  syncKey: DEFAULT_BG_SYNC_KEY,
+  updatedAt: 0,
+};
+
+function sanitizeBgSyncKey(raw: unknown): string {
+  if (typeof raw !== 'string') return DEFAULT_BG_SYNC_KEY;
+  const cleaned = raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 48);
+  return cleaned.length >= 3 ? cleaned : DEFAULT_BG_SYNC_KEY;
+}
+
+function readAllBackgroundPreferences(): Record<string, StoredBackgroundPreferences> {
+  try {
+    if (fs.existsSync(BG_PREFS_PATH)) {
+      const parsed = JSON.parse(fs.readFileSync(BG_PREFS_PATH, 'utf8'));
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed;
+      }
+    }
+  } catch (e) {
+    console.warn('[Background Studio] Failed to read preferences:', e);
+  }
+  return {};
+}
+
+function writeAllBackgroundPreferences(prefsMap: Record<string, StoredBackgroundPreferences>): void {
+  const dir = path.dirname(BG_PREFS_PATH);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  const tmpPath = `${BG_PREFS_PATH}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(prefsMap, null, 2), 'utf8');
+  fs.renameSync(tmpPath, BG_PREFS_PATH);
+}
+
+function detectImageTypeFromBuffer(buf: Buffer): { ext: string; mime: string } | null {
+  if (buf.length < 12) return null;
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+    return { ext: 'png', mime: 'image/png' };
+  }
+  // JPEG: FF D8 FF
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return { ext: 'jpg', mime: 'image/jpeg' };
+  }
+  // GIF: GIF87a or GIF89a
+  const gifSig = buf.subarray(0, 6).toString('ascii');
+  if (gifSig === 'GIF87a' || gifSig === 'GIF89a') {
+    return { ext: 'gif', mime: 'image/gif' };
+  }
+  // WEBP: RIFF....WEBP
+  if (buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP') {
+    return { ext: 'webp', mime: 'image/webp' };
+  }
+  return null;
+}
+
+app.post('/api/backgrounds/upload', (req, res) => {
+  try {
+    const { dataUrl, syncKey } = req.body || {};
+    if (typeof dataUrl !== 'string' || !dataUrl.trim()) {
+      return res.status(400).json({ error: 'Missing image data payload.' });
+    }
+
+    const match = /^data:(image\/(?:png|jpeg|jpg|webp|gif));base64,([A-Za-z0-9+/=]+)$/i.exec(
+      dataUrl.trim()
+    );
+    if (!match) {
+      return res.status(400).json({
+        error: 'Unsupported image format. Please upload PNG, JPEG, WEBP, or GIF.',
+      });
+    }
+
+    const buffer = Buffer.from(match[2], 'base64');
+    if (buffer.length === 0 || buffer.length > 8 * 1024 * 1024) {
+      return res.status(400).json({
+        error: 'Image must be non-empty and under 8 MB.',
+      });
+    }
+
+    const detected = detectImageTypeFromBuffer(buffer);
+    if (!detected) {
+      return res.status(400).json({
+        error: 'Uploaded file failed binary image verification.',
+      });
+    }
+
+    if (!fs.existsSync(BG_STORAGE_DIR)) {
+      fs.mkdirSync(BG_STORAGE_DIR, { recursive: true });
+    }
+
+    const safeSyncKey = sanitizeBgSyncKey(syncKey);
+    const id = crypto.randomBytes(8).toString('hex');
+    const storedFilename = `${safeSyncKey}_${Date.now()}_${id}.${detected.ext}`;
+    const targetPath = path.resolve(BG_STORAGE_DIR, storedFilename);
+    if (!targetPath.startsWith(BG_STORAGE_DIR)) {
+      return res.status(403).json({ error: 'Invalid storage path.' });
+    }
+
+    fs.writeFileSync(targetPath, buffer);
+    const imageUrl = `/api/backgrounds/image/${storedFilename}`;
+
+    return res.json({
+      success: true,
+      filename: storedFilename,
+      imageUrl,
+      byteLength: buffer.length,
+    });
+  } catch (err: any) {
+    return res.status(500).json({
+      error: err?.message || 'Failed to save uploaded background image.',
+    });
+  }
+});
+
+app.get('/api/backgrounds/image/:filename', (req, res) => {
+  const filename = String(req.params.filename || '').trim();
+  if (!/^[a-zA-Z0-9_-]+\.(png|jpg|jpeg|webp|gif)$/i.test(filename)) {
+    return res.status(400).json({ error: 'Invalid background image filename.' });
+  }
+  const filePath = path.resolve(BG_STORAGE_DIR, filename);
+  if (!filePath.startsWith(BG_STORAGE_DIR) || !fs.existsSync(filePath)) {
+    return res.status(404).json({ error: 'Background image not found.' });
+  }
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  return res.sendFile(filePath);
+});
+
+app.get('/api/backgrounds/preferences', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const syncKey = sanitizeBgSyncKey(req.query.syncKey);
+  const all = readAllBackgroundPreferences();
+  const prefs = all[syncKey] || { ...DEFAULT_BACKGROUND_PREFS, syncKey };
+  return res.json({
+    success: true,
+    syncKey,
+    preferences: prefs,
+  });
+});
+
+app.put('/api/backgrounds/preferences', (req, res) => {
+  try {
+    const body = req.body || {};
+    const syncKey = sanitizeBgSyncKey(body.syncKey);
+    const mode = body.mode === 'solid' || body.mode === 'image' ? body.mode : 'default';
+    const rawColor = typeof body.solidColor === 'string' ? body.solidColor.trim() : '#050507';
+    const solidColor = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : '#050507';
+    const fit = body.fit === 'contain' || body.fit === 'center' ? body.fit : 'cover';
+    const validPositions = ['center', 'top', 'bottom', 'left', 'right'];
+    const position = validPositions.includes(body.position) ? body.position : 'center';
+    const brightness = Math.min(150, Math.max(30, Math.round(Number(body.brightness) || 100)));
+    const overlayOpacity = Math.min(90, Math.max(0, Math.round(Number(body.overlayOpacity) ?? 45)));
+
+    let imageUrl: string | undefined;
+    if (mode === 'image' && typeof body.imageUrl === 'string' && body.imageUrl.trim()) {
+      const candidate = body.imageUrl.trim();
+      if (/^\/api\/backgrounds\/image\/[a-zA-Z0-9_-]+\.(png|jpg|jpeg|webp|gif)$/i.test(candidate)) {
+        imageUrl = candidate;
+      }
+    }
+
+    const updated: StoredBackgroundPreferences = {
+      mode: mode === 'image' && !imageUrl ? 'default' : mode,
+      solidColor,
+      imageUrl,
+      fit,
+      position,
+      brightness,
+      overlayOpacity,
+      syncKey,
+      updatedAt: Date.now(),
+    };
+
+    const all = readAllBackgroundPreferences();
+    all[syncKey] = updated;
+    writeAllBackgroundPreferences(all);
+
+    return res.json({
+      success: true,
+      syncKey,
+      preferences: updated,
+    });
+  } catch (err: any) {
+    return res.status(500).json({
+      error: err?.message || 'Failed to save background preferences.',
+    });
+  }
+});
+
+app.delete('/api/backgrounds/preferences', (req, res) => {
+  try {
+    const syncKey = sanitizeBgSyncKey(req.query.syncKey || req.body?.syncKey);
+    const all = readAllBackgroundPreferences();
+    const resetPrefs: StoredBackgroundPreferences = {
+      ...DEFAULT_BACKGROUND_PREFS,
+      syncKey,
+      updatedAt: Date.now(),
+    };
+    all[syncKey] = resetPrefs;
+    writeAllBackgroundPreferences(all);
+
+    return res.json({
+      success: true,
+      syncKey,
+      preferences: resetPrefs,
+    });
+  } catch (err: any) {
+    return res.status(500).json({
+      error: err?.message || 'Failed to reset background preferences.',
+    });
+  }
 });
 
 // 5. Protected Staff Authentication, Diary, Attachments & Quick Notes Routes

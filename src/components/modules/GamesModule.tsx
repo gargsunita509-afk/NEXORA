@@ -1,15 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Gamepad2,
-  Users,
   RotateCw,
   Shuffle,
-  Zap,
-  Layers,
-  HelpCircle,
-  Sparkles,
-  Trophy,
-  CheckCircle,
   Play,
   RotateCcw,
 } from 'lucide-react';
@@ -44,7 +36,7 @@ const DEBATE_TOPICS = [
 
 export const GamesModule: React.FC = () => {
   const [activeGame, setActiveGame] = useState<'picker' | 'wheel' | 'quickfire' | 'memory' | 'topic'>('picker');
-  const [students, setStudents] = useState<Student[]>(() => storage.getStudents());
+  const [students] = useState<Student[]>(() => storage.getStudents());
 
   // 1. RANDOM PICKER STATE
   const [pickedStudent, setPickedStudent] = useState<Student | null>(null);
@@ -61,7 +53,7 @@ export const GamesModule: React.FC = () => {
     'Period 4: Physics',
     'Period 5: AI & PE',
     'Period 6: Chemistry',
-    'Alka Mam’s Bonus Trivia',
+    'Diksha Mam’s Bonus Trivia',
     'Fruit Break',
   ]);
   const [wheelWinner, setWheelWinner] = useState<string | null>(null);
@@ -78,8 +70,6 @@ export const GamesModule: React.FC = () => {
   ]);
   const [quickFireIndex, setQuickFireIndex] = useState(0);
   const [quickFireShowAnswer, setQuickFireShowAnswer] = useState(false);
-  const [quickFireTimer, setQuickFireTimer] = useState(10);
-  const [quickFireActive, setQuickFireActive] = useState(false);
 
   // 4. MEMORY MATCH GAME STATE
   const [memoryCards, setMemoryCards] = useState(() =>
@@ -92,7 +82,6 @@ export const GamesModule: React.FC = () => {
   // 5. TOPIC PICKER STATE
   const [currentTopic, setCurrentTopic] = useState<string>(DEBATE_TOPICS[0]);
 
-  // Canvas Spinning Wheel Drawing
   useEffect(() => {
     if (activeGame !== 'wheel') return;
     drawWheel();
@@ -114,7 +103,16 @@ export const GamesModule: React.FC = () => {
 
     const numSlices = wheelOptions.length;
     const sliceAngle = (2 * Math.PI) / numSlices;
-    const colors = ['#00f0ff', '#3b82f6', '#8b5cf6', '#ec4899', '#10b981', '#f59e0b', '#06b6d4', '#6366f1'];
+    const slices = [
+      { fill: '#1f4f39', text: '#f3efe6' },
+      { fill: '#c9a24d', text: '#050507' },
+      { fill: '#2c3339', text: '#f3efe6' },
+      { fill: '#789c80', text: '#050507' },
+      { fill: '#153929', text: '#e0be6f' },
+      { fill: '#a68236', text: '#050507' },
+      { fill: '#2d6a4f', text: '#f3efe6' },
+      { fill: '#d6cfc2', text: '#050507' },
+    ];
 
     ctx.save();
     ctx.translate(cx, cy);
@@ -123,22 +121,21 @@ export const GamesModule: React.FC = () => {
     for (let i = 0; i < numSlices; i++) {
       const start = i * sliceAngle;
       const end = start + sliceAngle;
+      const style = slices[i % slices.length];
 
-      // Slice
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.arc(0, 0, radius, start, end);
-      ctx.fillStyle = colors[i % colors.length];
+      ctx.fillStyle = style.fill;
       ctx.fill();
-      ctx.strokeStyle = '#040814';
+      ctx.strokeStyle = '#050507';
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Text
       ctx.save();
       ctx.rotate(start + sliceAngle / 2);
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = style.text;
       ctx.font = 'bold 12px Chakra Petch, sans-serif';
       ctx.fillText(wheelOptions[i], radius - 20, 4);
       ctx.restore();
@@ -147,17 +144,17 @@ export const GamesModule: React.FC = () => {
     // Center Core
     ctx.beginPath();
     ctx.arc(0, 0, 22, 0, Math.PI * 2);
-    ctx.fillStyle = '#040814';
+    ctx.fillStyle = '#050507';
     ctx.fill();
-    ctx.strokeStyle = '#00f0ff';
+    ctx.strokeStyle = '#c9a24d';
     ctx.lineWidth = 3;
     ctx.stroke();
 
     ctx.restore();
 
     // Top Pointer Arrow
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#00f0ff';
+    ctx.fillStyle = '#f3efe6';
+    ctx.strokeStyle = '#c9a24d';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(cx - 12, 10);
@@ -174,22 +171,19 @@ export const GamesModule: React.FC = () => {
     setWheelWinner(null);
     audioFX.playClick();
 
-    const spinDuration = 3500; // 3.5s
+    const spinDuration = 3500;
     const startAngle = wheelAngleRef.current;
-    // Genuine random rotations: between 5 and 10 full spins + random offset
     const targetAddition = (5 + Math.random() * 5) * 2 * Math.PI + Math.random() * 2 * Math.PI;
     const startTime = performance.now();
 
     const animateSpin = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(1, elapsed / spinDuration);
-      // Ease out cubic
       const easeOut = 1 - Math.pow(1 - progress, 3);
       wheelAngleRef.current = startAngle + targetAddition * easeOut;
 
       drawWheel();
 
-      // Tick sound periodically
       if (Math.floor(elapsed / 150) % 2 === 0) {
         audioFX.playTick();
       }
@@ -198,10 +192,8 @@ export const GamesModule: React.FC = () => {
         requestAnimationFrame(animateSpin);
       } else {
         setIsSpinning(false);
-        // Calculate winning slice at 12 o'clock (-PI / 2)
         const totalAngle = wheelAngleRef.current % (2 * Math.PI);
         const normalized = (2 * Math.PI - (totalAngle % (2 * Math.PI))) % (2 * Math.PI);
-        // Arrow is at top: 3 * PI / 2 (270 deg)
         const pointerAngle = (normalized + (3 * Math.PI) / 2) % (2 * Math.PI);
         const sliceAngle = (2 * Math.PI) / wheelOptions.length;
         const winnerIndex = Math.floor(pointerAngle / sliceAngle) % wheelOptions.length;
@@ -215,7 +207,6 @@ export const GamesModule: React.FC = () => {
     requestAnimationFrame(animateSpin);
   };
 
-  // Single Student Pick
   const handlePickRandomStudent = () => {
     if (isPicking || students.length === 0) return;
     setIsPicking(true);
@@ -236,7 +227,6 @@ export const GamesModule: React.FC = () => {
     }, 80);
   };
 
-  // Divide Class into Teams
   const handleGenerateTeams = () => {
     audioFX.playClick();
     const shuffled = [...students].sort(() => Math.random() - 0.5);
@@ -250,7 +240,6 @@ export const GamesModule: React.FC = () => {
     audioFX.playSuccess();
   };
 
-  // Memory Game Click
   const handleCardClick = (idx: number) => {
     if (flippedIndices.length === 2 || flippedIndices.includes(idx)) return;
     const card = memoryCards[idx];
@@ -266,12 +255,10 @@ export const GamesModule: React.FC = () => {
       const second = memoryCards[newFlipped[1]];
 
       if (first.pairId === second.pairId) {
-        // Matched!
         audioFX.playSuccess();
         setMatchedPairIds((prev) => [...prev, first.pairId]);
         setFlippedIndices([]);
       } else {
-        // Mismatch
         setTimeout(() => {
           setFlippedIndices([]);
         }, 900);
@@ -290,18 +277,18 @@ export const GamesModule: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Module Title Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl jarvis-panel border border-cyan-500/30">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl jarvis-panel border border-[#789c80]/30">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono-code text-xs font-bold uppercase">
+            <span className="px-2.5 py-0.5 rounded bg-[#153929]/90 border border-[#789c80]/40 text-[#e0be6f] font-mono-code text-xs font-bold uppercase">
               MODULE 07
             </span>
-            <span className="text-xs font-mono-code text-slate-400">CLASSROOM ACTIVITIES</span>
+            <span className="text-xs font-mono-code text-[#9c968a]">CLASSROOM ACTIVITIES</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold font-hud text-white mt-1">
-            GAMES & INTERACTIVE WARMUPS
+          <h2 className="text-xl sm:text-2xl font-bold font-hud text-[#f3efe6] mt-1">
+            GAMES &amp; INTERACTIVE WARMUPS
           </h2>
-          <p className="text-xs sm:text-sm text-slate-300 font-sans mt-0.5">
+          <p className="text-xs sm:text-sm text-[#c9c2b6] font-sans mt-0.5">
             Spinning wheel • Real student picker • Memory match • Debate topics
           </p>
         </div>
@@ -321,10 +308,10 @@ export const GamesModule: React.FC = () => {
                 audioFX.playClick();
                 setActiveGame(act.id as any);
               }}
-              className={`px-3 py-2 rounded-xl text-xs font-hud font-bold whitespace-nowrap transition ${
+              className={`px-3 py-2 rounded-xl text-xs font-hud font-bold whitespace-nowrap transition cursor-pointer ${
                 activeGame === act.id
-                  ? 'bg-cyan-500 text-black shadow-[0_0_12px_rgba(0,240,255,0.4)]'
-                  : 'bg-slate-900/80 text-slate-400 hover:text-white border border-cyan-500/20'
+                  ? 'bg-[#c9a24d] text-[#050507]'
+                  : 'bg-[#171a1c] text-[#9c968a] hover:text-[#f3efe6] border border-[#789c80]/25'
               }`}
             >
               {act.label}
@@ -336,27 +323,26 @@ export const GamesModule: React.FC = () => {
       {/* 1. STUDENT PICKER & TEAMS */}
       {activeGame === 'picker' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Single Student Random Picker */}
-          <div className="p-6 rounded-2xl jarvis-panel border border-cyan-500/30 text-center flex flex-col items-center justify-center">
-            <h3 className="font-hud font-bold text-base text-cyan-300 uppercase mb-2">
+          <div className="p-6 rounded-2xl jarvis-panel border border-[#789c80]/30 text-center flex flex-col items-center justify-center">
+            <h3 className="font-hud font-bold text-base text-[#c9a24d] uppercase mb-2">
               Random Student Call-Out
             </h3>
-            <p className="text-xs text-slate-400 font-sans mb-6">
-              Picks fairly from the 21 Class 11 students with zero repeats during active rounds.
+            <p className="text-xs text-[#9c968a] font-sans mb-6">
+              Picks fairly from the 21 Class 11 students with zero bias during active rounds.
             </p>
 
-            <div className="w-full max-w-xs p-6 rounded-2xl bg-cyan-950/40 border border-cyan-400/40 shadow-[0_0_30px_rgba(0,240,255,0.2)] mb-6 min-h-[130px] flex flex-col items-center justify-center">
+            <div className="w-full max-w-xs p-6 rounded-2xl bg-[#153929]/45 border border-[#c9a24d]/40 mb-6 min-h-[130px] flex flex-col items-center justify-center">
               {pickedStudent ? (
                 <>
-                  <div className="text-2xl sm:text-3xl font-hud font-extrabold text-white">
+                  <div className="text-2xl sm:text-3xl font-hud font-extrabold text-[#f3efe6]">
                     {pickedStudent.name}
                   </div>
-                  <div className="text-xs font-mono-code text-cyan-400 mt-1 uppercase font-bold">
+                  <div className="text-xs font-mono-code text-[#e0be6f] mt-1 uppercase font-bold">
                     Stream: {pickedStudent.stream}
                   </div>
                 </>
               ) : (
-                <div className="text-sm font-mono-code text-slate-400">
+                <div className="text-sm font-mono-code text-[#9c968a]">
                   Ready to pick student...
                 </div>
               )}
@@ -365,35 +351,34 @@ export const GamesModule: React.FC = () => {
             <button
               onClick={handlePickRandomStudent}
               disabled={isPicking}
-              className="flex items-center gap-2 px-6 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-hud text-sm font-bold shadow-[0_0_20px_rgba(0,240,255,0.4)] transition"
+              className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud text-sm font-bold transition cursor-pointer"
             >
               <Shuffle className={`w-4 h-4 ${isPicking ? 'animate-spin' : ''}`} />
               <span>{isPicking ? 'SELECTING...' : 'PICK RANDOM STUDENT'}</span>
             </button>
           </div>
 
-          {/* Classroom Team Generator */}
-          <div className="p-6 rounded-2xl jarvis-panel border border-cyan-500/30">
+          <div className="p-6 rounded-2xl jarvis-panel border border-[#789c80]/30">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="font-hud font-bold text-base text-cyan-300 uppercase">
+                <h3 className="font-hud font-bold text-base text-[#c9a24d] uppercase">
                   Class 11 Team Divider
                 </h3>
-                <p className="text-xs text-slate-400 font-sans">
+                <p className="text-xs text-[#9c968a] font-sans">
                   Evenly distributes 21 students across teams.
                 </p>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-xs font-mono-code text-slate-300">Teams:</span>
+                <span className="text-xs font-mono-code text-[#c9c2b6]">Teams:</span>
                 {[2, 3, 4].map((cnt) => (
                   <button
                     key={cnt}
                     onClick={() => setTeamCount(cnt)}
-                    className={`w-7 h-7 rounded-lg text-xs font-hud font-bold ${
+                    className={`w-7 h-7 rounded-lg text-xs font-hud font-bold cursor-pointer ${
                       teamCount === cnt
-                        ? 'bg-cyan-500 text-black font-extrabold'
-                        : 'bg-slate-900 text-slate-400'
+                        ? 'bg-[#c9a24d] text-[#050507] font-extrabold'
+                        : 'bg-[#171a1c] text-[#9c968a] border border-[#2c3339]'
                     }`}
                   >
                     {cnt}
@@ -404,9 +389,9 @@ export const GamesModule: React.FC = () => {
 
             <button
               onClick={handleGenerateTeams}
-              className="w-full py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-300 font-hud text-xs font-bold transition mb-4"
+              className="w-full py-2.5 rounded-xl bg-[#153929]/80 hover:bg-[#1f4f39] border border-[#789c80]/40 text-[#f3efe6] font-hud text-xs font-bold transition mb-4 cursor-pointer"
             >
-              SHUFFLE & CREATE {teamCount} TEAMS
+              SHUFFLE &amp; CREATE {teamCount} TEAMS
             </button>
 
             {generatedTeams.length > 0 && (
@@ -414,15 +399,15 @@ export const GamesModule: React.FC = () => {
                 {generatedTeams.map((team, tIdx) => (
                   <div
                     key={tIdx}
-                    className="p-3.5 rounded-xl bg-slate-950/60 border border-cyan-500/20 text-xs font-mono-code"
+                    className="p-3.5 rounded-xl bg-[#0b0d0e]/85 border border-[#789c80]/25 text-xs font-mono-code"
                   >
-                    <div className="font-hud font-bold text-cyan-400 mb-2">
+                    <div className="font-hud font-bold text-[#c9a24d] mb-2">
                       TEAM {String.fromCharCode(65 + tIdx)} ({team.length} Members)
                     </div>
                     <ul className="space-y-1">
                       {team.map((s) => (
-                        <li key={s.id} className="text-slate-200">
-                          • {s.name} <span className="text-slate-500">({s.stream})</span>
+                        <li key={s.id} className="text-[#f3efe6]">
+                          • {s.name} <span className="text-[#9c968a]">({s.stream})</span>
                         </li>
                       ))}
                     </ul>
@@ -437,9 +422,9 @@ export const GamesModule: React.FC = () => {
       {/* 2. SPINNING WHEEL */}
       {activeGame === 'wheel' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 p-6 rounded-2xl jarvis-panel border border-cyan-500/30 flex flex-col items-center justify-center">
-            <h3 className="font-hud font-bold text-base text-cyan-300 uppercase mb-4">
-              Physics & Classroom Activity Wheel
+          <div className="lg:col-span-2 p-6 rounded-2xl jarvis-panel border border-[#789c80]/30 flex flex-col items-center justify-center">
+            <h3 className="font-hud font-bold text-base text-[#c9a24d] uppercase mb-4">
+              Classroom Activity Wheel
             </h3>
 
             <div className="relative w-[340px] h-[340px] sm:w-[380px] sm:h-[380px] flex items-center justify-center">
@@ -447,12 +432,12 @@ export const GamesModule: React.FC = () => {
                 ref={canvasRef}
                 width={380}
                 height={380}
-                className="w-full h-full drop-shadow-[0_0_25px_rgba(0,240,255,0.3)]"
+                className="w-full h-full drop-shadow-[0_12px_30px_rgba(0,0,0,0.65)]"
               />
             </div>
 
             {wheelWinner && (
-              <div className="mt-4 p-3.5 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-300 font-hud font-bold text-base animate-in zoom-in-95">
+              <div className="mt-4 p-3.5 rounded-xl bg-[#c9a24d]/20 border border-[#c9a24d] text-[#e0be6f] font-hud font-bold text-base animate-in zoom-in-95">
                 🎉 SELECTED: {wheelWinner}
               </div>
             )}
@@ -460,7 +445,7 @@ export const GamesModule: React.FC = () => {
             <button
               onClick={handleSpinWheel}
               disabled={isSpinning}
-              className="mt-6 flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black font-hud text-sm font-bold shadow-[0_0_25px_rgba(0,240,255,0.5)] transition"
+              className="mt-6 flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud text-sm font-bold transition cursor-pointer"
             >
               <RotateCw className={`w-4 h-4 ${isSpinning ? 'animate-spin' : ''}`} />
               <span>{isSpinning ? 'SPINNING...' : 'SPIN WHEEL'}</span>
@@ -468,8 +453,8 @@ export const GamesModule: React.FC = () => {
           </div>
 
           {/* Slices editor */}
-          <div className="p-6 rounded-2xl jarvis-panel border border-cyan-500/30">
-            <h3 className="font-hud font-bold text-sm text-cyan-300 uppercase mb-3">
+          <div className="p-6 rounded-2xl jarvis-panel border border-[#789c80]/30">
+            <h3 className="font-hud font-bold text-sm text-[#c9a24d] uppercase mb-3">
               Configure Wheel Slices
             </h3>
             <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
@@ -483,14 +468,14 @@ export const GamesModule: React.FC = () => {
                       updated[idx] = e.target.value;
                       setWheelOptions(updated);
                     }}
-                    className="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-cyan-500/30 text-white text-xs font-mono-code outline-none"
+                    className="flex-1 px-3 py-1.5 rounded-lg bg-[#171a1c] border border-[#789c80]/30 text-[#f3efe6] text-xs font-mono-code outline-none focus:border-[#c9a24d]"
                   />
                   {wheelOptions.length > 2 && (
                     <button
                       onClick={() => {
                         setWheelOptions(wheelOptions.filter((_, i) => i !== idx));
                       }}
-                      className="p-1 text-slate-500 hover:text-red-400"
+                      className="p-1 text-[#9c968a] hover:text-red-400 cursor-pointer"
                     >
                       ✕
                     </button>
@@ -503,7 +488,7 @@ export const GamesModule: React.FC = () => {
               onClick={() => {
                 setWheelOptions([...wheelOptions, `New Choice ${wheelOptions.length + 1}`]);
               }}
-              className="w-full mt-3 py-2 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-cyan-300 text-xs font-hud font-bold"
+              className="w-full mt-3 py-2 rounded-xl bg-[#153929]/70 border border-[#789c80]/35 text-[#b6cfb9] hover:text-[#f3efe6] text-xs font-hud font-bold cursor-pointer"
             >
               + ADD SLICE
             </button>
@@ -513,27 +498,27 @@ export const GamesModule: React.FC = () => {
 
       {/* 3. QUICK-FIRE FLASHCARD CHALLENGE */}
       {activeGame === 'quickfire' && (
-        <div className="p-6 sm:p-10 rounded-2xl jarvis-panel border border-cyan-500/30 text-center max-w-2xl mx-auto space-y-6">
+        <div className="p-6 sm:p-10 rounded-2xl jarvis-panel border border-[#789c80]/30 text-center max-w-2xl mx-auto space-y-6">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono-code text-cyan-400 font-bold">
+            <span className="text-xs font-mono-code text-[#c9a24d] font-bold">
               CARD {quickFireIndex + 1} OF {quickFireQuestions.length}
             </span>
-            <span className="text-xs font-mono-code text-slate-400">
+            <span className="text-xs font-mono-code text-[#9c968a]">
               10-Second Warmup Challenge
             </span>
           </div>
 
-          <div className="p-8 rounded-2xl bg-cyan-950/30 border border-cyan-500/30 min-h-[160px] flex flex-col items-center justify-center">
-            <h3 className="font-hud font-bold text-xl text-white">
+          <div className="p-8 rounded-2xl bg-[#0b0d0e]/80 border border-[#789c80]/25 min-h-[160px] flex flex-col items-center justify-center">
+            <h3 className="font-hud font-bold text-xl text-[#f3efe6]">
               {quickFireQuestions[quickFireIndex].q}
             </h3>
 
             {quickFireShowAnswer ? (
-              <div className="mt-4 p-3 rounded-xl bg-emerald-950/40 border border-emerald-400 text-emerald-300 font-hud font-bold text-base animate-in fade-in">
+              <div className="mt-4 p-3 rounded-xl bg-[#153929]/70 border border-[#789c80] text-[#b6cfb9] font-hud font-bold text-base animate-in fade-in">
                 Answer: {quickFireQuestions[quickFireIndex].a}
               </div>
             ) : (
-              <p className="text-xs text-slate-400 font-mono-code mt-4">
+              <p className="text-xs text-[#9c968a] font-mono-code mt-4">
                 Think fast before revealing the answer!
               </p>
             )}
@@ -545,7 +530,7 @@ export const GamesModule: React.FC = () => {
                 audioFX.playClick();
                 setQuickFireShowAnswer(!quickFireShowAnswer);
               }}
-              className="px-6 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-300 font-hud text-xs font-bold"
+              className="px-6 py-2.5 rounded-xl bg-[#153929]/80 hover:bg-[#1f4f39] border border-[#789c80]/40 text-[#f3efe6] font-hud text-xs font-bold cursor-pointer"
             >
               {quickFireShowAnswer ? 'HIDE ANSWER' : 'REVEAL ANSWER'}
             </button>
@@ -556,7 +541,7 @@ export const GamesModule: React.FC = () => {
                 setQuickFireIndex((prev) => (prev + 1) % quickFireQuestions.length);
                 setQuickFireShowAnswer(false);
               }}
-              className="px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-hud text-xs font-bold shadow-[0_0_15px_rgba(0,240,255,0.4)]"
+              className="px-6 py-2.5 rounded-xl bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud text-xs font-bold cursor-pointer"
             >
               NEXT FLASHCARD →
             </button>
@@ -566,24 +551,24 @@ export const GamesModule: React.FC = () => {
 
       {/* 4. MEMORY MATCH */}
       {activeGame === 'memory' && (
-        <div className="p-6 rounded-2xl jarvis-panel border border-cyan-500/30 space-y-4">
+        <div className="p-6 rounded-2xl jarvis-panel border border-[#789c80]/30 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-hud font-bold text-base text-cyan-300 uppercase">
-                Physics & Mathematics Formula Match
+              <h3 className="font-hud font-bold text-base text-[#c9a24d] uppercase">
+                Physics &amp; Mathematics Formula Match
               </h3>
-              <p className="text-xs text-slate-400 font-sans">
+              <p className="text-xs text-[#9c968a] font-sans">
                 Find matching pairs between laws, identities, and their formulas.
               </p>
             </div>
 
             <div className="flex items-center gap-3 text-xs font-mono-code">
-              <span className="text-slate-300">
-                Moves: <strong className="text-white">{moves}</strong>
+              <span className="text-[#c9c2b6]">
+                Moves: <strong className="text-[#f3efe6]">{moves}</strong>
               </span>
               <button
                 onClick={handleResetMemory}
-                className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white"
+                className="px-3 py-1.5 rounded-lg bg-[#171a1c] border border-[#2c3339] text-[#c9c2b6] hover:text-[#f3efe6] cursor-pointer"
               >
                 Reset
               </button>
@@ -599,12 +584,12 @@ export const GamesModule: React.FC = () => {
                 <button
                   key={card.id}
                   onClick={() => handleCardClick(idx)}
-                  className={`h-24 p-2 rounded-xl border flex items-center justify-center text-center text-xs font-hud font-bold transition-all duration-300 ${
+                  className={`h-24 p-2 rounded-xl border flex items-center justify-center text-center text-xs font-hud font-bold transition-all duration-300 cursor-pointer ${
                     isMatched
-                      ? 'bg-emerald-950/40 border-emerald-400 text-emerald-300 opacity-60'
+                      ? 'bg-[#153929]/60 border-[#789c80] text-[#b6cfb9] opacity-70'
                       : isFlipped
-                      ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow-[0_0_15px_rgba(0,240,255,0.2)]'
-                      : 'bg-slate-900/80 border-cyan-500/20 text-transparent hover:border-cyan-400/50'
+                      ? 'bg-[#c9a24d]/20 border-[#c9a24d] text-[#e0be6f]'
+                      : 'bg-[#171a1c]/90 border-[#789c80]/25 text-transparent hover:border-[#c9a24d]/60'
                   }`}
                 >
                   {isFlipped || isMatched ? card.label : '❓'}
@@ -617,14 +602,14 @@ export const GamesModule: React.FC = () => {
 
       {/* 5. TOPIC PICKER */}
       {activeGame === 'topic' && (
-        <div className="p-8 rounded-2xl jarvis-panel border border-cyan-500/30 text-center max-w-2xl mx-auto space-y-6">
-          <h3 className="font-hud font-bold text-base text-cyan-300 uppercase">
-            Class 11 Debate & Presentation Topic Generator
+        <div className="p-8 rounded-2xl jarvis-panel border border-[#789c80]/30 text-center max-w-2xl mx-auto space-y-6">
+          <h3 className="font-hud font-bold text-base text-[#c9a24d] uppercase">
+            Class 11 Debate &amp; Presentation Topic Generator
           </h3>
 
-          <div className="p-8 rounded-2xl bg-cyan-950/30 border border-cyan-400/30 min-h-[140px] flex items-center justify-center">
-            <h4 className="font-hud font-bold text-lg sm:text-xl text-white leading-relaxed">
-              "{currentTopic}"
+          <div className="p-8 rounded-2xl bg-[#0b0d0e]/85 border border-[#c9a24d]/30 min-h-[140px] flex items-center justify-center">
+            <h4 className="font-hud font-bold text-lg sm:text-xl text-[#f3efe6] leading-relaxed">
+              &quot;{currentTopic}&quot;
             </h4>
           </div>
 
@@ -635,7 +620,7 @@ export const GamesModule: React.FC = () => {
               setCurrentTopic(rand);
               audioFX.playSuccess();
             }}
-            className="px-8 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-hud text-sm font-bold shadow-[0_0_20px_rgba(0,240,255,0.4)] transition"
+            className="px-8 py-3 rounded-xl bg-[#c9a24d] hover:bg-[#e0be6f] text-[#050507] font-hud text-sm font-bold transition cursor-pointer"
           >
             GENERATE NEW TOPIC
           </button>

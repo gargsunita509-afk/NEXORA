@@ -1,14 +1,14 @@
 {
-  "version": "1.8.2",
-  "versionCode": 10,
+  "version": "1.8.3",
+  "versionCode": 11,
   "releaseDate": "2026-10-30",
   "minSupportedVersion": "1.0.0",
   "apkUrl": "/downloads/nexora-release.apk",
-  "versionedApkUrl": "/downloads/nexora-v1.8.2.apk",
-  "apkSize": "3481K",
-  "sha256": "796702c58ef7d38c4a8bf32231b32d610c3520ffe54054bc54159766e1feaa52",
+  "versionedApkUrl": "/downloads/nexora-v1.8.3.apk",
+  "apkSize": "5429K",
+  "sha256": "222c1c4b1034269210a3420487429aeeebe48bb3292193f7e96577d76d57e780",
   "packageName": "com.theabhinavschool.nexora",
   "appName": "NEXORA",
-  "releaseNotes": "NEXORA v1.8.2 Production Release: PCB 4th lecture updated to Biology, Vanshika Commerce subject assignment corrected to Economics, and Class Showcase interactive student roster restored directly to Dashboard and dedicated workspace.",
+  "releaseNotes": "NEXORA v1.8.3 Production Release: Futuristic Radial-Orbital Command Center with live deployment animation, 9 radial feature nodes, full-screen module navigation, and mobile Smart Board Landscape Mode.",
   "platform": "android"
 }

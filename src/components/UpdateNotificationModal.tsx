@@ -72,15 +72,15 @@ export const UpdateNotificationModal: React.FC<UpdateNotificationModalProps> = (
       aria-modal="true"
       aria-labelledby="update-dialog-title"
     >
-      <div className="relative w-full max-w-lg rounded-3xl bg-[#060c20] border border-cyan-500/40 p-5 sm:p-7 shadow-[0_0_60px_rgba(0,240,255,0.3)] text-slate-100 overflow-hidden">
-        {/* Holographic glowing top bar */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600" />
-        <div className="absolute -top-16 -right-16 w-40 h-40 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative w-full max-w-lg rounded-3xl bg-[#111315] border border-[#c9a24d]/40 p-5 sm:p-7 shadow-[0_0_60px_rgba(201,162,77,0.18)] text-[#f3efe6] overflow-hidden">
+        {/* Top bar */}
+        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#1f4f39] via-[#c9a24d] to-[#789c80]" />
+        <div className="absolute -top-16 -right-16 w-40 h-40 bg-[#c9a24d]/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* Close / Dismiss */}
         <button
           onClick={handleDismiss}
-          className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition"
+          className="absolute top-4 right-4 p-2 rounded-xl text-[#9c968a] hover:text-[#f3efe6] hover:bg-[#1f2428] transition cursor-pointer"
           aria-label="Dismiss update notification"
         >
           <X className="w-5 h-5" />
@@ -91,15 +91,15 @@ export const UpdateNotificationModal: React.FC<UpdateNotificationModalProps> = (
           <NexoraLogo size={46} glow={true} />
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 text-[10px] font-mono-code font-bold uppercase tracking-wider flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-cyan-400" />
+              <span className="px-2.5 py-0.5 rounded bg-[#c9a24d]/15 text-[#e0be6f] border border-[#c9a24d]/40 text-[10px] font-mono-code font-bold uppercase tracking-wider flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-[#e0be6f]" />
                 UPDATE AVAILABLE
               </span>
-              <span className="text-[11px] font-mono-code text-slate-400">
+              <span className="text-[11px] font-mono-code text-[#9c968a]">
                 {isAndroid || isNativeApp ? 'Android APK Release' : 'Web / PWA Version'}
               </span>
             </div>
-            <h2 id="update-dialog-title" className="font-hud font-extrabold text-xl text-white mt-1">
+            <h2 id="update-dialog-title" className="font-hud font-extrabold text-xl text-[#f3efe6] mt-1">
               A new version of NEXORA is ready.
             </h2>
           </div>
@@ -107,22 +107,22 @@ export const UpdateNotificationModal: React.FC<UpdateNotificationModalProps> = (
 
         {/* Version Matrix comparison cards */}
         <div className="grid grid-cols-2 gap-3 mb-4">
-          <div className="p-3 rounded-2xl bg-slate-950/70 border border-slate-800">
-            <span className="text-[10px] font-mono-code text-slate-400 uppercase block">
+          <div className="p-3 rounded-2xl bg-[#050507]/80 border border-[#2c3339]">
+            <span className="text-[10px] font-mono-code text-[#9c968a] uppercase block">
               Current Version
             </span>
-            <span className="font-hud font-bold text-sm text-slate-300 mt-0.5 block">
+            <span className="font-hud font-bold text-sm text-[#e2dcd0] mt-0.5 block">
               v{currentVersion}
             </span>
           </div>
 
-          <div className="p-3 rounded-2xl bg-cyan-950/40 border border-cyan-500/40 shadow-[0_0_15px_rgba(0,240,255,0.15)]">
-            <span className="text-[10px] font-mono-code text-cyan-400 uppercase block">
+          <div className="p-3 rounded-2xl bg-[#153929]/50 border border-[#789c80]/40 shadow-[0_0_15px_rgba(31,79,57,0.2)]">
+            <span className="text-[10px] font-mono-code text-[#9ab8a0] uppercase block">
               Latest Version
             </span>
-            <span className="font-hud font-bold text-sm text-cyan-200 mt-0.5 block flex items-center gap-1.5">
+            <span className="font-hud font-bold text-sm text-[#f3efe6] mt-0.5 block flex items-center gap-1.5">
               <span>v{latestVersion}</span>
-              <span className="px-1.5 py-0.2 rounded bg-cyan-500/20 text-[9px] text-cyan-300 font-mono-code">
+              <span className="px-1.5 py-0.2 rounded bg-[#c9a24d]/20 text-[9px] text-[#e0be6f] font-mono-code">
                 NEW
               </span>
             </span>
@@ -131,24 +131,24 @@ export const UpdateNotificationModal: React.FC<UpdateNotificationModalProps> = (
 
         {/* Release Notes */}
         {releaseInfo && (
-          <div className="mb-4 p-3.5 rounded-2xl bg-slate-950/80 border border-cyan-500/20 space-y-2">
+          <div className="mb-4 p-3.5 rounded-2xl bg-[#050507]/80 border border-[#2c3339] space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-hud font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
-                <FileCode className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="font-hud font-bold text-[#e0be6f] uppercase tracking-wider flex items-center gap-1.5">
+                <FileCode className="w-3.5 h-3.5 text-[#c9a24d]" />
                 Release Notes
               </span>
-              <span className="text-[11px] font-mono-code text-slate-400">
+              <span className="text-[11px] font-mono-code text-[#9c968a]">
                 Released: {releaseInfo.releaseDate}
               </span>
             </div>
-            <p className="text-xs text-slate-300 font-sans leading-relaxed">
+            <p className="text-xs text-[#e2dcd0] font-sans leading-relaxed">
               {releaseInfo.releaseNotes}
             </p>
 
             {/* Android Integrity Badge */}
             {(isAndroid || isNativeApp) && releaseInfo.sha256 && (
-              <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono-code text-slate-400">
-                <span className="flex items-center gap-1 text-emerald-400">
+              <div className="pt-2 border-t border-[#2c3339] flex items-center justify-between text-[10px] font-mono-code text-[#9c968a]">
+                <span className="flex items-center gap-1 text-[#9ab8a0]">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>Verified RSA 2048-bit Signed APK</span>
                 </span>
@@ -160,17 +160,17 @@ export const UpdateNotificationModal: React.FC<UpdateNotificationModalProps> = (
 
         {/* Download / Installation Progress Bar */}
         {isDownloading && (
-          <div className="mb-4 p-3 rounded-2xl bg-cyan-950/50 border border-cyan-500/40 space-y-2">
-            <div className="flex items-center justify-between text-xs font-mono-code text-cyan-300">
+          <div className="mb-4 p-3 rounded-2xl bg-[#153929]/50 border border-[#789c80]/40 space-y-2">
+            <div className="flex items-center justify-between text-xs font-mono-code text-[#e0be6f]">
               <span className="flex items-center gap-1.5">
                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                 <span>Downloading NEXORA v{latestVersion} APK...</span>
               </span>
               <span>{downloadProgress}%</span>
             </div>
-            <div className="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
+            <div className="w-full h-2 rounded-full bg-[#050507] overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-200"
+                className="h-full bg-gradient-to-r from-[#2d6a4f] to-[#c9a24d] transition-all duration-200"
                 style={{ width: `${downloadProgress}%` }}
               />
             </div>
@@ -192,7 +192,7 @@ export const UpdateNotificationModal: React.FC<UpdateNotificationModalProps> = (
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
               <span>APK Downloaded Successfully</span>
             </div>
-            <p className="text-slate-300 leading-relaxed font-sans text-[11.5px]">
+            <p className="text-[#e2dcd0] leading-relaxed font-sans text-[11.5px]">
               Swipe down your notification shade or open your phone&apos;s <strong>Downloads</strong> folder. Tap <strong>nexora-v{latestVersion}.apk</strong> and tap <strong>Update</strong> to complete in-place installation.
             </p>
           </div>
@@ -204,7 +204,7 @@ export const UpdateNotificationModal: React.FC<UpdateNotificationModalProps> = (
           <button
             type="button"
             onClick={handleDismiss}
-            className="flex-1 py-3 px-4 rounded-2xl bg-slate-900 border border-slate-700 hover:border-slate-600 text-slate-300 hover:text-white font-hud font-bold text-xs sm:text-sm tracking-wider uppercase transition cursor-pointer"
+            className="flex-1 py-3 px-4 rounded-2xl bg-[#171a1c] border border-[#2c3339] hover:border-[#374047] text-[#e2dcd0] hover:text-[#f3efe6] font-hud font-bold text-xs sm:text-sm tracking-wider uppercase transition cursor-pointer"
           >
             Later
           </button>
@@ -214,7 +214,7 @@ export const UpdateNotificationModal: React.FC<UpdateNotificationModalProps> = (
             type="button"
             onClick={handleUpdateClick}
             disabled={isDownloading}
-            className="flex-2 py-3 px-5 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:brightness-110 active:scale-[0.98] text-white font-hud font-bold text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(0,240,255,0.4)] disabled:opacity-50 transition cursor-pointer"
+            className="flex-2 py-3 px-5 rounded-2xl bg-gradient-to-r from-[#1f4f39] via-[#255d43] to-[#2d6a4f] border border-[#c9a24d]/45 hover:brightness-110 active:scale-[0.98] text-[#f3efe6] font-hud font-bold text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(31,79,57,0.4)] disabled:opacity-50 transition cursor-pointer"
           >
             {isDownloading ? (
               <>
@@ -223,12 +223,12 @@ export const UpdateNotificationModal: React.FC<UpdateNotificationModalProps> = (
               </>
             ) : isAndroid || isNativeApp ? (
               <>
-                <Download className="w-4 h-4" />
+                <Download className="w-4 h-4 text-[#e0be6f]" />
                 <span>Update Now (APK)</span>
               </>
             ) : (
               <>
-                <RefreshCw className="w-4 h-4" />
+                <RefreshCw className="w-4 h-4 text-[#e0be6f]" />
                 <span>Update Now</span>
               </>
             )}
@@ -236,7 +236,7 @@ export const UpdateNotificationModal: React.FC<UpdateNotificationModalProps> = (
         </div>
 
         {/* Footer info */}
-        <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[10.5px] font-mono-code text-slate-400">
+        <div className="mt-4 pt-3 border-t border-[#2c3339] flex items-center justify-between text-[10.5px] font-mono-code text-[#9c968a]">
           <span>Accessible anytime in Settings &amp; Diagnostics</span>
           <span>{releaseInfo?.packageName || 'com.theabhinavschool.nexora'}</span>
         </div>
