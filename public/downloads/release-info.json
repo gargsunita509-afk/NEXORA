@@ -1,14 +1,14 @@
 {
-  "version": "1.8.3",
-  "versionCode": 11,
+  "version": "1.8.4",
+  "versionCode": 12,
   "releaseDate": "2026-12-01",
   "minSupportedVersion": "1.0.0",
   "apkUrl": "/downloads/nexora-release.apk",
-  "versionedApkUrl": "/downloads/nexora-v1.8.3.apk",
-  "apkSize": "3624K",
-  "sha256": "02be44722d0b13f499b4ac04e35292f59bcce752269e19067cbdbc0aaabc2a96",
+  "versionedApkUrl": "/downloads/nexora-v1.8.4.apk",
+  "apkSize": "3627K",
+  "sha256": "63be5aa1c57cb0a88273120c0b60984be34e7972bd37a23033bedc28bdec2ead",
   "packageName": "com.theabhinavschool.nexora",
   "appName": "NEXORA",
-  "releaseNotes": "NEXORA v1.7.0 Production Release: Default WINTER TIMETABLE with instant SUMMER TIMETABLE switcher, 1-page A4 landscape PDF & Print export, Theme Studio, mobile responsive APK header, and Android APK native PDF download bridge.",
+  "releaseNotes": "NEXORA v1.8.4: Device-local Theme & Background Storage, 2-Click Orbital Core, and Reliable Question Paper Generation.",
   "platform": "android"
 }
