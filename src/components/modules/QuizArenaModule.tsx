@@ -42,6 +42,7 @@ import {
 import { DEFAULT_LEADERBOARD_FILTERS } from '../../utils/leaderboardEngine';
 import { audioFX } from '../../services/audio';
 import { STREAM_ASSIGNED_SUBJECTS, SUBJECT_CHAPTERS } from '../../data/starterQuizzes';
+import { getSubjectClassLevel } from '../../data/cbseSyllabus';
 import { TeacherQuizGenerator } from '../quiz/TeacherQuizGenerator';
 import { TeacherQuizReviewModal } from '../quiz/TeacherQuizReviewModal';
 import { QuestionPaperPreviewModal } from '../quiz/QuestionPaperPreviewModal';
@@ -644,15 +645,22 @@ export const QuizArenaModule: React.FC = () => {
       assignedSubjects[Math.floor(Math.random() * assignedSubjects.length)];
     const candidateChapters = SUBJECT_CHAPTERS[targetSubject] || ['Core Principles'];
     const targetChapter = candidateChapters[Math.floor(Math.random() * candidateChapters.length)];
+    const resolvedClassLevel =
+      getSubjectClassLevel(targetSubject) === 'Class 12' ? 'Class 12TH' : 'Class 11TH';
 
-    // Collect recent question texts to avoid repetition
-    const recentTitles = attempts.slice(-10).map((a) => a.quizTitle);
+    // Collect recent actual question stems for this subject to avoid repetition
+    const recentStems = quizzes
+      .filter((q) => q.subject && q.subject.toLowerCase() === targetSubject.toLowerCase())
+      .flatMap((q) => (Array.isArray(q.questions) ? q.questions.map((item) => item.question) : []))
+      .filter((s) => typeof s === 'string' && s.trim().length > 10)
+      .slice(-20);
 
     try {
       const response = await fetch(resolveApiUrl('/api/gemini/quiz'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          classLevel: resolvedClassLevel,
           subject: targetSubject,
           stream: activeStudent.stream,
           chapter: targetChapter,
@@ -664,7 +672,7 @@ export const QuizArenaModule: React.FC = () => {
           assignedStudentIds: [activeStudent.id],
           assignedStudentNames: [activeStudent.name],
           assignmentMode: 'individual',
-          recentQuestions: recentTitles,
+          recentQuestions: recentStems,
         }),
       });
 

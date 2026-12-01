@@ -170,11 +170,7 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
       style={{ color: 'var(--nexora-text-primary)' }}
     >
       {/* Top HUD Control Strip */}
-      <div
-        className={`transition-opacity duration-500 z-30 shrink-0 ${
-          isDeployed ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
-      >
+      <div className="transition-opacity duration-500 z-30 shrink-0 opacity-100 pointer-events-auto">
         <TopHudControlStrip
           onToggleSidebar={onToggleSidebar}
           onOpenDiagnostics={onOpenDiagnostics || (() => {})}
@@ -212,10 +208,18 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
                 ry={radiusY}
                 fill="none"
                 stroke="var(--nexora-secondary)"
-                strokeOpacity="0.24"
-                strokeWidth="1.2"
-                strokeDasharray="5 8"
-              />
+                strokeOpacity="0.28"
+                strokeWidth="1.25"
+                strokeDasharray="6 8"
+              >
+                <animate
+                  attributeName="stroke-dashoffset"
+                  from="0"
+                  to="-56"
+                  dur="14s"
+                  repeatCount="indefinite"
+                />
+              </ellipse>
               <ellipse
                 cx={centerX}
                 cy={centerY}
@@ -223,9 +227,18 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
                 ry={radiusY * 0.72}
                 fill="none"
                 stroke="var(--nexora-accent)"
-                strokeOpacity="0.16"
+                strokeOpacity="0.18"
                 strokeWidth="1"
-              />
+                strokeDasharray="3 9"
+              >
+                <animate
+                  attributeName="stroke-dashoffset"
+                  from="0"
+                  to="48"
+                  dur="18s"
+                  repeatCount="indefinite"
+                />
+              </ellipse>
             </svg>
           )}
         </div>

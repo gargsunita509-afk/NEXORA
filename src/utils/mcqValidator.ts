@@ -18,10 +18,99 @@ export function normalizeCompareText(raw: string): string {
   return cleanOptionText(raw).toLowerCase().replace(/\s+/g, ' ');
 }
 
+const FORBIDDEN_META_OPTION_RE =
+  /^(?:all\s+of\s+(?:the\s+)?above|none\s+of\s+(?:the\s+)?above|both\s*\(?[a-d]\)?\s*(?:&|and)\s*\(?[a-d]\)?|neither\s*\(?[a-d]\)?\s*nor\s*\(?[a-d]\)?|all\s+of\s+these|none\s+of\s+these|cannot\s+be\s+determined|can'?t\s+be\s+determined|all\s+the\s+above|none\s+the\s+above)$/i;
+
+const PLACEHOLDER_OPTION_RE =
+  /^(?:option\s*[a-d1-4]|choice\s*[a-d1-4]|sample\s*(?:option|choice)?\s*\d*|placeholder|undefined|null|n\/a|na|\.\.\.|-+)$/i;
+
+export function isForbiddenMetaOrPlaceholderOption(rawOption: string): boolean {
+  const cleaned = cleanOptionText(rawOption);
+  if (!cleaned) return true;
+  if (FORBIDDEN_META_OPTION_RE.test(cleaned)) return true;
+  if (PLACEHOLDER_OPTION_RE.test(cleaned)) return true;
+  if (/\[object\s+object\]/i.test(cleaned)) return true;
+  return false;
+}
+
+export function normalizeQuestionFingerprint(raw: string): string {
+  return String(raw || '')
+    .toLowerCase()
+    .replace(/^\[[^\]]+\]\s*/i, '')
+    .replace(/[^a-z0-9\s]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function areQuestionsNearDuplicate(qA: string, qB: string): boolean {
+  const fpA = normalizeQuestionFingerprint(qA);
+  const fpB = normalizeQuestionFingerprint(qB);
+  if (!fpA || !fpB) return false;
+  if (fpA === fpB) return true;
+  if (fpA.length >= 50 && fpB.length >= 50 && fpA.slice(0, 75) === fpB.slice(0, 75)) {
+    return true;
+  }
+
+  const tokensA = new Set(fpA.split(' ').filter((w) => w.length > 2));
+  const tokensB = new Set(fpB.split(' ').filter((w) => w.length > 2));
+  if (tokensA.size < 5 || tokensB.size < 5) return false;
+
+  // Preserve numerical questions that intentionally vary numbers when tokens contain distinct numbers
+  const numsA = (fpA.match(/\b\d+(?:\.\d+)?\b/g) || []).join(',');
+  const numsB = (fpB.match(/\b\d+(?:\.\d+)?\b/g) || []).join(',');
+  if (numsA && numsB && numsA !== numsB) {
+    return false;
+  }
+
+  let intersection = 0;
+  for (const tok of tokensA) {
+    if (tokensB.has(tok)) intersection++;
+  }
+  const union = tokensA.size + tokensB.size - intersection;
+  const jaccard = union > 0 ? intersection / union : 0;
+  return jaccard >= 0.85;
+}
+
+export function checkExplanationConsistency(question: {
+  options?: string[];
+  correctIndex?: number;
+  explanation?: string;
+}): { consistent: boolean; reason?: string } {
+  const explanation = typeof question.explanation === 'string' ? question.explanation.trim() : '';
+  if (!explanation) {
+    return { consistent: true };
+  }
+  if (/\[object\s+object\]/i.test(explanation)) {
+    return { consistent: false, reason: 'Explanation contains serialized object placeholder.' };
+  }
+  if (
+    Array.isArray(question.options) &&
+    question.options.length === 4 &&
+    typeof question.correctIndex === 'number' &&
+    question.correctIndex >= 0 &&
+    question.correctIndex < 4
+  ) {
+    const match = explanation.match(
+      /(?:correct\s+(?:answer|option|choice)|right\s+option|answer)\s*(?:is|:)\s*(?:option\s*)?\(?([A-D])\)?(?:\s|$|[.,:;\)])/i
+    );
+    if (match && match[1]) {
+      const mentionedIndex = OPTION_LABELS.indexOf(match[1].toUpperCase() as 'A' | 'B' | 'C' | 'D');
+      if (mentionedIndex !== -1 && mentionedIndex !== question.correctIndex) {
+        return {
+          consistent: false,
+          reason: `Explanation references Option ${OPTION_LABELS[mentionedIndex]} while correctIndex points to Option ${OPTION_LABELS[question.correctIndex]}.`,
+        };
+      }
+    }
+  }
+  return { consistent: true };
+}
+
 export interface ValidatedMCQResult {
   valid: boolean;
   error?: string;
   reason?: string;
+  hasIndexTextMismatch?: boolean;
   question?: QuizQuestion;
   options?: [string, string, string, string];
   optionItems?: MCQOptionItem[];
@@ -58,6 +147,11 @@ export function validateAndNormalizeMCQ(
     return fail('Question object is missing or invalid.');
   }
 
+  const rawStem = typeof rawQuestion.question === 'string' ? rawQuestion.question.trim() : '';
+  if (rawStem.length < 8 || /\[object\s+object\]/i.test(rawStem) || /^(?:undefined|null)$/i.test(rawStem)) {
+    return fail('Question stem is empty, too short, or malformed.');
+  }
+
   const rawOptions = rawQuestion.options;
   if (!Array.isArray(rawOptions) || rawOptions.length !== 4) {
     return fail(
@@ -68,6 +162,12 @@ export function validateAndNormalizeMCQ(
   const cleanedOptions = rawOptions.map((o: any) => cleanOptionText(String(o ?? '')));
   if (cleanedOptions.some((o) => !o || o.length === 0)) {
     return fail('One or more MCQ options are empty.');
+  }
+
+  // Reject meta-options ("All of the above", "None of the above", "Both A and B") and placeholder options
+  const forbiddenOpt = cleanedOptions.find((o) => isForbiddenMetaOrPlaceholderOption(o));
+  if (forbiddenOpt) {
+    return fail(`MCQ contains forbidden or placeholder option: "${forbiddenOpt}".`);
   }
 
   // Reject placeholder options like "Option A", "Option B", etc.
@@ -138,6 +238,10 @@ export function validateAndNormalizeMCQ(
       textMatchIdx = OPTION_LABELS.indexOf(rawCorrectText.toUpperCase() as any);
     }
   }
+
+  // Track whether AI supplied conflicting correctIndex vs correctAnswerText
+  const hasIndexTextMismatch =
+    textMatchIdx !== -1 && rawCorrectIndex >= 0 && rawCorrectIndex < 4 && textMatchIdx !== rawCorrectIndex;
 
   // 3. Reconcile textMatchIdx and rawCorrectIndex
   if (resolvedInitialIndex === -1) {
@@ -219,7 +323,7 @@ export function validateAndNormalizeMCQ(
 
   const normalizedQuestion: QuizQuestion = {
     id: rawQuestion.id ? String(rawQuestion.id) : qIdStr,
-    question: String(rawQuestion.question || '').trim(),
+    question: rawStem,
     options: finalOptionsTuple,
     optionItems: labeledItems,
     correctIndex: finalCorrectIndex,
@@ -238,6 +342,7 @@ export function validateAndNormalizeMCQ(
 
   return {
     valid: true,
+    hasIndexTextMismatch,
     question: normalizedQuestion,
     options: finalOptionsTuple,
     optionItems: labeledItems,

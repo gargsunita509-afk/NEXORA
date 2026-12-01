@@ -1923,7 +1923,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
             <div className="flex items-center gap-2 flex-wrap text-xs font-mono-code">
               <span className="text-[#9c968a]">Specifications:</span>
               <span className="px-2 py-0.5 rounded bg-[#153929]/70 text-[#9ab8a0] border border-[#789c80]/40">
-                {selectedClass}
+                {subjectClassLevel === 'Class 12' ? 'Class 12TH' : selectedClass}
               </span>
               <span className={`px-2 py-0.5 rounded border ${streamInfo.badge}`}>
                 {selectedStream}

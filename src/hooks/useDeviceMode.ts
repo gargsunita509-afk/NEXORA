@@ -21,6 +21,30 @@ export interface DeviceModeInfo {
 
 const PREF_KEY = 'nexora_display_mode';
 
+export function computeIsOrbitalActive(params: {
+  width: number;
+  height: number;
+  userPreference: DisplayModePreference;
+  isDesktopSiteRequested?: boolean;
+}): boolean {
+  const { width, height, userPreference, isDesktopSiteRequested = false } = params;
+  if (userPreference === 'smartboard') {
+    return true;
+  }
+  if (userPreference === 'mobile') {
+    return false;
+  }
+  if (isDesktopSiteRequested || width >= 1024) {
+    return true;
+  }
+  // Adaptive tablet threshold: wide/landscape tablets use orbital command center,
+  // while portrait/compact tablets (768x1024) & all mobile screens (< 768px) stay in clean card layout.
+  if (width >= 900 && height >= 560) {
+    return true;
+  }
+  return false;
+}
+
 export function useDeviceMode(): DeviceModeInfo {
   const [viewport, setViewport] = useState({
     width: typeof window !== 'undefined' ? window.innerWidth : 1280,
@@ -82,21 +106,12 @@ export function useDeviceMode(): DeviceModeInfo {
 
   const isMobileViewport = viewport.width < 768 && !isDesktopSiteRequested;
 
-  const isOrbitalActive = (() => {
-    if (userPreference === 'smartboard') {
-      return true;
-    }
-    if (userPreference === 'mobile') {
-      return false;
-    }
-    if (isTabletOrLarger || isDesktopSiteRequested) {
-      return true;
-    }
-    if (isLandscape && viewport.width >= 560) {
-      return true;
-    }
-    return false;
-  })();
+  const isOrbitalActive = computeIsOrbitalActive({
+    width: viewport.width,
+    height: viewport.height,
+    userPreference,
+    isDesktopSiteRequested,
+  });
 
   // Never force portrait mobile devices into landscape orientation or block them with an overlay
   const needsRotationPrompt = false;

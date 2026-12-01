@@ -1,0 +1,449 @@
+import type { CaseStudySubQuestion, QuizQuestion } from '../types/index.ts';
+import {
+  areQuestionsNearDuplicate,
+  checkExplanationConsistency,
+  validateAndNormalizeMCQ,
+} from './mcqValidator.ts';
+
+/**
+ * Extracts and parses the outermost JSON object from a Gemini text response,
+ * gracefully handling markdown fences or surrounding explanatory text.
+ */
+export function extractJsonObject(raw: string): any {
+  if (typeof raw !== 'string' || !raw.trim()) {
+    throw new Error('Empty response received from AI.');
+  }
+
+  let cleaned = raw.trim();
+  // Remove leading/trailing markdown code fences if present
+  cleaned = cleaned
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    // Locate outermost balanced JSON object { ... } while ignoring braces inside string literals
+    const startIdx = cleaned.indexOf('{');
+    if (startIdx === -1) {
+      throw new Error('AI response did not contain a valid JSON object.');
+    }
+
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    let endIdx = -1;
+
+    for (let i = startIdx; i < cleaned.length; i++) {
+      const ch = cleaned[i];
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (ch === '\\' && inString) {
+        escaped = true;
+        continue;
+      }
+      if (ch === '"') {
+        inString = !inString;
+        continue;
+      }
+      if (!inString) {
+        if (ch === '{') depth++;
+        else if (ch === '}') {
+          depth--;
+          if (depth === 0) {
+            endIdx = i;
+            break;
+          }
+        }
+      }
+    }
+
+    if (endIdx === -1) {
+      throw new Error('AI response JSON object was truncated or unbalanced.');
+    }
+
+    return JSON.parse(cleaned.slice(startIdx, endIdx + 1));
+  }
+}
+
+export interface AuditQuizOptions {
+  isPaperMode?: boolean;
+  isEnglishPaper?: boolean;
+  defaultQuestionType?: string;
+  selectedChapters?: string[];
+  recentQuestions?: string[];
+  strictAiAudit?: boolean;
+  marksConfig?: {
+    mcq?: number;
+    short_2?: number;
+    short_3?: number;
+    case_study?: number;
+    long_5?: number;
+  };
+}
+
+export interface QuizQuestionCounts {
+  mcq: number;
+  short_2: number;
+  short_3: number;
+  case_study: number;
+  long_5: number;
+}
+
+export interface AuditQuizResult {
+  validQuestions: QuizQuestion[];
+  rejectedReasons: { index: number; reason: string }[];
+  totalMarks: number;
+  countsByType: QuizQuestionCounts;
+}
+
+function getBucketType(qType: string | undefined): keyof QuizQuestionCounts {
+  if (qType === 'short_2') return 'short_2';
+  if (qType === 'short_3') return 'short_3';
+  if (qType === 'case_study') return 'case_study';
+  if (qType === 'long_5') return 'long_5';
+  return 'mcq';
+}
+
+/**
+ * Strips ambiguous option-letter references ("Option A", "Option B") from explanations
+ * after Fisher-Yates shuffling so students never read stale pre-shuffle option letters.
+ */
+function sanitizeExplanationAfterShuffle(explanation: string, correctAnswerText: string): string {
+  if (!explanation) {
+    return correctAnswerText
+      ? `Correct Answer: ${correctAnswerText}. Evaluated according to NCERT textbook principles.`
+      : 'Evaluated according to NCERT textbook principles.';
+  }
+  const hasOptionLetterRef = /\b(?:option|choice)\s*\(?[A-D]\)?/i.test(explanation);
+  if (hasOptionLetterRef && correctAnswerText) {
+    return explanation.replace(
+      /\b(?:option|choice)\s*\(?([A-D])\)?(?:\s+is\s+(?:correct|right))?/gi,
+      `"${correctAnswerText}"`
+    );
+  }
+  return explanation;
+}
+
+/**
+ * Deterministic structural, mathematical-key, duplicate, and consistency audit
+ * for generated quiz questions and CBSE question paper sections.
+ */
+export function auditGeneratedQuestions(
+  rawQuestions: any[],
+  opts: AuditQuizOptions = {}
+): AuditQuizResult {
+  const {
+    isPaperMode = false,
+    isEnglishPaper = false,
+    defaultQuestionType = 'mcq',
+    selectedChapters = ['Core Curriculum'],
+    recentQuestions = [],
+    strictAiAudit = true,
+    marksConfig,
+  } = opts;
+
+  const validQuestions: QuizQuestion[] = [];
+  const rejectedReasons: { index: number; reason: string }[] = [];
+  const seenStems: string[] = [];
+  const cleanRecent = Array.isArray(recentQuestions)
+    ? recentQuestions.filter((r) => typeof r === 'string' && r.trim().length >= 12)
+    : [];
+
+  const countsByType: QuizQuestionCounts = {
+    mcq: 0,
+    short_2: 0,
+    short_3: 0,
+    case_study: 0,
+    long_5: 0,
+  };
+  let totalMarks = 0;
+
+  for (let i = 0; i < (Array.isArray(rawQuestions) ? rawQuestions.length : 0); i++) {
+    const q = rawQuestions[i];
+    if (!q || typeof q !== 'object') {
+      rejectedReasons.push({ index: i, reason: 'Question item is not an object.' });
+      continue;
+    }
+
+    const stem = typeof q.question === 'string' ? q.question.trim() : '';
+    if (stem.length < 8 || /\[object\s+object\]/i.test(stem)) {
+      rejectedReasons.push({ index: i, reason: 'Question stem is empty, too short, or malformed.' });
+      continue;
+    }
+
+    const rawType = typeof q.questionType === 'string' ? q.questionType.trim() : '';
+    const has4Options = Array.isArray(q.options) && q.options.length === 4;
+    const resolvedType = rawType
+      ? rawType === 'short_2' || rawType === 'short_3' || rawType === 'long_5'
+        ? has4Options && !isPaperMode
+          ? 'mcq'
+          : rawType
+        : rawType
+      : isPaperMode
+      ? has4Options
+        ? 'mcq'
+        : 'short_2'
+      : has4Options
+      ? 'mcq'
+      : defaultQuestionType;
+
+    // Duplicate & recent-repetition guard (compare casePassage for case studies so header doesn't falsely match)
+    const dedupSample =
+      resolvedType === 'case_study' && typeof q.casePassage === 'string' && q.casePassage.trim().length > 20
+        ? q.casePassage.trim()
+        : stem;
+
+    if (seenStems.some((prev) => areQuestionsNearDuplicate(prev, dedupSample))) {
+      rejectedReasons.push({ index: i, reason: 'Duplicate or near-duplicate question within quiz.' });
+      continue;
+    }
+    if (strictAiAudit && cleanRecent.some((prev) => areQuestionsNearDuplicate(prev, dedupSample))) {
+      rejectedReasons.push({ index: i, reason: 'Repeated recently seen question.' });
+      continue;
+    }
+
+    const qId =
+      typeof q.id === 'string' && q.id.trim()
+        ? q.id.trim()
+        : `q-${Date.now()}-${i}-${Math.random().toString(36).substring(2, 6)}`;
+    const assignedChapter =
+      typeof q.chapter === 'string' && q.chapter.trim()
+        ? q.chapter.trim()
+        : selectedChapters[i % Math.max(1, selectedChapters.length)] || 'Core Curriculum';
+
+    // 1. CASE STUDY QUESTIONS
+    if (resolvedType === 'case_study') {
+      const passage = typeof q.casePassage === 'string' ? q.casePassage.trim() : '';
+      if (passage.length < 25 || /\[object\s+object\]/i.test(passage)) {
+        rejectedReasons.push({ index: i, reason: 'Case study passage is missing or too short.' });
+        continue;
+      }
+
+      const rawSubs = Array.isArray(q.subQuestions) ? q.subQuestions : [];
+      const sanitizedSubs: CaseStudySubQuestion[] = [];
+      let caseMarks = 0;
+      let hasBrokenSub = false;
+
+      for (let sIdx = 0; sIdx < rawSubs.length; sIdx++) {
+        const sq = rawSubs[sIdx];
+        if (!sq || typeof sq !== 'object' || typeof sq.question !== 'string' || sq.question.trim().length < 6) {
+          hasBrokenSub = true;
+          break;
+        }
+        const sqMarks = Number(sq.marks) > 0 ? Number(sq.marks) : 1;
+        const sqHasMcqOpts = Array.isArray(sq.options) && sq.options.length === 4;
+
+        if (sqHasMcqOpts) {
+          const sqExplanationCheck = checkExplanationConsistency(sq);
+          if (!sqExplanationCheck.consistent) {
+            hasBrokenSub = true;
+            break;
+          }
+          const validatedSubMcq = validateAndNormalizeMCQ(
+            {
+              ...sq,
+              marks: sqMarks,
+              chapter: assignedChapter,
+              questionType: 'mcq',
+            },
+            `sq-${qId}-${sIdx}`,
+            { shuffle: true }
+          );
+          if (!validatedSubMcq.valid || !validatedSubMcq.question || (strictAiAudit && validatedSubMcq.hasIndexTextMismatch)) {
+            hasBrokenSub = true;
+            break;
+          }
+          caseMarks += sqMarks;
+          sanitizedSubs.push({
+            id: `sq-${qId}-${sIdx}`,
+            subNumber: sq.subNumber || `(${sIdx + 1})`,
+            question: validatedSubMcq.question.question,
+            questionType: 'mcq',
+            options: validatedSubMcq.options,
+            optionItems: validatedSubMcq.optionItems,
+            correctIndex: validatedSubMcq.correctIndex,
+            correctOptionId: validatedSubMcq.correctOptionId,
+            correctAnswerText: validatedSubMcq.correctAnswerText,
+            modelAnswer: validatedSubMcq.correctAnswerText,
+            marks: sqMarks,
+            explanation: sanitizeExplanationAfterShuffle(
+              validatedSubMcq.question.explanation,
+              validatedSubMcq.correctAnswerText || ''
+            ),
+          });
+        } else {
+          const modelAns =
+            typeof sq.modelAnswer === 'string' && sq.modelAnswer.trim().length >= 3
+              ? sq.modelAnswer.trim()
+              : '';
+          if (strictAiAudit && !modelAns && !isEnglishPaper) {
+            hasBrokenSub = true;
+            break;
+          }
+          caseMarks += sqMarks;
+          sanitizedSubs.push({
+            id: `sq-${qId}-${sIdx}`,
+            subNumber: sq.subNumber || `(${sIdx + 1})`,
+            question: sq.question.trim(),
+            questionType: 'written',
+            marks: sqMarks,
+            modelAnswer: modelAns || 'Evaluated as per CBSE marking scheme.',
+            explanation:
+              typeof sq.explanation === 'string' && sq.explanation.trim()
+                ? sq.explanation.trim()
+                : 'Evaluated as per CBSE marking scheme.',
+          });
+        }
+      }
+
+      if (hasBrokenSub || sanitizedSubs.length === 0) {
+        rejectedReasons.push({
+          index: i,
+          reason: 'Case study contains invalid, contradictory, or missing sub-questions.',
+        });
+        continue;
+      }
+
+      const syncedCaseMarks = Math.round(caseMarks * 10) / 10;
+      seenStems.push(dedupSample);
+      totalMarks += syncedCaseMarks;
+      countsByType.case_study += 1;
+
+      validQuestions.push({
+        id: qId,
+        question: stem,
+        casePassage: passage,
+        subQuestions: sanitizedSubs,
+        marks: syncedCaseMarks,
+        points: syncedCaseMarks * 10,
+        explanation:
+          typeof q.explanation === 'string' && q.explanation.trim()
+            ? q.explanation.trim()
+            : 'Comprehensive case study evaluation per CBSE marking rubric.',
+        chapter: assignedChapter,
+        questionType: 'case_study',
+        ...(q.section ? { section: String(q.section).trim() } : {}),
+      });
+      continue;
+    }
+
+    // 2. MCQ QUESTIONS (including assertion-reason or numerical MCQs with 4 options)
+    if (resolvedType === 'mcq' || has4Options) {
+      const preCheck = checkExplanationConsistency(q);
+      if (!preCheck.consistent) {
+        rejectedReasons.push({ index: i, reason: preCheck.reason || 'Explanation contradicts correctIndex.' });
+        continue;
+      }
+
+      const configuredMcqMarks = Number(marksConfig?.mcq) > 0 ? Number(marksConfig?.mcq) : 1;
+      const qMarks = Number(q.marks) > 0 ? Number(q.marks) : configuredMcqMarks;
+
+      const validated = validateAndNormalizeMCQ(
+        {
+          ...q,
+          marks: qMarks,
+          chapter: assignedChapter,
+          questionType:
+            resolvedType === 'short_2' || resolvedType === 'short_3' || resolvedType === 'long_5'
+              ? 'mcq'
+              : resolvedType || 'mcq',
+        },
+        qId,
+        { shuffle: true }
+      );
+
+      if (!validated.valid || !validated.question) {
+        rejectedReasons.push({ index: i, reason: validated.reason || 'Invalid MCQ structure or answer key.' });
+        continue;
+      }
+
+      if (strictAiAudit && validated.hasIndexTextMismatch) {
+        rejectedReasons.push({
+          index: i,
+          reason: 'AI supplied conflicting correctIndex and correctAnswerText.',
+        });
+        continue;
+      }
+
+      const rawExp = typeof q.explanation === 'string' ? q.explanation.trim() : '';
+      if (strictAiAudit && rawExp.length < 10) {
+        rejectedReasons.push({ index: i, reason: 'MCQ explanation is missing or insufficiently detailed.' });
+        continue;
+      }
+
+      const finalQuestion: QuizQuestion = {
+        ...validated.question,
+        explanation: sanitizeExplanationAfterShuffle(
+          validated.question.explanation,
+          validated.correctAnswerText || ''
+        ),
+        ...(q.section ? { section: String(q.section).trim() } : {}),
+      };
+
+      seenStems.push(dedupSample);
+      totalMarks += qMarks;
+      countsByType[getBucketType(finalQuestion.questionType)] += 1;
+      validQuestions.push(finalQuestion);
+      continue;
+    }
+
+    // 3. WRITTEN QUESTIONS (short_2, short_3, long_5)
+    const fallbackMarks =
+      resolvedType === 'short_2'
+        ? Number(marksConfig?.short_2) || 2
+        : resolvedType === 'short_3'
+        ? Number(marksConfig?.short_3) || 3
+        : resolvedType === 'long_5'
+        ? Number(marksConfig?.long_5) || 5
+        : 2;
+    const qMarks = Number(q.marks) > 0 ? Number(q.marks) : fallbackMarks;
+    const rawModelAns = typeof q.modelAnswer === 'string' ? q.modelAnswer.trim() : '';
+
+    if (strictAiAudit && !isEnglishPaper && rawModelAns.length < 8) {
+      rejectedReasons.push({ index: i, reason: 'Written question is missing a substantive model answer.' });
+      continue;
+    }
+    if (/\[object\s+object\]/i.test(rawModelAns)) {
+      rejectedReasons.push({ index: i, reason: 'Written question model answer is malformed.' });
+      continue;
+    }
+
+    seenStems.push(dedupSample);
+    totalMarks += qMarks;
+    countsByType[getBucketType(resolvedType)] += 1;
+
+    validQuestions.push({
+      id: qId,
+      question: stem,
+      marks: qMarks,
+      points: qMarks * 10,
+      modelAnswer:
+        rawModelAns ||
+        (typeof q.explanation === 'string' && q.explanation.trim()
+          ? q.explanation.trim()
+          : 'Detailed answer as per NCERT syllabus.'),
+      rubric:
+        typeof q.rubric === 'string' && q.rubric.trim()
+          ? q.rubric.trim()
+          : `${qMarks} marks based on step-wise NCERT accuracy.`,
+      explanation:
+        typeof q.explanation === 'string' && q.explanation.trim()
+          ? q.explanation.trim()
+          : 'Evaluated according to CBSE marking scheme.',
+      chapter: assignedChapter,
+      questionType: resolvedType as any,
+      ...(q.section ? { section: String(q.section).trim() } : {}),
+    });
+  }
+
+  return {
+    validQuestions,
+    rejectedReasons,
+    totalMarks: Math.round(totalMarks * 10) / 10,
+    countsByType,
+  };
+}

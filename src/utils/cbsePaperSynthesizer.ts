@@ -1,6 +1,6 @@
 import { CBSE_CURRICULUM, getChaptersForSubject, getSubjectClassLevel } from '../data/cbseSyllabus.ts';
 import { RAW_STARTER_QUIZZES_EXPORT } from '../data/starterQuizzes.ts';
-import { validateAndNormalizeMCQ } from './mcqValidator.ts';
+import { validateAndNormalizeMCQ, areQuestionsNearDuplicate } from './mcqValidator.ts';
 import {
   HORNBILL_PROSE_CHAPTERS,
   HORNBILL_POETRY_POEMS,
@@ -218,6 +218,50 @@ const SUBJECT_CHAPTER_MCQS: Record<string, RawMCQTemplate[]> = {
       explanation: 'lim(x→0) [sin(5x)/(5x) × (3x)/sin(3x) × (5/3)] = 1 × 1 × 5/3 = 5/3.',
     },
   ],
+  Biology: [
+    {
+      chapterMatch: 'Cell: The Unit of Life',
+      question: 'Which membrane-bound cell organelle is primarily responsible for synthesizing ATP via aerobic respiration in eukaryotic cells?',
+      options: ['Golgi apparatus', 'Mitochondria', 'Lysosome', 'Smooth Endoplasmic Reticulum'],
+      correctIndex: 1,
+      explanation: 'Mitochondria are the sites of oxidative phosphorylation and ATP synthesis in eukaryotic cells.',
+    },
+    {
+      chapterMatch: 'Cell Cycle and Cell Division',
+      question: 'During which stage of Meiosis I does crossing over (exchange of genetic material between non-sister chromatids) occur?',
+      options: ['Leptotene', 'Zygotene', 'Pachytene', 'Diakinesis'],
+      correctIndex: 2,
+      explanation: 'Crossing over mediated by recombinase enzyme occurs during the Pachytene substage of Prophase I.',
+    },
+  ],
+  Accountancy: [
+    {
+      chapterMatch: 'Introduction to Accounting',
+      question: 'Which fundamental accounting equation correctly represents the balance sheet identity?',
+      options: [
+        'Assets = Liabilities - Capital',
+        'Assets = Liabilities + Capital',
+        'Capital = Assets + Liabilities',
+        'Liabilities = Assets + Capital',
+      ],
+      correctIndex: 1,
+      explanation: 'By the dual-aspect concept in NCERT Class 11 Accountancy, total Assets always equal Liabilities plus Owner Capital.',
+    },
+  ],
+  Economics: [
+    {
+      chapterMatch: 'Introduction to Microeconomics',
+      question: 'Why is a standard Production Possibility Curve (PPC) concave to the origin?',
+      options: [
+        'Due to decreasing opportunity cost',
+        'Due to increasing marginal opportunity cost (MRT)',
+        'Due to constant returns to scale',
+        'Due to unlimited availability of resources',
+      ],
+      correctIndex: 1,
+      explanation: 'As more units of one good are produced by shifting specialized resources from another good, marginal opportunity cost rises, making PPC concave to the origin.',
+    },
+  ],
 };
 
 // Anti-repetition state across consecutive generations in the same session/server process
@@ -272,6 +316,9 @@ function isTextRecentlyUsed(text: string, recentSet: Set<string>): boolean {
         return true;
       }
     }
+    if (areQuestionsNearDuplicate(text, existing)) {
+      return true;
+    }
   }
   return false;
 }
@@ -322,9 +369,18 @@ function buildDynamicMCQ(
         t.chapterMatch.toLowerCase().includes(ctx.chapterTitle.toLowerCase()))
   );
 
-  const starterMatches = RAW_STARTER_QUIZZES_EXPORT.filter(
-    (q) => q.subject.toLowerCase() === ctx.subject.toLowerCase()
-  ).flatMap((q) => q.questions);
+  const cleanChapterLow = ctx.chapterTitle.toLowerCase();
+  const isEntireSyllabus = cleanChapterLow.startsWith('entire class');
+
+  const starterMatches = RAW_STARTER_QUIZZES_EXPORT.filter((q) => {
+    if (q.subject.toLowerCase() !== ctx.subject.toLowerCase()) return false;
+    if (isEntireSyllabus) return true;
+    const quizChapLow = (q.chapter || '').toLowerCase();
+    return (
+      quizChapLow.includes(cleanChapterLow) ||
+      cleanChapterLow.includes(quizChapLow)
+    );
+  }).flatMap((q) => q.questions);
 
   const qId = `q-mcq-${Date.now()}-${index}-${Math.random().toString(36).substring(2, 6)}`;
 
@@ -338,31 +394,6 @@ function buildDynamicMCQ(
         id: qId,
         questionType: 'mcq',
         question: t.question,
-        options: [...t.options],
-        correctIndex: t.correctIndex,
-        correctAnswerText: t.options[t.correctIndex],
-        marks,
-        points: marks * 10,
-        explanation: t.explanation,
-        chapter: ctx.chapterTitle,
-      },
-      qId,
-      true
-    );
-    if (validated.valid && validated.question) return validated.question;
-  }
-
-  const unusedSubjectTemplates = subjectTemplates.filter((t) => !isTextRecentlyUsed(t.question, recentSet));
-  if (unusedSubjectTemplates.length > 0 && matchingTemplates.length === 0) {
-    const t = unusedSubjectTemplates[(index + epoch) % unusedSubjectTemplates.length];
-    const qText = `[${ctx.chapterTitle}] ${t.question}`;
-    recordSignature(qText);
-    recentSet.add(normalizeSignature(qText));
-    const validated = validateAndNormalizeMCQ(
-      {
-        id: qId,
-        questionType: 'mcq',
-        question: qText,
         options: [...t.options],
         correctIndex: t.correctIndex,
         correctAnswerText: t.options[t.correctIndex],
@@ -403,7 +434,7 @@ function buildDynamicMCQ(
     }
   }
 
-  // Topic-driven CBSE MCQ generator with 8 distinct analytical framings so consecutive runs never repeat
+  // Topic-driven CBSE MCQ generator with distinct analytical framings grounded strictly in the chosen chapter
   const topicIdx = (index + epoch) % ctx.keyTopics.length;
   const topic = ctx.keyTopics[topicIdx];
   const altTopic1 = ctx.keyTopics[(topicIdx + 1) % ctx.keyTopics.length];
@@ -411,63 +442,63 @@ function buildDynamicMCQ(
   const variants = [
     {
       question: `In CBSE ${ctx.classLevel} ${ctx.subject} (${ctx.chapterTitle}), which statement accurately characterizes the principle of ${topic}?`,
-      correct: `It establishes the quantitative and analytical relationship governing ${topic} under standard NCERT boundary conditions`,
+      correct: `It establishes the standard NCERT relationship governing ${topic} within ${ctx.chapterTitle}`,
       distractors: [
-        `It applies exclusively to irreversible non-equilibrium systems independent of ${topic}`,
-        `It states that ${altTopic1} remains zero regardless of external parameters`,
-        `It contradicts the conservation laws established in ${altTopic2}`,
+        `It states that ${topic} is completely independent of ${altTopic1}`,
+        `It requires ${altTopic1} to remain zero under all permissible conditions`,
+        `It contradicts the core framework established in ${altTopic2}`,
       ],
       explanation: `According to the official NCERT ${ctx.classLevel} ${ctx.subject} textbook (${ctx.chapterTitle}), ${topic} defines the exact analytical relationship verified under standard conditions.`,
     },
     {
-      question: `Assertion (A): In the study of ${ctx.chapterTitle}, ${topic} is essential for solving standard ${difficulty.toLowerCase()}-level board problems.\nReason (R): ${topic} directly links measurable variables with theoretical derivations in ${ctx.subject}.`,
+      question: `Assertion (A): In the study of ${ctx.chapterTitle}, ${topic} is essential for solving standard ${difficulty.toLowerCase()}-level board problems.\nReason (R): ${topic} directly links foundational variables with core principles in ${ctx.subject}.`,
       correct: 'Both Assertion (A) and Reason (R) are true, and Reason (R) is the correct explanation of Assertion (A)',
       distractors: [
         'Both Assertion (A) and Reason (R) are true, but Reason (R) is not the correct explanation of Assertion (A)',
         'Assertion (A) is true, but Reason (R) is false',
         'Assertion (A) is false, but Reason (R) is true',
       ],
-      explanation: `Both statements are true per NCERT ${ctx.classLevel} ${ctx.subject}: ${topic} provides the theoretical and quantitative foundation for ${ctx.chapterTitle}.`,
+      explanation: `Both statements are true per NCERT ${ctx.classLevel} ${ctx.subject}: ${topic} provides the theoretical and analytical foundation for ${ctx.chapterTitle}.`,
     },
     {
-      question: `When analyzing ${topic} in the chapter "${ctx.chapterTitle}" (${ctx.subject}), if the primary governing parameter is doubled while keeping secondary factors constant, how does the system respond?`,
-      correct: `The system follows the proportional law of ${topic} predicted by standard NCERT equations`,
+      question: `When analyzing ${topic} in the chapter "${ctx.chapterTitle}" (${ctx.subject}), how does the system respond when its governing NCERT condition is satisfied?`,
+      correct: `The system behaves in direct accordance with the standard ${topic} rule of ${ctx.chapterTitle}`,
       distractors: [
-        `The system becomes completely independent of ${topic}`,
-        `The measured value drops instantaneously to absolute zero`,
-        `The dimensional consistency of ${ctx.chapterTitle} is violated`,
+        `The system becomes entirely independent of ${topic}`,
+        `All related parameters in ${altTopic1} vanish immediately`,
+        `The foundational rule of ${altTopic2} ceases to apply`,
       ],
-      explanation: `By direct application of the governing equation of ${topic} in ${ctx.chapterTitle}, the response scales in strict accordance with NCERT dimensional and mathematical principles.${instructions ? ` (Teacher Focus: ${instructions})` : ''}`,
+      explanation: `By direct application of ${topic} in ${ctx.chapterTitle}, the outcome follows standard NCERT principles.${instructions ? ` (Teacher Focus: ${instructions})` : ''}`,
     },
     {
-      question: `Which of the following experimental or analytical observations best validates the concept of ${topic} in "${ctx.chapterTitle}" (${ctx.classLevel} ${ctx.subject})?`,
-      correct: `Direct empirical verification linking ${topic} with ${altTopic1} under controlled NCERT conditions`,
+      question: `Which of the following analytical conclusions best validates the role of ${topic} in "${ctx.chapterTitle}" (${ctx.classLevel} ${ctx.subject})?`,
+      correct: `Systematic alignment between ${topic} and ${altTopic1} under standard NCERT assumptions`,
       distractors: [
-        `Elimination of all boundary constraints between ${altTopic1} and ${altTopic2}`,
-        `Spontaneous reversal of the governing law of ${topic} at standard temperature`,
-        `Complete decoupling of ${topic} from fundamental conservation laws`,
+        `Complete elimination of any connection between ${altTopic1} and ${altTopic2}`,
+        `Inversion of standard definitions established for ${topic}`,
+        `Exclusion of ${topic} from ${ctx.chapterTitle}`,
       ],
-      explanation: `Empirical and analytical verification in NCERT ${ctx.subject} confirms how ${topic} systematically governs ${altTopic1}.`,
+      explanation: `NCERT ${ctx.classLevel} ${ctx.subject} confirms how ${topic} systematically connects with ${altTopic1}.`,
     },
     {
-      question: `Identify the correct mathematical or conceptual condition required for applying ${topic} in CBSE ${ctx.classLevel} ${ctx.subject} ("${ctx.chapterTitle}"):`,
-      correct: `All system variables must satisfy the standard domain and equilibrium assumptions of ${topic}`,
+      question: `Identify the required condition for validly applying ${topic} in CBSE ${ctx.classLevel} ${ctx.subject} ("${ctx.chapterTitle}"):`,
+      correct: `All variables must conform to the standard NCERT scope and assumptions of ${topic}`,
       distractors: [
-        `The contribution of ${altTopic1} must exceed infinite magnitude`,
-        `All physical or economic units must be omitted during substitution`,
-        `The boundary conditions of ${altTopic2} must be inverted`,
+        `Standard definitions of ${altTopic1} must be ignored completely`,
+        `Units and conventions may be omitted arbitrarily during analysis`,
+        `Only ${altTopic2} should be considered without ${topic}`,
       ],
-      explanation: `Applying ${topic} in ${ctx.chapterTitle} requires adherence to its standard NCERT domain and boundary conditions.`,
+      explanation: `Applying ${topic} in ${ctx.chapterTitle} requires adherence to its standard NCERT domain and assumptions.`,
     },
     {
-      question: `In "${ctx.chapterTitle}", what distinguishes the analytical role of ${topic} from that of ${altTopic1}?`,
-      correct: `${topic} governs the primary structural/quantitative mechanism, whereas ${altTopic1} characterizes the complementary aspect of ${ctx.chapterTitle}`,
+      question: `In "${ctx.chapterTitle}", how does the role of ${topic} differ from ${altTopic1}?`,
+      correct: `${topic} addresses its specific principle in ${ctx.chapterTitle}, whereas ${altTopic1} characterizes the complementary aspect`,
       distractors: [
-        `Both ${topic} and ${altTopic1} are obsolete and excluded from modern ${ctx.subject}`,
-        `${topic} applies only to hypothetical vacuum states whereas ${altTopic1} is purely qualitative`,
-        `Neither ${topic} nor ${altTopic1} has any bearing on ${altTopic2}`,
+        `Both ${topic} and ${altTopic1} have been excluded from NCERT ${ctx.subject}`,
+        `${topic} is identical in every respect to ${altTopic2}`,
+        `Neither ${topic} nor ${altTopic1} belongs to ${ctx.chapterTitle}`,
       ],
-      explanation: `NCERT ${ctx.classLevel} ${ctx.subject} clearly differentiates the primary mechanism of ${topic} from ${altTopic1}.`,
+      explanation: `NCERT ${ctx.classLevel} ${ctx.subject} clearly differentiates the role of ${topic} from ${altTopic1}.`,
     },
   ];
 

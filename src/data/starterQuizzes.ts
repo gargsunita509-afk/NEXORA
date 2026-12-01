@@ -612,10 +612,10 @@ const RAW_STARTER_QUIZZES: Quiz[] = [
       },
       {
         id: 'q-bst-4',
-        question: 'What type of business risk arises from human strikes, theft, riots, and changes in government policy?',
-        options: ['Pure risk', 'Natural risk', 'Insurable warranty', 'Speculative risk'],
+        question: 'Which type of business risk involves both the possibility of gain as well as loss due to fluctuations in demand, supply, prices, or fashion?',
+        options: ['Pure risk', 'Natural risk', 'Physical risk', 'Speculative risk'],
         correctIndex: 3,
-        explanation: 'Business risks involve possibilities of gain or loss stemming from market fluctuations, labor strikes, and consumer shifts.',
+        explanation: 'According to NCERT Class 11 Business Studies (Chapter 1), speculative risks involve both the possibility of gain and loss from changes in market conditions, demand, supply, prices, or fashion, whereas pure risks (such as fire, theft, or strikes) involve only loss or no loss.',
         points: 10,
       },
     ],

@@ -3682,6 +3682,196 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
     }
   );
 
+  // 58. QUIZ VERIFICATION, STARTER BANK FACTUAL ACCURACY & NO CROSS-CHAPTER CONTAMINATION
+  await test(
+    58,
+    'Quiz Verification Audit, Meta-Option Rejection, Totals Sync & Zero Cross-Chapter Leakage',
+    'Quiz Arena',
+    async () => {
+      const { areQuestionsNearDuplicate, validateAndNormalizeMCQ } = await import('./mcqValidator');
+      const { auditGeneratedQuestions, extractJsonObject } = await import('./quizVerification');
+      const { synthesizeCbseAssessment } = await import('./cbsePaperSynthesizer');
+      const { RAW_STARTER_QUIZZES_EXPORT } = await import('../data/starterQuizzes');
+
+      // 1. Reject meta-options & placeholder choices
+      for (const badChoice of ['All of the above', 'None of the above', 'Both A and B', 'Choice 1']) {
+        const res = validateAndNormalizeMCQ(
+          {
+            question: 'Which quantity measures the rate of change of momentum?',
+            options: ['Force', 'Impulse', 'Torque', badChoice],
+            correctIndex: 0,
+            correctAnswerText: 'Force',
+          },
+          'q-meta-test',
+          { shuffle: false }
+        );
+        if (res.valid) {
+          throw new Error(`Expected MCQ with forbidden/placeholder option "${badChoice}" to be rejected`);
+        }
+      }
+
+      // 2. Near-duplicate detection vs distinct numerical parameters
+      if (
+        !areQuestionsNearDuplicate(
+          'What is the SI unit of electrical resistance in a conductor?',
+          'what is the si unit of electrical resistance in a conductor'
+        )
+      ) {
+        throw new Error('Expected identical/punctuation-variant question stems to be flagged as near-duplicates');
+      }
+      if (
+        areQuestionsNearDuplicate(
+          'A body of mass 4 kg moves with speed 3 m/s. Find kinetic energy.',
+          'A body of mass 6 kg moves with speed 5 m/s. Find kinetic energy.'
+        )
+      ) {
+        throw new Error('Numerical variations with different numbers should NOT be flagged as near-duplicates');
+      }
+
+      // 3. Resilient JSON extraction with commentary wrapper
+      const parsedWrapped = extractJsonObject('Here is your CBSE paper:\n```json\n{"questions":[{"id":"1"}]}\n```\nVerified.');
+      if (!parsedWrapped || !Array.isArray(parsedWrapped.questions) || parsedWrapped.questions.length !== 1) {
+        throw new Error('extractJsonObject failed to parse wrapped JSON response');
+      }
+
+      // 4. Audit checks: conflicting explanation, case_study marks sum, and duplicate filtering
+      const auditRes = auditGeneratedQuestions(
+        [
+          {
+            question: 'What is the SI unit of capacitance?',
+            options: ['Farad', 'Henry', 'Tesla', 'Weber'],
+            correctIndex: 0,
+            correctAnswerText: 'Farad',
+            explanation: 'Farad (F = C/V) is the SI unit of capacitance.',
+            marks: 1,
+          },
+          {
+            // Duplicate of #1
+            question: 'What is the SI unit of capacitance?',
+            options: ['Farad', 'Henry', 'Tesla', 'Weber'],
+            correctIndex: 0,
+            correctAnswerText: 'Farad',
+            explanation: 'Farad (F = C/V) is the SI unit of capacitance.',
+            marks: 1,
+          },
+          {
+            // Contradictory explanation pointing to Option B while correctIndex=0
+            question: 'Which law defines induced EMF direction?',
+            options: ['Lenz law', 'Boyle law', 'Charles law', 'Ohm law'],
+            correctIndex: 0,
+            correctAnswerText: 'Lenz law',
+            explanation: 'Correct answer is Option B because Boyle law explains it.',
+            marks: 1,
+          },
+          {
+            questionType: 'case_study',
+            question: 'Read the passage and answer the questions below:',
+            casePassage: 'A 2 kg block is pulled across a smooth horizontal surface with a constant horizontal force of 10 N for 4 s.',
+            marks: 10, // intentionally mismatched from sum(subQuestions.marks) = 3
+            subQuestions: [
+              {
+                subNumber: '(i)',
+                question: 'Calculate the acceleration of the block.',
+                questionType: 'mcq',
+                options: ['2 m/s²', '5 m/s²', '10 m/s²', '20 m/s²'],
+                correctIndex: 1,
+                correctAnswerText: '5 m/s²',
+                marks: 1,
+                explanation: 'a = F/m = 10/2 = 5 m/s².',
+              },
+              {
+                subNumber: '(ii)',
+                question: 'Find the final velocity starting from rest after 4 s.',
+                questionType: 'written',
+                marks: 2,
+                modelAnswer: 'v = u + at = 0 + 5 × 4 = 20 m/s.',
+              },
+            ],
+          },
+        ],
+        { isPaperMode: true, strictAiAudit: true }
+      );
+
+      if (auditRes.validQuestions.length !== 2) {
+        throw new Error(`Expected 2 surviving audited questions, got ${auditRes.validQuestions.length}`);
+      }
+      if (auditRes.totalMarks !== 4) {
+        throw new Error(`Expected recomputed audit totalMarks=4 (1 MCQ + 3 Case Study), got ${auditRes.totalMarks}`);
+      }
+
+      // 5. Starter quiz Business Studies q-bst-4 factual fix check
+      const bstQuiz = RAW_STARTER_QUIZZES_EXPORT.find((q) => q.id === 'quiz-bst-foundations');
+      const bstQ4 = bstQuiz?.questions.find((q) => q.id === 'q-bst-4');
+      if (!bstQ4 || /strikes|theft/i.test(bstQ4.question)) {
+        throw new Error('Expected Business Studies q-bst-4 to accurately test Speculative risk without Pure risk confusion');
+      }
+
+      // 6. Synthesizer zero cross-chapter leakage check
+      const synthRes = synthesizeCbseAssessment({
+        fastVerify: true,
+        subject: 'Physics',
+        stream: 'PCM',
+        chapters: ['Thermodynamics'],
+        questionCount: 4,
+        isQuestionPaper: false,
+      } as any);
+      const synthQs = synthRes.body?.quiz?.questions || [];
+      if (synthQs.some((q: any) => typeof q.question === 'string' && q.question.startsWith('[Thermodynamics]'))) {
+        throw new Error('Detected forbidden [Chapter] cross-chapter template prepending in cbsePaperSynthesizer');
+      }
+    }
+  );
+
+  // 59. ADAPTIVE DEVICE-BASED INTERFACE BREAKPOINTS (MOBILE VS TABLET VS ORBITAL SMART BOARD)
+  await test(
+    59,
+    'Adaptive Device Breakpoints (Mobile Portrait/Landscape vs Portrait Tablet vs Laptop/Smart Board)',
+    'Theme & UI',
+    async () => {
+      const { computeIsOrbitalActive } = await import('../hooks/useDeviceMode');
+
+      // Mobile portrait & mobile landscape must NEVER activate orbital circles automatically
+      if (computeIsOrbitalActive({ width: 360, height: 800, userPreference: 'auto' })) {
+        throw new Error('Mobile portrait (360x800) must render compact card layout, not orbital');
+      }
+      if (computeIsOrbitalActive({ width: 667, height: 375, userPreference: 'auto' })) {
+        throw new Error('Mobile landscape (667x375) must render compact card layout, not orbital');
+      }
+      // Portrait tablet (768x1024) should render crisp multi-column cards instead of squeezed orbital
+      if (computeIsOrbitalActive({ width: 768, height: 1024, userPreference: 'auto' })) {
+        throw new Error('Portrait tablet (768x1024) should use adaptive card layout in auto mode');
+      }
+      // Landscape tablet / Laptop / Desktop / Smart Board must render Orbital Command Center
+      for (const [w, h] of [
+        [1024, 768],
+        [1280, 800],
+        [1440, 900],
+        [1920, 1080],
+      ]) {
+        if (!computeIsOrbitalActive({ width: w, height: h, userPreference: 'auto' })) {
+          throw new Error(`Expected orbital command center to be active at ${w}x${h}`);
+        }
+      }
+      // Manual overrides and Desktop Site toggle must be respected
+      if (!computeIsOrbitalActive({ width: 360, height: 800, userPreference: 'smartboard' })) {
+        throw new Error('Explicit smartboard preference should activate orbital view');
+      }
+      if (computeIsOrbitalActive({ width: 1440, height: 900, userPreference: 'mobile' })) {
+        throw new Error('Explicit mobile preference should switch desktop to card layout');
+      }
+      if (
+        !computeIsOrbitalActive({
+          width: 980,
+          height: 520,
+          userPreference: 'auto',
+          isDesktopSiteRequested: true,
+        })
+      ) {
+        throw new Error('Browser Desktop Site mode (>=980px) should activate orbital view');
+      }
+    }
+  );
+
   return results;
 }
 
