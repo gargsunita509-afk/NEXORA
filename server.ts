@@ -197,13 +197,35 @@ function withModelTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T>
   });
 }
 
+async function runWithConcurrency<T>(
+  tasks: (() => Promise<T>)[],
+  concurrency = 3
+): Promise<T[]> {
+  const results: T[] = new Array(tasks.length);
+  let nextIdx = 0;
+  const workerCount = Math.min(Math.max(1, concurrency), tasks.length);
+
+  await Promise.all(
+    Array.from({ length: workerCount }, async () => {
+      while (true) {
+        const current = nextIdx++;
+        if (current >= tasks.length) break;
+        results[current] = await tasks[current]();
+      }
+    })
+  );
+
+  return results;
+}
+
 async function generateWithModelFallback(
   ai: GoogleGenAI,
   prompt: string,
   systemInstruction?: string,
-  timeoutMs = 20000,
+  timeoutMs = 35000,
   temperature = 0.35,
-  preferredModel?: string
+  preferredModel?: string,
+  expectJsonObject = true
 ) {
   let lastError: any = null;
   const now = Date.now();
@@ -233,18 +255,22 @@ async function generateWithModelFallback(
         timeoutMs
       );
       if (response && response.text) {
+        let parsed: any = null;
+        if (expectJsonObject) {
+          parsed = extractJsonObject(response.text);
+        }
         modelCooldownUntil.delete(model);
-        return { text: response.text, modelUsed: model };
+        return { text: response.text, parsed, modelUsed: model };
       }
     } catch (err: any) {
       lastError = err;
       const msg = String(err?.message || err || '');
       if (/404|not_found|not found|deprecated|unsupported|is not supported/i.test(msg)) {
-        modelCooldownUntil.set(model, Date.now() + 10 * 60 * 1000);
-      } else if (/429|resource_exhausted|quota|timed out/i.test(msg)) {
-        modelCooldownUntil.set(model, Date.now() + 45 * 1000);
+        modelCooldownUntil.set(model, Date.now() + 5 * 60 * 1000);
+      } else if (/429|resource_exhausted|quota/i.test(msg)) {
+        modelCooldownUntil.set(model, Date.now() + 10 * 1000);
       }
-      console.warn(`[AI Quiz Server] Model ${model} experienced temporary issue: ${msg}. Cascading to fallback...`);
+      console.warn(`[AI Quiz Server] Model ${model} failed or returned invalid output: ${msg}. Cascading...`);
     }
   }
   throw lastError || new Error('All candidate AI models were unavailable. Please retry shortly.');
@@ -350,7 +376,12 @@ async function verifyQuestionsWithGemini(
     };
   });
 
-  const verifierPrompt = `You are an independent CBSE ${context.effectiveClassLevel} Subject Examiner auditing generated questions for factual, mathematical, conceptual, and answer-key accuracy.
+  try {
+    const chunkSize = 14;
+    const chunkTasks: (() => Promise<void>)[] = [];
+    for (let offset = 0; offset < compactItems.length; offset += chunkSize) {
+      const slice = compactItems.slice(offset, offset + chunkSize);
+      const chunkPrompt = `You are an independent CBSE ${context.effectiveClassLevel} Subject Examiner auditing generated questions for factual, mathematical, conceptual, and answer-key accuracy.
 Subject: ${context.subject}
 Target Chapters: ${context.selectedChapters.join(', ')}
 
@@ -361,7 +392,7 @@ Audit EVERY item in the JSON array below carefully:
 4. Mark "valid": false ONLY when there is a genuine factual/numerical error, ambiguous/wrong answer key, multiple equally valid MCQ options, or clear chapter/class mismatch.
 
 Questions to audit:
-${JSON.stringify(compactItems)}
+${JSON.stringify(slice)}
 
 Return strictly a valid JSON object:
 {
@@ -369,24 +400,26 @@ Return strictly a valid JSON object:
     { "index": 0, "valid": true, "reason": "Verified" }
   ]
 }`;
-
-  try {
-    const { text } = await generateWithModelFallback(
-      ai,
-      verifierPrompt,
-      `You are a strict CBSE academic fact-checker and numerical solver. Return strictly JSON.`,
-      14000,
-      0.1,
-      context.preferredModel
-    );
-    const parsed = extractJsonObject(text);
-    const results = Array.isArray(parsed?.results) ? parsed.results : [];
-    for (const r of results) {
-      if (typeof r?.index === 'number' && r.valid === false) {
-        rejectedIndices.add(r.index);
-        reasons.set(r.index, String(r.reason || 'Flagged by independent academic verification pass.'));
-      }
+      chunkTasks.push(async () => {
+        const { parsed } = await generateWithModelFallback(
+          ai,
+          chunkPrompt,
+          `You are a strict CBSE academic fact-checker and numerical solver. Return strictly JSON.`,
+          22000,
+          0.1,
+          context.preferredModel,
+          true
+        );
+        const results = Array.isArray(parsed?.results) ? parsed.results : [];
+        for (const r of results) {
+          if (typeof r?.index === 'number' && r.valid === false) {
+            rejectedIndices.add(r.index);
+            reasons.set(r.index, String(r.reason || 'Flagged by independent academic verification pass.'));
+          }
+        }
+      });
     }
+    await runWithConcurrency(chunkTasks, 3);
   } catch (verifyErr: any) {
     console.warn('[AI Quiz Server] Independent verification pass skipped cleanly:', verifyErr?.message || verifyErr);
   }
@@ -535,7 +568,30 @@ app.post('/api/gemini/quiz', async (req, res) => {
           questionCountsByType.long_5 > 0))
     );
 
-    let prompt: string;
+    let rawGeneratedQuestions: any[] = [];
+    let parsedMeta: any = {};
+    let modelUsed = CANDIDATE_MODELS[0];
+
+    const runSectionTask = async (sectionPrompt: string, timeoutMs = 45000): Promise<any[]> => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const res = await generateWithModelFallback(
+          ai,
+          sectionPrompt,
+          ACADEMIC_SYSTEM_INSTRUCTION,
+          timeoutMs,
+          attempt === 0 ? 0.35 : 0.25,
+          undefined,
+          true
+        );
+        modelUsed = res.modelUsed;
+        const obj = res.parsed;
+        if (obj && Array.isArray(obj.questions) && obj.questions.length > 0) {
+          if (!parsedMeta.title && obj.title) parsedMeta = obj;
+          return obj.questions;
+        }
+      }
+      throw new Error('AI returned an empty question array for a requested paper section.');
+    };
 
     if (isEnglishPaper) {
       const rCfg = req.body?.readingConfig || {};
@@ -543,45 +599,173 @@ app.post('/api/gemini/quiz', async (req, res) => {
       const wCfg = req.body?.writingConfig || {};
       const lCfg = req.body?.literatureConfig || {};
       const examName = req.body?.examName || paperConfig?.examName || 'CBSE Class 11 English Core Examination';
-      const durationMin = Number(req.body?.durationMinutes || paperConfig?.durationMinutes) || 180;
       const secAMarks = Number(rCfg.totalSectionAMarks) || 26;
-      const secBMarks = (Number(gCfg.totalGrammarMarks) || 7) + (Number(wCfg.totalWritingMarks) || 16);
+      const gramMarks = Number(gCfg.totalGrammarMarks) || 7;
+      const writMarks = Number(wCfg.totalWritingMarks) || 16;
+      const secBMarks = gramMarks + writMarks;
       const secCMarks = Number(lCfg.totalSectionCMarks) || 31;
 
-      prompt = `You are generating a completely FRESH, ORIGINAL, NON-REPEATING CBSE Class 11 English Core (Subject Code 301) Question Paper for THE ABHINAV SCHOOL.
-Generation Seed: ${generationSeed}
+      const secATitle = `SECTION A: READING SKILLS (${secAMarks} Marks)`;
+      const secBTitle = `SECTION B: GRAMMAR & CREATIVE WRITING SKILLS (${secBMarks} Marks)`;
+      const secCTitle = `SECTION C: LITERATURE TEXTBOOKS (${secCMarks} Marks)`;
+
+      const baseEnglishHeader = `Generation Seed: ${generationSeed}
 Examination Title: "${examName}"
 Difficulty: ${difficulty}
 Special Teacher Notes: ${req.body?.teacherNotes || instructions || 'Follow official CBSE Class 11 English Core (301) blueprint.'}
-Selected Hornbill Prose Chapters: ${(lCfg.chosenProse || []).join(', ') || 'The Portrait of a Lady, We’re Not Afraid to Die...'}
+Avoid repeating these recently seen passages/questions: ${JSON.stringify(recentExclusionList.slice(-15))}`;
+
+      const sectionATasks: string[] = [];
+      if (rCfg.includeUnseen !== false) {
+        const m = Number(rCfg.unseenMarks) || 10;
+        sectionATasks.push(`1. Q1: Unseen Discursive / Literary Passage ("questionType": "case_study", "marks": ${m}). Provide a rich 300-400 word multi-paragraph passage in "casePassage" on a fresh intellectual/social/scientific theme, with 4-6 subQuestions whose "marks" sum to EXACTLY ${m}.`);
+      }
+      if (rCfg.includeCaseBased !== false) {
+        const m = Number(rCfg.caseBasedMarks) || 8;
+        sectionATasks.push(`2. Q2: Case-Based Factual Passage ("questionType": "case_study", "marks": ${m}). Provide a factual passage with survey/data points in "casePassage" and 4-5 subQuestions whose "marks" sum to EXACTLY ${m}.`);
+      }
+      if (rCfg.includeNoteMaking !== false) {
+        const nmMarks = Number(rCfg.noteMakingMarks) || 5;
+        const sumMarks = rCfg.includeSummary !== false ? (Number(rCfg.summaryMarks) || 3) : 0;
+        const m = nmMarks + sumMarks;
+        sectionATasks.push(`3. Q3: Note-Making & Summarization Passage ("questionType": "case_study", "marks": ${m}). Provide a structured academic passage in "casePassage" with subQuestions for Note-Making (${nmMarks} marks)${sumMarks > 0 ? ` and Summary (${sumMarks} marks)` : ''}, summing to EXACTLY ${m}.`);
+      }
+
+      const secAPrompt = `Generate ONLY SECTION A (Reading Skills) of a CBSE Class 11 English Core (301) Question Paper for THE ABHINAV SCHOOL.
+${baseEnglishHeader}
+Every question MUST have "section": "${secATitle}".
+Required items:
+${sectionATasks.length > 0 ? sectionATasks.join('\n') : `- 1 Unseen Passage ("questionType": "case_study", "marks": ${secAMarks}) with subQuestions summing to ${secAMarks}.`}
+
+Return strictly JSON with NO markdown fences:
+{
+  "title": "${examName}",
+  "subject": "English Core",
+  "questions": [
+    {
+      "id": "eng-a1",
+      "section": "${secATitle}",
+      "questionType": "case_study",
+      "question": "Read the passage carefully and answer the questions that follow:",
+      "casePassage": "Full reading passage...",
+      "marks": ${Number(rCfg.unseenMarks) || secAMarks},
+      "subQuestions": [
+        { "subNumber": "(i)", "question": "Question text?", "questionType": "written", "marks": 2, "modelAnswer": "Model answer." }
+      ],
+      "chapter": "Reading Skills"
+    }
+  ]
+}`;
+
+      const gramSelected = Array.isArray(gCfg.selectedTopics) && gCfg.selectedTopics.length > 0
+        ? gCfg.selectedTopics
+        : ['tenses', 'clauses', 'reordering'];
+      const writSelected = Array.isArray(wCfg.selectedTasks) && wCfg.selectedTasks.length > 0
+        ? wCfg.selectedTasks
+        : ['classified_advertisement', 'poster_writing', 'speech_writing', 'debate_writing'];
+
+      const secBPrompt = `Generate ONLY SECTION B (Grammar & Creative Writing Skills) of a CBSE Class 11 English Core (301) Question Paper for THE ABHINAV SCHOOL.
+${baseEnglishHeader}
+Every question MUST have "section": "${secBTitle}".
+Required breakdown (total Section B marks = ${secBMarks}):
+${gramMarks > 0 ? `- Grammar tasks covering (${gramSelected.join(', ')}) totaling ${gramMarks} marks (e.g. "questionType": "short_3" / "short_2" / "mcq" with complete "modelAnswer" or 4 MCQ options).` : ''}
+${writMarks > 0 ? `- Creative Writing tasks covering (${writSelected.join(', ')}) totaling ${writMarks} marks ("questionType": "short_3" or "long_5" matching marks per task, with internal OR choice in prompt and concise "modelAnswer" rubric).` : ''}
+
+Return strictly JSON with NO markdown fences:
+{
+  "questions": [
+    {
+      "id": "eng-b1",
+      "section": "${secBTitle}",
+      "questionType": "short_3",
+      "question": "Clear grammar or creative writing prompt with word limit & OR option where applicable.",
+      "marks": 3,
+      "modelAnswer": "Key value points & format rubric.",
+      "chapter": "Grammar & Writing"
+    }
+  ]
+}`;
+
+      const litParts: string[] = [];
+      if (lCfg.includePoetryExtract !== false) {
+        const m = Number(lCfg.poetryExtractMarks) || 3;
+        litParts.push(`- Poetry RTC Extract ("questionType": "case_study", "marks": ${m}) from Hornbill Poetry (${(lCfg.chosenPoetry || []).join(', ') || 'A Photograph, The Laburnum Top'}) with actual poetic lines in "casePassage" and subQuestions summing to ${m}.`);
+      }
+      if (lCfg.includeProseExtract !== false) {
+        const m = Number(lCfg.proseExtractMarks) || 3;
+        litParts.push(`- Hornbill Prose RTC Extract ("questionType": "case_study", "marks": ${m}) from (${(lCfg.chosenProse || []).join(', ') || 'The Portrait of a Lady'}) with an extract in "casePassage" and subQuestions summing to ${m}.`);
+      }
+      if (lCfg.includeSnapshotsExtract !== false) {
+        const m = Number(lCfg.snapshotsExtractMarks) || 4;
+        litParts.push(`- Snapshots RTC Extract ("questionType": "case_study", "marks": ${m}) from (${(lCfg.chosenSnapshots || []).join(', ') || 'The Summer of the Beautiful White Horse'}) with an extract in "casePassage" and subQuestions summing to ${m}.`);
+      }
+      const hbShortC = Number(lCfg.hornbillShortCount ?? 2);
+      const hbShortM = Number(lCfg.hornbillShortMarksPerQ || 3);
+      if (hbShortC > 0) {
+        litParts.push(`- ${hbShortC} Hornbill Short Answer question(s) ("questionType": "short_3", "marks": ${hbShortM} each) with 40-50 word answer cues in "modelAnswer".`);
+      }
+      const snShortC = Number(lCfg.snapshotsShortCount ?? 1);
+      const snShortM = Number(lCfg.snapshotsShortMarksPerQ || 3);
+      if (snShortC > 0) {
+        litParts.push(`- ${snShortC} Snapshots Short Answer question(s) ("questionType": "short_3", "marks": ${snShortM} each) with 40-50 word answer cues in "modelAnswer".`);
+      }
+      if (lCfg.includeHornbillLongAnswer !== false) {
+        const m = Number(lCfg.hornbillLongAnswerMarks) || 6;
+        litParts.push(`- 1 Hornbill Long Answer question ("questionType": "long_5", "marks": ${m}) 120-150 words with internal "OR" choice and "modelAnswer".`);
+      }
+      if (lCfg.includeSnapshotsLongAnswer !== false) {
+        const m = Number(lCfg.snapshotsLongAnswerMarks) || 6;
+        litParts.push(`- 1 Snapshots Long Answer question ("questionType": "long_5", "marks": ${m}) 120-150 words with internal "OR" choice and "modelAnswer".`);
+      }
+
+      const secCPrompt = `Generate ONLY SECTION C (Literature Textbooks, Total ${secCMarks} Marks) of a CBSE Class 11 English Core (301) Question Paper for THE ABHINAV SCHOOL.
+${baseEnglishHeader}
+Selected Hornbill Prose: ${(lCfg.chosenProse || []).join(', ') || 'The Portrait of a Lady, We’re Not Afraid to Die...'}
 Selected Hornbill Poetry: ${(lCfg.chosenPoetry || []).join(', ') || 'A Photograph, The Laburnum Top, The Voice of the Rain'}
-Selected Snapshots Chapters: ${(lCfg.chosenSnapshots || []).join(', ') || 'The Summer of the Beautiful White Horse, The Address'}
+Selected Snapshots: ${(lCfg.chosenSnapshots || []).join(', ') || 'The Summer of the Beautiful White Horse, The Address'}
+Every question MUST have "section": "${secCTitle}".
+Required Literature items:
+${litParts.join('\n')}
 
-CRITICAL ANTI-REPETITION RULE:
-Do NOT repeat or paraphrase any of these recently generated passages or questions:
-${JSON.stringify(recentExclusionList)}
-Create brand-new, unseen reading comprehension themes, fresh grammar sentences, new creative writing scenarios, and distinct literature analytical angles.
+Return strictly JSON with NO markdown fences:
+{
+  "questions": [
+    {
+      "id": "eng-c1",
+      "section": "${secCTitle}",
+      "questionType": "case_study",
+      "question": "Read the extract given below and answer the questions that follow:",
+      "casePassage": "Relevant literary extract lines...",
+      "marks": 3,
+      "subQuestions": [
+        { "subNumber": "(i)", "question": "Question?", "questionType": "written", "marks": 1, "modelAnswer": "Answer." }
+      ],
+      "chapter": "Hornbill"
+    }
+  ]
+}`;
 
-REQUIRED 3-SECTION STRUCTURE (Every question object in "questions" MUST include a "section" string matching its section header):
-1. "SECTION A: READING SKILLS (${secAMarks} Marks)":
-   ${rCfg.includeUnseen !== false ? `- Q1: Unseen Discursive / Literary Passage ("questionType": "case_study", "marks": ${Number(rCfg.unseenMarks) || 10}). Provide a rich 350-450 word multi-paragraph passage in "casePassage" on a fresh intellectual/social/scientific theme, with subQuestions totaling ${Number(rCfg.unseenMarks) || 10} marks.` : ''}
-   ${rCfg.includeCaseBased !== false ? `- Q2: Case-Based Factual Passage ("questionType": "case_study", "marks": ${Number(rCfg.caseBasedMarks) || 8}). Provide a factual passage with empirical data/survey findings in "casePassage" and subQuestions totaling ${Number(rCfg.caseBasedMarks) || 8} marks.` : ''}
-   ${rCfg.includeNoteMaking !== false ? `- Q3: Note-Making & Summarization Passage ("questionType": "case_study", "marks": ${(Number(rCfg.noteMakingMarks) || 5) + (rCfg.includeSummary !== false ? (Number(rCfg.summaryMarks) || 3) : 0)}). Provide an academic passage in "casePassage" and subQuestions for Note-Making (${Number(rCfg.noteMakingMarks) || 5} marks) and Summary (${Number(rCfg.summaryMarks) || 3} marks).` : ''}
-2. "SECTION B: GRAMMAR & CREATIVE WRITING SKILLS (${secBMarks} Marks)":
-   - Grammar questions covering selected topics (${(gCfg.selectedTopics || ['tenses', 'clauses', 'reordering']).join(', ')}) totaling ${Number(gCfg.totalGrammarMarks) || 7} marks (use "questionType": "mcq" with 4 options or "short_2" for sentence reordering/transformation).
-   - Creative Writing tasks covering selected tasks (${(wCfg.selectedTasks || ['classified_advertisement', 'poster_writing', 'speech_writing', 'debate_writing']).join(', ')}) totaling ${Number(wCfg.totalWritingMarks) || 16} marks. Include internal "OR" choices inside the question prompt when internalChoice is true.
-3. "SECTION C: LITERATURE TEXTBOOKS (${secCMarks} Marks)":
-   - Reference-to-Context (RTC) Extracts ("questionType": "case_study") with actual literary/poetic context in "casePassage" and subQuestions for Poetry (${Number(lCfg.poetryExtractMarks) || 3} marks), Hornbill Prose (${Number(lCfg.proseExtractMarks) || 3} marks), and Snapshots (${Number(lCfg.snapshotsExtractMarks) || 4} marks).
-   - Short Answer Questions ("questionType": "short_3", 40-50 words) from Hornbill (${Number(lCfg.hornbillShortCount) || 2} questions, ${Number(lCfg.hornbillShortMarksPerQ) || 3} marks each) and Snapshots (${Number(lCfg.snapshotsShortCount) || 1} question, ${Number(lCfg.snapshotsShortMarksPerQ) || 3} marks each).
-   - Long Answer Questions ("questionType": "long_5", 120-150 words, 6 marks each) from Hornbill (${Number(lCfg.hornbillLongAnswerMarks) || 6} marks) and Snapshots (${Number(lCfg.snapshotsLongAnswerMarks) || 6} marks) with internal "OR" alternative questions.
+      const englishTasks: (() => Promise<any[]>)[] = [
+        ...(secAMarks > 0
+          ? [() => runSectionTask(secAPrompt, 45000).then((qs) => qs.map((q) => ({ ...q, section: secATitle })))]
+          : []),
+        ...(secBMarks > 0
+          ? [() => runSectionTask(secBPrompt, 45000).then((qs) => qs.map((q) => ({ ...q, section: secBTitle })))]
+          : []),
+        ...(secCMarks > 0
+          ? [() => runSectionTask(secCPrompt, 45000).then((qs) => qs.map((q) => ({ ...q, section: secCTitle })))]
+          : []),
+      ];
 
-Return strictly a valid JSON object with NO markdown code fences matching the standard quiz schema ("title", "subject": "English Core", "questions": [...]).`;
+      const englishResults = await runWithConcurrency(englishTasks, 3);
+      rawGeneratedQuestions = englishResults.flat();
     } else if (isPaperMode) {
       const mcqC = Math.max(0, Number(questionCountsByType.mcq) || 0);
       const s2C = Math.max(0, Number(questionCountsByType.short_2) || 0);
       const s3C = Math.max(0, Number(questionCountsByType.short_3) || 0);
       const csC = Math.max(0, Number(questionCountsByType.case_study) || 0);
       const l5C = Math.max(0, Number(questionCountsByType.long_5) || 0);
+      const totalRequested = mcqC + s2C + s3C + csC + l5C;
 
       const mcqMarks = Number(marksConfig?.mcq) || 1;
       const s2Marks = Number(marksConfig?.short_2) || 2;
@@ -595,7 +779,185 @@ Return strictly a valid JSON object with NO markdown code fences matching the st
       const durationMin = paperConfig?.durationMinutes || 90;
       const syllabusGrounding = buildSyllabusGroundingSection(subject, selectedChapters);
 
-      prompt = `You are generating a completely FRESH, NON-REPEATING official CBSE ${effectiveClassLevel} Question Paper for ${subject} (${stream} stream).
+      if (totalRequested > 8) {
+        // Concurrent section-wise generation so large CBSE papers (e.g., 33 Qs / 70 Marks) never time out or truncate
+        const sectionTasks: (() => Promise<any[]>)[] = [];
+
+        // 1. MCQs in chunks of up to 10
+        let mcqRemaining = mcqC;
+        let mcqChunkNum = 0;
+        while (mcqRemaining > 0) {
+          const take = Math.min(10, mcqRemaining);
+          mcqRemaining -= take;
+          mcqChunkNum += 1;
+          const chunkSeed = `${generationSeed}-mcq-${mcqChunkNum}`;
+          const mcqPrompt = `Generate EXACTLY ${take} fresh, high-accuracy Multiple Choice Questions ("questionType": "mcq") for a CBSE ${effectiveClassLevel} ${subject} (${stream}) Question Paper.
+Batch Seed: ${chunkSeed} (Part ${mcqChunkNum} — make every question distinct from standard memorized stems).
+${syllabusGrounding}
+Difficulty: ${difficulty}
+Special Teacher Guidelines: ${instructions || `Strict NCERT/CBSE ${effectiveClassLevel} accuracy`}
+Avoid repeating: ${JSON.stringify(recentExclusionList.slice(-15))}
+
+STRICT MCQ REQUIREMENTS:
+- Generate EXACTLY ${take} MCQs, each with "questionType": "mcq" and "marks": ${mcqMarks}.
+- Every MCQ MUST have 4 distinct, realistic options (NO "A.", "B." prefixes, NO "All/None of the above", NO placeholders).
+- Distribute correctIndex across 0, 1, 2, 3 naturally (do NOT place all answers at index 0).
+- Provide BOTH "correctIndex" (0-3) AND "correctAnswerText" matching options[correctIndex] verbatim.
+- Provide clear step-by-step "explanation" verifying the answer without referring to "Option A/B".
+
+Return strictly JSON:
+{
+  "title": "${examName}",
+  "questions": [
+    {
+      "id": "mcq-${mcqChunkNum}-1",
+      "questionType": "mcq",
+      "question": "Question text?",
+      "options": ["Choice 1", "Choice 2", "Choice 3", "Choice 4"],
+      "correctIndex": 2,
+      "correctAnswerText": "Choice 3",
+      "marks": ${mcqMarks},
+      "explanation": "Step-by-step verification.",
+      "chapter": "${selectedChapters[0]}"
+    }
+  ]
+}`;
+          sectionTasks.push(() => runSectionTask(mcqPrompt, 45000));
+        }
+
+        // 2. Short Answer Type I (2M)
+        let s2Remaining = s2C;
+        let s2ChunkNum = 0;
+        while (s2Remaining > 0) {
+          const take = Math.min(8, s2Remaining);
+          s2Remaining -= take;
+          s2ChunkNum += 1;
+          const s2Prompt = `Generate EXACTLY ${take} fresh Short Answer Type I questions ("questionType": "short_2", "marks": ${s2Marks} each) for a CBSE ${effectiveClassLevel} ${subject} (${stream}) Question Paper.
+Batch Seed: ${generationSeed}-s2-${s2ChunkNum}
+${syllabusGrounding}
+Difficulty: ${difficulty}
+Special Teacher Guidelines: ${instructions || `Strict NCERT/CBSE ${effectiveClassLevel} guidelines`}
+Avoid repeating: ${JSON.stringify(recentExclusionList.slice(-12))}
+
+Return strictly JSON:
+{
+  "questions": [
+    {
+      "id": "s2-${s2ChunkNum}-1",
+      "questionType": "short_2",
+      "question": "2-mark analytical or numerical question?",
+      "marks": ${s2Marks},
+      "modelAnswer": "Complete 2-mark CBSE marking scheme solution.",
+      "explanation": "Key rubric points.",
+      "chapter": "${selectedChapters[0]}"
+    }
+  ]
+}`;
+          sectionTasks.push(() => runSectionTask(s2Prompt, 45000));
+        }
+
+        // 3. Short Answer Type II (3M)
+        let s3Remaining = s3C;
+        let s3ChunkNum = 0;
+        while (s3Remaining > 0) {
+          const take = Math.min(8, s3Remaining);
+          s3Remaining -= take;
+          s3ChunkNum += 1;
+          const s3Prompt = `Generate EXACTLY ${take} fresh Short Answer Type II questions ("questionType": "short_3", "marks": ${s3Marks} each) for a CBSE ${effectiveClassLevel} ${subject} (${stream}) Question Paper.
+Batch Seed: ${generationSeed}-s3-${s3ChunkNum}
+${syllabusGrounding}
+Difficulty: ${difficulty}
+Special Teacher Guidelines: ${instructions || `Strict NCERT/CBSE ${effectiveClassLevel} guidelines`}
+Avoid repeating: ${JSON.stringify(recentExclusionList.slice(-12))}
+
+Return strictly JSON:
+{
+  "questions": [
+    {
+      "id": "s3-${s3ChunkNum}-1",
+      "questionType": "short_3",
+      "question": "3-mark conceptual, derivation, or numerical question?",
+      "marks": ${s3Marks},
+      "modelAnswer": "Step-by-step 3-mark CBSE model solution.",
+      "explanation": "Marking breakdown.",
+      "chapter": "${selectedChapters[0]}"
+    }
+  ]
+}`;
+          sectionTasks.push(() => runSectionTask(s3Prompt, 45000));
+        }
+
+        // 4. Case Study / Source-Based (4M)
+        let csRemaining = csC;
+        let csChunkNum = 0;
+        while (csRemaining > 0) {
+          const take = Math.min(2, csRemaining);
+          csRemaining -= take;
+          csChunkNum += 1;
+          const csPrompt = `Generate EXACTLY ${take} fresh Case-Study / Source-Based questions ("questionType": "case_study", "marks": ${csMarks} each) for a CBSE ${effectiveClassLevel} ${subject} (${stream}) Question Paper.
+Batch Seed: ${generationSeed}-cs-${csChunkNum}
+${syllabusGrounding}
+Difficulty: ${difficulty}
+Special Teacher Guidelines: ${instructions || `Strict NCERT/CBSE ${effectiveClassLevel} competency-based case study`}
+
+CRITICAL: Each case_study MUST include:
+- A rich, realistic academic passage ("casePassage", >= 50 words).
+- 2 to 4 related subQuestions in "subQuestions", with "questionType": "written", "subNumber" ("(i)", "(ii)", ...), "marks" summing to EXACTLY ${csMarks}, and clear "modelAnswer" on EVERY subQuestion.
+
+Return strictly JSON:
+{
+  "questions": [
+    {
+      "id": "cs-${csChunkNum}-1",
+      "questionType": "case_study",
+      "question": "Read the following passage carefully and answer the questions that follow:",
+      "casePassage": "Realistic academic passage...",
+      "marks": ${csMarks},
+      "subQuestions": [
+        { "subNumber": "(i)", "question": "Subquestion 1?", "questionType": "written", "marks": ${Math.max(1, Math.floor(csMarks / 2))}, "modelAnswer": "Complete model answer 1." },
+        { "subNumber": "(ii)", "question": "Subquestion 2?", "questionType": "written", "marks": ${Math.max(1, csMarks - Math.floor(csMarks / 2))}, "modelAnswer": "Complete model answer 2." }
+      ],
+      "chapter": "${selectedChapters[0]}"
+    }
+  ]
+}`;
+          sectionTasks.push(() => runSectionTask(csPrompt, 45000));
+        }
+
+        // 5. Long Answer (5M)
+        let l5Remaining = l5C;
+        let l5ChunkNum = 0;
+        while (l5Remaining > 0) {
+          const take = Math.min(4, l5Remaining);
+          l5Remaining -= take;
+          l5ChunkNum += 1;
+          const l5Prompt = `Generate EXACTLY ${take} fresh Long Answer questions ("questionType": "long_5", "marks": ${l5Marks} each) for a CBSE ${effectiveClassLevel} ${subject} (${stream}) Question Paper.
+Batch Seed: ${generationSeed}-l5-${l5ChunkNum}
+${syllabusGrounding}
+Difficulty: ${difficulty}
+Special Teacher Guidelines: ${instructions || `Strict NCERT/CBSE ${effectiveClassLevel} guidelines`}
+
+Return strictly JSON:
+{
+  "questions": [
+    {
+      "id": "l5-${l5ChunkNum}-1",
+      "questionType": "long_5",
+      "question": "Comprehensive 5-mark derivation, diagram-based explanation, or multi-step numerical problem?",
+      "marks": ${l5Marks},
+      "modelAnswer": "Detailed 5-mark CBSE marking scheme solution.",
+      "explanation": "Step-wise marking allocation.",
+      "chapter": "${selectedChapters[0]}"
+    }
+  ]
+}`;
+          sectionTasks.push(() => runSectionTask(l5Prompt, 45000));
+        }
+
+        const sectionBatches = await runWithConcurrency(sectionTasks, 3);
+        rawGeneratedQuestions = sectionBatches.flat();
+      } else {
+        const singlePaperPrompt = `You are generating a completely FRESH, NON-REPEATING official CBSE ${effectiveClassLevel} Question Paper for ${subject} (${stream} stream).
 Generation Seed: ${generationSeed}
 Examination Title: "${examName}"
 ${syllabusGrounding}
@@ -603,12 +965,12 @@ Difficulty: ${difficulty}
 Special Teacher Guidelines: ${instructions || `Strict NCERT/CBSE ${effectiveClassLevel} guidelines, authentic high academic quality`}
 Recently seen questions / passages to STRICTLY AVOID repeating: ${JSON.stringify(recentExclusionList)}
 
-You MUST generate EXACTLY the following quantities of brand-new questions (vary numerical parameters, scenarios, derivations, and applications so no question repeats previous runs):
-1. Multiple Choice Questions (MCQ): EXACTLY ${mcqC} questions. Each worth ${mcqMarks} mark(s). Must have 4 distinct options, a correctIndex (0, 1, 2, or 3 — vary naturally across A/B/C/D, do NOT always use 0), and correctAnswerText matching options[correctIndex].
-2. Short Answer Type I (2 marks): EXACTLY ${s2C} questions. Each worth ${s2Marks} mark(s). Include clear question text and a concise model answer.
-3. Short Answer Type II (3 marks): EXACTLY ${s3C} questions. Each worth ${s3Marks} mark(s). Include step-by-step model answer/key points.
-4. Case-Study / Source-Based Questions: EXACTLY ${csC} questions. Each worth ${csMarks} mark(s) total. Must include a realistic academic passage ("casePassage") and 2 to 4 related subquestions in "subQuestions" array with subNumber (e.g. "(i)", "(ii)"), marks, and model answer.
-5. Long Answer Questions (5 marks): EXACTLY ${l5C} questions. Each worth ${l5Marks} mark(s). In-depth conceptual derivation or comprehensive problem.
+You MUST generate EXACTLY the following quantities of brand-new questions:
+1. Multiple Choice Questions (MCQ): EXACTLY ${mcqC} questions ("questionType": "mcq", "marks": ${mcqMarks}). Must have 4 distinct options, varied correctIndex (0-3), matching correctAnswerText, and clear explanation.
+2. Short Answer Type I: EXACTLY ${s2C} questions ("questionType": "short_2", "marks": ${s2Marks}). Include complete modelAnswer.
+3. Short Answer Type II: EXACTLY ${s3C} questions ("questionType": "short_3", "marks": ${s3Marks}). Include complete modelAnswer.
+4. Case-Study / Source-Based: EXACTLY ${csC} questions ("questionType": "case_study", "marks": ${csMarks}). Must include "casePassage" and "subQuestions" whose marks sum to ${csMarks}.
+5. Long Answer Questions: EXACTLY ${l5C} questions ("questionType": "long_5", "marks": ${l5Marks}). Include complete modelAnswer.
 
 Return strictly a valid JSON object matching this schema with NO markdown code fences:
 {
@@ -621,78 +983,32 @@ Return strictly a valid JSON object matching this schema with NO markdown code f
   "difficulty": "${difficulty}",
   "questionType": "mixed",
   "timeLimitSeconds": ${durationMin * 60},
-  "description": "${classLevel} ${subject} Question Paper covering ${selectedChapters.join(', ')}.",
-  "createdBy": "${teacherName}",
   "paperConfig": {
     "examName": "${examName}",
     "examDate": "${paperConfig?.examDate || ''}",
-    "durationMinutes": ${durationMin},
-    "generalInstructions": [
-      "All questions are compulsory.",
-      "The question paper contains multiple sections reflecting CBSE assessment structure.",
-      "Marks are indicated against each question."
-    ]
+    "durationMinutes": ${durationMin}
   },
-  "questions": [
-    {
-      "id": "q1",
-      "questionType": "mcq",
-      "question": "Question text here?",
-      "options": ["First distinct choice", "Second distinct choice", "Third distinct choice", "Fourth distinct choice"],
-      "correctIndex": 2,
-      "correctAnswerText": "Third distinct choice",
-      "marks": ${mcqMarks},
-      "explanation": "Clear explanation proving why Third distinct choice is correct.",
-      "chapter": "${selectedChapters[0]}"
-    },
-    {
-      "id": "q2",
-      "questionType": "short_2",
-      "question": "2-mark question text here?",
-      "marks": ${s2Marks},
-      "modelAnswer": "Expected 2-mark answer key points.",
-      "explanation": "Rationale / rubric.",
-      "chapter": "${selectedChapters[0]}"
-    },
-    {
-      "id": "q3",
-      "questionType": "case_study",
-      "question": "Read the following case and answer the questions that follow:",
-      "casePassage": "Academic case passage or experimental observation here...",
-      "marks": ${csMarks},
-      "subQuestions": [
-        {
-          "id": "sq1",
-          "subNumber": "(i)",
-          "question": "Subquestion 1 text?",
-          "questionType": "written",
-          "marks": 2,
-          "modelAnswer": "Model answer for subquestion 1."
-        },
-        {
-          "id": "sq2",
-          "subNumber": "(ii)",
-          "question": "Subquestion 2 text?",
-          "questionType": "written",
-          "marks": 2,
-          "modelAnswer": "Model answer for subquestion 2."
-        }
-      ],
-      "chapter": "${selectedChapters[0]}"
-    }
-  ]
+  "questions": []
 }`;
+        rawGeneratedQuestions = await runSectionTask(singlePaperPrompt, 45000);
+      }
     } else {
       const clampedCount = Math.min(30, Math.max(1, Number(questionCount) || 10));
       const syllabusGrounding = buildSyllabusGroundingSection(subject, selectedChapters);
-
-      prompt = `Generate a fresh, teacher-controlled CBSE ${effectiveClassLevel} examination quiz.
+      const speedTasks: (() => Promise<any[]>)[] = [];
+      let rem = clampedCount;
+      let part = 0;
+      while (rem > 0) {
+        const take = clampedCount > 15 ? Math.min(15, rem) : rem;
+        rem -= take;
+        part += 1;
+        const speedPrompt = `Generate a fresh, teacher-controlled CBSE ${effectiveClassLevel} examination quiz.
 Subject: ${subject}
 Stream: ${stream}
 ${syllabusGrounding}
-Total Questions: ${clampedCount}
+Total Questions: ${take} (Batch ${part}, Seed: ${generationSeed}-${part})
 Target Difficulty: ${difficulty} (Ensure difficulty reflects real NCERT/CBSE ${effectiveClassLevel} standards)
-Question Format / Type: ${questionType} (e.g. standard MCQs, numerical calculations with verified values, conceptual questions, or assertion-reason where appropriate)
+Question Format / Type: ${questionType}
 Teacher Special Instructions: ${instructions || `NCERT/CBSE ${effectiveClassLevel} based, high academic accuracy`}
 Recently seen questions / topics to strictly avoid repeating: ${JSON.stringify(recentQuestions.slice(-15))}
 
@@ -718,7 +1034,7 @@ Return strictly a valid JSON object matching this schema with NO markdown code f
   "createdBy": "${teacherName}",
   "questions": [
     {
-      "id": "q1",
+      "id": "q-${part}-1",
       "question": "Clear, precise academic question text here?",
       "options": ["Plausible choice 1", "Plausible choice 2", "Plausible choice 3", "Plausible choice 4"],
       "correctIndex": 1,
@@ -731,17 +1047,18 @@ Return strictly a valid JSON object matching this schema with NO markdown code f
     }
   ]
 }`;
+        speedTasks.push(() => runSectionTask(speedPrompt, 35000));
+      }
+      const speedBatches = await runWithConcurrency(speedTasks, 2);
+      rawGeneratedQuestions = speedBatches.flat();
     }
 
-    const { text, modelUsed } = await generateWithModelFallback(ai, prompt, ACADEMIC_SYSTEM_INSTRUCTION);
-    const parsed = extractJsonObject(text);
-
-    if (!parsed.questions || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
+    if (!Array.isArray(rawGeneratedQuestions) || rawGeneratedQuestions.length === 0) {
       throw new Error('AI returned an empty or invalid question set.');
     }
 
     // 1. Deterministic structural, answer-key, consistency, and duplicate audit
-    const initialAudit = auditGeneratedQuestions(parsed.questions, {
+    const initialAudit = auditGeneratedQuestions(rawGeneratedQuestions, {
       isPaperMode,
       isEnglishPaper,
       defaultQuestionType: questionType || 'mcq',
@@ -756,7 +1073,7 @@ Return strictly a valid JSON object matching this schema with NO markdown code f
     }
 
     let survivingQuestions = [...initialAudit.validQuestions];
-    let rejectionNotes: string[] = initialAudit.rejectedReasons.map((r) => r.reason);
+    const rejectionNotes: string[] = initialAudit.rejectedReasons.map((r) => r.reason);
 
     // 2. Independent Gemini verification pass (solves numericals, checks units/concept/class/chapter/single-correct key)
     if (!isEnglishPaper && survivingQuestions.length > 0) {
@@ -778,7 +1095,7 @@ Return strictly a valid JSON object matching this schema with NO markdown code f
       }
     }
 
-    // 3. Bounded selective regeneration for rejected or missing slots (keep valid verified questions intact)
+    // 3. Enforce target bucket ceiling and selectively top up missing slots cleanly
     const countSurvivingByType = (qs: any[]): QuizQuestionCounts => {
       const c: QuizQuestionCounts = { mcq: 0, short_2: 0, short_3: 0, case_study: 0, long_5: 0 };
       for (const q of qs) {
@@ -791,7 +1108,6 @@ Return strictly a valid JSON object matching this schema with NO markdown code f
       return c;
     };
 
-    const currentCounts = countSurvivingByType(survivingQuestions);
     const targetCounts: QuizQuestionCounts = isPaperMode
       ? {
           mcq: Math.max(0, Number(questionCountsByType?.mcq) || 0),
@@ -808,24 +1124,46 @@ Return strictly a valid JSON object matching this schema with NO markdown code f
           long_5: 0,
         };
 
-    const missingCounts: QuizQuestionCounts = {
-      mcq: isPaperMode
-        ? Math.max(0, targetCounts.mcq - currentCounts.mcq)
-        : Math.max(0, targetCounts.mcq - survivingQuestions.length),
-      short_2: Math.max(0, targetCounts.short_2 - currentCounts.short_2),
-      short_3: Math.max(0, targetCounts.short_3 - currentCounts.short_3),
-      case_study: Math.max(0, targetCounts.case_study - currentCounts.case_study),
-      long_5: Math.max(0, targetCounts.long_5 - currentCounts.long_5),
-    };
+    // Trim any bucket surplus produced by multi-chunk AI calls
+    if (!isEnglishPaper) {
+      if (isPaperMode) {
+        const keptCounts: QuizQuestionCounts = { mcq: 0, short_2: 0, short_3: 0, case_study: 0, long_5: 0 };
+        survivingQuestions = survivingQuestions.filter((q) => {
+          const t = q.questionType || 'mcq';
+          const bucket: keyof QuizQuestionCounts =
+            t === 'short_2' || t === 'short_3' || t === 'case_study' || t === 'long_5' ? t : 'mcq';
+          if (keptCounts[bucket] < targetCounts[bucket]) {
+            keptCounts[bucket]++;
+            return true;
+          }
+          return false;
+        });
+      } else if (survivingQuestions.length > targetCounts.mcq) {
+        survivingQuestions = survivingQuestions.slice(0, targetCounts.mcq);
+      }
+    }
 
-    const totalMissing =
-      missingCounts.mcq +
-      missingCounts.short_2 +
-      missingCounts.short_3 +
-      missingCounts.case_study +
-      missingCounts.long_5;
+    for (let repairPass = 0; repairPass < 2 && !isEnglishPaper; repairPass++) {
+      const currentCounts = countSurvivingByType(survivingQuestions);
+      const missingCounts: QuizQuestionCounts = {
+        mcq: isPaperMode
+          ? Math.max(0, targetCounts.mcq - currentCounts.mcq)
+          : Math.max(0, targetCounts.mcq - survivingQuestions.length),
+        short_2: Math.max(0, targetCounts.short_2 - currentCounts.short_2),
+        short_3: Math.max(0, targetCounts.short_3 - currentCounts.short_3),
+        case_study: Math.max(0, targetCounts.case_study - currentCounts.case_study),
+        long_5: Math.max(0, targetCounts.long_5 - currentCounts.long_5),
+      };
 
-    if (!isEnglishPaper && totalMissing > 0) {
+      const totalMissing =
+        missingCounts.mcq +
+        missingCounts.short_2 +
+        missingCounts.short_3 +
+        missingCounts.case_study +
+        missingCounts.long_5;
+
+      if (totalMissing <= 0) break;
+
       try {
         const avoidStems = [
           ...recentExclusionList,
@@ -835,25 +1173,25 @@ Return strictly a valid JSON object matching this schema with NO markdown code f
         const slotSpecParts: string[] = [];
         if (missingCounts.mcq > 0) {
           slotSpecParts.push(
-            `- ${missingCounts.mcq} MCQ question(s) (${Number(marksConfig?.mcq) || 1} mark each, 4 distinct options, no "All/None of the above", exact verified correctIndex & correctAnswerText)`
+            `- ${missingCounts.mcq} MCQ question(s) ("questionType": "mcq", ${Number(marksConfig?.mcq) || 1} mark each, 4 distinct options, no "All/None of the above", exact verified correctIndex & correctAnswerText)`
           );
         }
         if (missingCounts.short_2 > 0) {
-          slotSpecParts.push(`- ${missingCounts.short_2} Short Answer 2-mark question(s) ("short_2") with complete modelAnswer`);
+          slotSpecParts.push(`- ${missingCounts.short_2} Short Answer 2-mark question(s) ("questionType": "short_2", "marks": ${Number(marksConfig?.short_2) || 2}) with complete modelAnswer`);
         }
         if (missingCounts.short_3 > 0) {
-          slotSpecParts.push(`- ${missingCounts.short_3} Short Answer 3-mark question(s) ("short_3") with complete modelAnswer`);
+          slotSpecParts.push(`- ${missingCounts.short_3} Short Answer 3-mark question(s) ("questionType": "short_3", "marks": ${Number(marksConfig?.short_3) || 3}) with complete modelAnswer`);
         }
         if (missingCounts.case_study > 0) {
           slotSpecParts.push(
-            `- ${missingCounts.case_study} Case Study question(s) ("case_study") with "casePassage" and "subQuestions" summing to ${Number(marksConfig?.case_study) || 4} marks`
+            `- ${missingCounts.case_study} Case Study question(s) ("questionType": "case_study") with "casePassage" and "subQuestions" summing to ${Number(marksConfig?.case_study) || 4} marks`
           );
         }
         if (missingCounts.long_5 > 0) {
-          slotSpecParts.push(`- ${missingCounts.long_5} Long Answer 5-mark question(s) ("long_5") with complete modelAnswer`);
+          slotSpecParts.push(`- ${missingCounts.long_5} Long Answer 5-mark question(s) ("questionType": "long_5", "marks": ${Number(marksConfig?.long_5) || 5}) with complete modelAnswer`);
         }
 
-        const repairPrompt = `Generate ONLY the following replacement ${subject} (${effectiveClassLevel}) questions to fill rejected slots:
+        const repairPrompt = `Generate ONLY the following replacement ${subject} (${effectiveClassLevel}) questions to fill missing/rejected slots:
 ${syllabusGrounding}
 Difficulty: ${difficulty}
 Required Replacement Counts:
@@ -865,15 +1203,15 @@ Ensure zero factual, calculation, unit, or answer-key defects (previously reject
 
 Return strictly JSON: { "questions": [ ... ] }`;
 
-        const { text: repairText } = await generateWithModelFallback(
+        const { parsed: repairParsed } = await generateWithModelFallback(
           ai,
           repairPrompt,
           ACADEMIC_SYSTEM_INSTRUCTION,
-          16000,
+          35000,
           0.25,
-          modelUsed
+          modelUsed,
+          true
         );
-        const repairParsed = extractJsonObject(repairText);
         if (Array.isArray(repairParsed?.questions) && repairParsed.questions.length > 0) {
           const repairAudit = auditGeneratedQuestions(repairParsed.questions, {
             isPaperMode,
@@ -897,7 +1235,6 @@ Return strictly JSON: { "questions": [ ... ] }`;
             }
           }
 
-          // Merge verified replacements cleanly up to target slot counts
           const updatedCounts = countSurvivingByType(survivingQuestions);
           for (const repQ of verifiedReplacements) {
             const t = repQ.questionType || 'mcq';
@@ -914,7 +1251,7 @@ Return strictly JSON: { "questions": [ ... ] }`;
           }
         }
       } catch (repairErr: any) {
-        console.warn('[AI Quiz Server] Selective regeneration step failed:', repairErr?.message || repairErr);
+        console.warn('[AI Quiz Server] Selective regeneration pass failed:', repairErr?.message || repairErr);
       }
     }
 
@@ -922,42 +1259,76 @@ Return strictly JSON: { "questions": [ ... ] }`;
       throw new Error('Could not validate generated questions (missing or inconsistent answer keys). Please retry.');
     }
 
+    // Keep CBSE Question Papers sorted in canonical Section A -> E order even after slot repairs
+    if (isPaperMode && !isEnglishPaper) {
+      const orderRank: Record<string, number> = {
+        mcq: 0,
+        assertion_reason: 0,
+        short_2: 1,
+        fill_in: 1,
+        short_3: 2,
+        case_study: 3,
+        long_5: 4,
+      };
+      survivingQuestions.sort((a, b) => {
+        const ra = orderRank[a.questionType || 'mcq'] ?? 0;
+        const rb = orderRank[b.questionType || 'mcq'] ?? 0;
+        return ra - rb;
+      });
+    }
+
     // Recompute authoritative totals and counts strictly from surviving verified questions
     const finalCounts = countSurvivingByType(survivingQuestions);
     const calculatedTotalMarks =
       Math.round(survivingQuestions.reduce((acc, q) => acc + (Number(q.marks) || 1), 0) * 10) / 10;
 
-    parsed.id = `quiz-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-    parsed.questions = survivingQuestions;
-    parsed.stream = stream;
-    parsed.subject = subject;
-    parsed.chapters = selectedChapters;
-    parsed.chapter = selectedChapters.join(', ');
-    parsed.difficulty = difficulty;
-    parsed.questionType = isPaperMode ? 'mixed' : questionType;
-    parsed.createdAt = Date.now();
-    parsed.source = 'ai';
-    parsed.classLevel = effectiveClassLevel;
-    parsed.createdBy = teacherName;
-    parsed.modelUsed = modelUsed;
+    const finalQuiz: any = {
+      ...parsedMeta,
+      id: `quiz-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      title:
+        parsedMeta?.title ||
+        paperConfig?.examName ||
+        `${subject} — ${selectedChapters.length === 1 ? selectedChapters[0] : 'Assessment'}`,
+      timeLimitSeconds:
+        Number(parsedMeta?.timeLimitSeconds) ||
+        (isPaperMode
+          ? (Number(req.body?.durationMinutes || paperConfig?.durationMinutes) || (isEnglishPaper ? 180 : 90)) * 60
+          : Math.max(25, Math.min(30, Number(questionCount) || 10) * 45)),
+      description:
+        parsedMeta?.description ||
+        `${effectiveClassLevel} ${stream} ${subject} assessment covering ${selectedChapters.join(', ')}.`,
+      questions: survivingQuestions,
+      stream,
+      subject,
+      chapters: selectedChapters,
+      chapter: selectedChapters.join(', '),
+      difficulty,
+      questionType: isPaperMode ? 'mixed' : questionType,
+      createdAt: Date.now(),
+      source: 'ai',
+      classLevel: effectiveClassLevel,
+      createdBy: teacherName,
+      modelUsed,
+    };
+
     if (isEnglishPaper) {
-      parsed.isEnglishPaper = true;
-      parsed.isQuestionPaper = true;
+      finalQuiz.isEnglishPaper = true;
+      finalQuiz.isQuestionPaper = true;
     }
 
     if (assignmentMode === 'skip' || (assignmentMode as any) === 'none') {
-      parsed.assignmentMode = 'skip';
-      parsed.assignedStudentIds = [];
-      parsed.assignedStudentNames = [];
+      finalQuiz.assignmentMode = 'skip';
+      finalQuiz.assignedStudentIds = [];
+      finalQuiz.assignedStudentNames = [];
     } else if (Array.isArray(assignedStudentIds) && assignedStudentIds.length > 0) {
-      parsed.assignedStudentIds = Array.from(new Set(assignedStudentIds));
-      parsed.assignedStudentNames = Array.isArray(assignedStudentNames) ? assignedStudentNames : undefined;
-      parsed.assignmentMode = assignmentMode || 'individual';
-      parsed.assignedAt = Date.now();
+      finalQuiz.assignedStudentIds = Array.from(new Set(assignedStudentIds));
+      finalQuiz.assignedStudentNames = Array.isArray(assignedStudentNames) ? assignedStudentNames : undefined;
+      finalQuiz.assignmentMode = assignmentMode || 'individual';
+      finalQuiz.assignedAt = Date.now();
     }
 
     if (isPaperMode) {
-      parsed.paperConfig = {
+      finalQuiz.paperConfig = {
         examName:
           req.body?.examName ||
           paperConfig?.examName ||
@@ -972,11 +1343,11 @@ Return strictly JSON: { "questions": [ ... ] }`;
         totalMarks: calculatedTotalMarks,
         isQuestionPaper: true
       };
-      parsed.questionsCountByType = isEnglishPaper ? questionCountsByType : finalCounts;
-      parsed.marksConfig = marksConfig;
+      finalQuiz.questionsCountByType = isEnglishPaper ? questionCountsByType : finalCounts;
+      finalQuiz.marksConfig = marksConfig;
     }
 
-    return res.json({ success: true, quiz: parsed, modelUsed });
+    return res.json({ success: true, quiz: finalQuiz, modelUsed });
   } catch (err: any) {
     console.error('[AI Quiz Server] Gemini question generation failed; refusing to substitute template questions:', err?.message || err);
     return res.status(502).json({

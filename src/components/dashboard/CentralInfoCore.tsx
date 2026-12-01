@@ -14,7 +14,9 @@ import { audioFX } from '../../services/audio';
 interface CentralInfoCoreProps {
   isDeployed: boolean;
   isActivating: boolean;
+  isReady?: boolean;
   onActivate: () => void;
+  onOpenNormalDashboard?: () => void;
   onViewTimetable: () => void;
   diameter?: number;
 }
@@ -22,7 +24,9 @@ interface CentralInfoCoreProps {
 export const CentralInfoCore: React.FC<CentralInfoCoreProps> = ({
   isDeployed,
   isActivating,
+  isReady = false,
   onActivate,
+  onOpenNormalDashboard,
   onViewTimetable,
   diameter,
 }) => {
@@ -75,9 +79,15 @@ export const CentralInfoCore: React.FC<CentralInfoCoreProps> = ({
   });
 
   const handleCoreClick = () => {
-    if (!isDeployed && !isActivating) {
+    if (isActivating) return;
+    if (!isDeployed) {
       audioFX.playClick();
       onActivate();
+      return;
+    }
+    if (isReady && onOpenNormalDashboard) {
+      audioFX.playClick();
+      onOpenNormalDashboard();
     }
   };
 
@@ -89,18 +99,26 @@ export const CentralInfoCore: React.FC<CentralInfoCoreProps> = ({
 
   const resolvedDiameter = diameter ?? (isDeployed ? 320 : 440);
   const isCompactCore = resolvedDiameter <= 315;
+  const isClickableCore = !isDeployed || Boolean(isReady && onOpenNormalDashboard);
 
   return (
     <div
+      data-testid="nexora-central-core"
       onClick={handleCoreClick}
       style={{
         width: `${resolvedDiameter}px`,
         height: `${resolvedDiameter}px`,
       }}
       className={`relative z-10 flex items-center justify-center transition-[width,height,transform] duration-700 ease-out select-none shrink-0 ${
-        !isDeployed ? 'cursor-pointer hover:scale-[1.015]' : 'cursor-default'
+        isClickableCore ? 'cursor-pointer hover:scale-[1.015]' : 'cursor-default'
       }`}
-      title={!isDeployed ? 'Click to Deploy NEXORA Orbital Command Center' : undefined}
+      title={
+        !isDeployed
+          ? 'Click to Deploy NEXORA Orbital Command Center'
+          : isReady && onOpenNormalDashboard
+          ? 'Click Central Core to Open Normal Dashboard View'
+          : undefined
+      }
     >
       {/* Clean Architectural Concentric Rings (no idle spin) */}
       <div
@@ -147,9 +165,9 @@ export const CentralInfoCore: React.FC<CentralInfoCoreProps> = ({
           <div
             className="px-2.5 py-0.5 rounded-full border font-mono-code text-[9px] sm:text-[10px] font-bold uppercase tracking-wider truncate max-w-full"
             style={{
-              backgroundColor: 'color-mix(in srgb, var(--nexora-main-deep) 85%, transparent)',
-              borderColor: 'color-mix(in srgb, var(--nexora-secondary) 42%, transparent)',
-              color: 'var(--nexora-accent)',
+              backgroundColor: 'color-mix(in srgb, var(--nexora-main-deep) 88%, transparent)',
+              borderColor: 'color-mix(in srgb, var(--nexora-accent) 48%, transparent)',
+              color: 'var(--nexora-on-main)',
             }}
           >
             NEXORA COMMAND CENTER
@@ -283,8 +301,8 @@ export const CentralInfoCore: React.FC<CentralInfoCoreProps> = ({
           <ArrowRight className="w-3 h-3" />
         </button>
 
-        {/* Activation Prompt before deployment */}
-        {!isDeployed && (
+        {/* Activation / Mode-Switch Prompt */}
+        {!isDeployed ? (
           <div
             className="relative z-10 mt-0.5 flex items-center gap-1 text-[9px] sm:text-[10px] font-mono-code"
             style={{ color: 'var(--nexora-accent)' }}
@@ -292,7 +310,15 @@ export const CentralInfoCore: React.FC<CentralInfoCoreProps> = ({
             <Sparkles className="w-3 h-3 shrink-0" />
             <span>CLICK CORE TO DEPLOY HUB</span>
           </div>
-        )}
+        ) : isReady && onOpenNormalDashboard ? (
+          <div
+            className="relative z-10 mt-0.5 flex items-center gap-1 text-[8.5px] sm:text-[9.5px] font-mono-code opacity-85"
+            style={{ color: 'var(--nexora-secondary-light)' }}
+          >
+            <Sparkles className="w-2.5 h-2.5 shrink-0" />
+            <span>CLICK CORE FOR DASHBOARD</span>
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -129,8 +129,8 @@ export const TopHudControlStrip: React.FC<TopHudControlStripProps> = ({
               <span
                 className="px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-hud font-bold tracking-wider uppercase border whitespace-nowrap"
                 style={{
-                  backgroundColor: 'color-mix(in srgb, var(--nexora-main-deep) 82%, transparent)',
-                  borderColor: 'var(--nexora-border)',
+                  backgroundColor: 'var(--nexora-surface-elevated)',
+                  borderColor: 'var(--nexora-border-strong)',
                   color: 'var(--nexora-accent)',
                 }}
               >

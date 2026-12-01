@@ -184,6 +184,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
     savedUri?: string;
     filename?: string;
   } | null>(null);
+  const [downloadingPdfId, setDownloadingPdfId] = useState<string | null>(null);
 
   // Active section tab
   const [activeTab, setActiveTab] = useState<'syllabus' | 'reading' | 'grammar' | 'writing' | 'literature' | 'saved'>('syllabus');
@@ -356,6 +357,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
 
   // Overall Generation Handler
   const handleGenerateEnglishPaper = async () => {
+    if (isGenerating) return;
     if (totalCalculatedMarks <= 0) {
       setGenerationError('Please select at least one section with valid marks.');
       return;
@@ -375,12 +377,14 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
     setGenerationError(null);
     setGenStep('Synthesizing CBSE Class 11 English Core Examination Structure...');
 
+    let t1: number | undefined;
+    let t2: number | undefined;
     try {
-      setTimeout(() => {
+      t1 = window.setTimeout(() => {
         setGenStep('Compiling Reading Comprehension Passages, Note-Making & Summary...');
       }, 700);
 
-      setTimeout(() => {
+      t2 = window.setTimeout(() => {
         setGenStep('Formulating Grammar, Creative Writing prompts & Literature Extracts...');
       }, 1500);
 
@@ -494,6 +498,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
         source: 'teacher',
         createdBy: teacherName,
         paperConfig: {
+          ...(data.quiz.paperConfig || {}),
           examName: examName || 'Class 11 English Core Examination',
           examDate,
           durationMinutes: Number(durationMinutes) || 180,
@@ -502,6 +507,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
             'All questions are compulsory. Internal choices are provided in designated questions.',
             'Marks are indicated against each question. Adhere strictly to the prescribed word limits.',
           ],
+          totalMarks: data.quiz.paperConfig?.totalMarks || totalCalculatedMarks,
         },
       };
 
@@ -511,9 +517,13 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
       audioFX.playSuccess();
     } catch (err: any) {
       console.error('Failed to generate English paper:', err);
-      setGenerationError(err.message || 'Generation failed. Please try again.');
+      audioFX.playError();
+      setGenerationError(err.message || 'Generation failed. Please check your connection and tap Retry.');
     } finally {
+      if (t1 !== undefined) window.clearTimeout(t1);
+      if (t2 !== undefined) window.clearTimeout(t2);
       setIsGenerating(false);
+      setGenStep('');
     }
   };
 
@@ -664,9 +674,29 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
       </div>
 
       {generationError && (
-        <div className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-300 flex items-start gap-2.5 animate-in fade-in">
-          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-          <span>{generationError}</span>
+        <div className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 animate-in fade-in">
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+            <span>{generationError}</span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleGenerateEnglishPaper}
+              disabled={isGenerating}
+              className="px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 hover:text-white font-hud font-bold text-[11px] flex items-center gap-1 cursor-pointer"
+            >
+              <RefreshCw className="w-3 h-3" />
+              <span>RETRY</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setGenerationError(null)}
+              className="px-2 py-1 text-[#9c968a] hover:text-[#f3efe6] cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
         </div>
       )}
 
@@ -1499,9 +1529,12 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                     </button>
                     <button
                       type="button"
+                      disabled={downloadingPdfId === paper.id}
                       onClick={async () => {
+                        if (downloadingPdfId === paper.id) return;
                         audioFX.playClick();
                         setPdfSaveNotice(null);
+                        setDownloadingPdfId(paper.id);
                         try {
                           const res = await downloadQuestionPaperPdf(paper, { includeAnswerKey: false });
                           audioFX.playSuccess();
@@ -1514,12 +1547,14 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                         } catch (err: any) {
                           audioFX.playError();
                           setGenerationError(`PDF download error: ${err?.message || 'Please try again'}`);
+                        } finally {
+                          setDownloadingPdfId(null);
                         }
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 hover:text-white hover:border-emerald-400 transition cursor-pointer font-hud font-bold flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 hover:text-white hover:border-emerald-400 transition cursor-pointer font-hud font-bold flex items-center gap-1 disabled:opacity-50"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Download PDF</span>
+                      <span>{downloadingPdfId === paper.id ? 'Saving PDF...' : 'Download PDF'}</span>
                     </button>
                     <button
                       type="button"

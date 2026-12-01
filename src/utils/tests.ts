@@ -3872,6 +3872,228 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
     }
   );
 
+  // 60. DEVICE-LOCAL APPEARANCE STORAGE & ZERO CROSS-DEVICE SYNC
+  await test(
+    60,
+    'Device-Local Background & Theme Storage (Zero Server Sync & Legacy Shared URL Stripping)',
+    'Theme & UI',
+    async () => {
+      const { backgroundService, LOCAL_WALLPAPER_REF, DEFAULT_BACKGROUND_CONFIG } = await import(
+        '../services/backgroundService'
+      );
+      const { themeService, THEME_PRESETS, DEFAULT_THEME_CONFIG } = await import('../services/themeService');
+
+      const prevBg = backgroundService.getConfig();
+      const prevTheme = themeService.getSavedConfig();
+
+      try {
+        // 1. Legacy shared server URLs must never resolve to a network image path
+        const legacyResolved = backgroundService.getResolvedImageUrl('/api/backgrounds/image/old-shared.png');
+        if (legacyResolved !== null) {
+          throw new Error(`Expected legacy shared /api/backgrounds/ path to resolve to null, got ${legacyResolved}`);
+        }
+
+        // 2. Saving a local data-URL wallpaper and theme must return synced=false (strictly device-local)
+        const tinyPng =
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+        const bgSave = await backgroundService.savePreferences({
+          ...DEFAULT_BACKGROUND_CONFIG,
+          mode: 'image',
+          imageUrl: tinyPng,
+          overlayOpacity: 35,
+          brightness: 110,
+        });
+        if (bgSave.synced !== false) {
+          throw new Error('backgroundService.savePreferences must remain device-local (synced: false)');
+        }
+        if (
+          bgSave.config.imageUrl !== LOCAL_WALLPAPER_REF &&
+          bgSave.config.imageUrl !== tinyPng
+        ) {
+          throw new Error(`Unexpected local wallpaper reference stored: ${bgSave.config.imageUrl}`);
+        }
+        const resolvedLocal = backgroundService.getResolvedImageUrl(bgSave.config.imageUrl);
+        if (!resolvedLocal || !resolvedLocal.startsWith('data:image/')) {
+          throw new Error('backgroundService.getResolvedImageUrl failed to resolve active local wallpaper');
+        }
+
+        const oceanPreset = THEME_PRESETS.find((p) => p.id === 'ocean-blue');
+        if (!oceanPreset) {
+          throw new Error('Ocean Blue preset missing');
+        }
+        const themeSave = await themeService.applyAndSave({
+          ...DEFAULT_THEME_CONFIG,
+          presetId: oceanPreset.id,
+          name: oceanPreset.name,
+          mainColor: oceanPreset.mainColor,
+          secondaryColor: oceanPreset.secondaryColor,
+          accentColor: oceanPreset.accentColor,
+          backgroundColor: oceanPreset.backgroundColor,
+          surfaceColor: oceanPreset.surfaceColor,
+          textPrimary: oceanPreset.textPrimary,
+          textSecondary: oceanPreset.textSecondary,
+        });
+        if (themeSave.synced !== false || themeSave.config.presetId !== 'ocean-blue') {
+          throw new Error('themeService.applyAndSave must persist locally with synced: false');
+        }
+
+        // 3. Reset clears local wallpaper cleanly
+        const resetBg = await backgroundService.resetToDefault();
+        if (resetBg.config.mode !== 'default' || resetBg.config.imageUrl !== undefined) {
+          throw new Error('backgroundService.resetToDefault did not clear custom wallpaper');
+        }
+      } finally {
+        await backgroundService.savePreferences(prevBg);
+        await themeService.applyAndSave(prevTheme);
+      }
+    }
+  );
+
+  // 61. SHARED DISPLAY MODE SYNCHRONIZATION (ORBITAL CORE <-> NORMAL DASHBOARD TOGGLE)
+  await test(
+    61,
+    'Shared Display Mode Synchronization Across Components Without Reload',
+    'Theme & UI',
+    async () => {
+      const { updateSharedDisplayMode, computeIsOrbitalActive } = await import('../hooks/useDeviceMode');
+      const prevPref = ((): 'auto' | 'smartboard' | 'mobile' => {
+        try {
+          const val = localStorage.getItem('nexora_display_mode');
+          if (val === 'smartboard' || val === 'mobile' || val === 'auto') return val;
+        } catch {}
+        return 'auto';
+      })();
+
+      try {
+        updateSharedDisplayMode('mobile');
+        if (localStorage.getItem('nexora_display_mode') !== 'mobile') {
+          throw new Error('updateSharedDisplayMode("mobile") did not persist to localStorage');
+        }
+        if (computeIsOrbitalActive({ width: 1280, height: 800, userPreference: 'mobile' })) {
+          throw new Error('Normal Dashboard toggle ("mobile") must disable Orbital view on laptop');
+        }
+
+        updateSharedDisplayMode('smartboard');
+        if (localStorage.getItem('nexora_display_mode') !== 'smartboard') {
+          throw new Error('updateSharedDisplayMode("smartboard") did not persist to localStorage');
+        }
+        if (!computeIsOrbitalActive({ width: 1280, height: 800, userPreference: 'smartboard' })) {
+          throw new Error('Orbital toggle ("smartboard") must activate Orbital view on laptop');
+        }
+      } finally {
+        updateSharedDisplayMode(prevPref);
+      }
+    }
+  );
+
+  // 62. MULTI-SECTION CBSE QUESTION PAPER GROUPING, MARKS TOTAL & VALID PDF GENERATION
+  await test(
+    62,
+    'Multi-Section Question Paper Grouping, Total Marks Calculation & Valid PDF Output',
+    'Quiz Arena',
+    async () => {
+      const {
+        groupQuestionsIntoPaperSections,
+        calculatePaperTotalMarks,
+        buildQuestionPaperPdfDocument,
+      } = await import('./pdfGenerator');
+
+      const samplePaper: any = {
+        id: 'test-paper-62',
+        title: 'Class 11 Physics Sample Paper',
+        description: 'CBSE Sample Paper',
+        timeLimitSeconds: 5400,
+        subject: 'Physics',
+        chapter: 'Units and Measurements, Motion in a Straight Line',
+        classLevel: 'Class 11TH',
+        stream: 'PCM',
+        createdAt: Date.now(),
+        isQuestionPaper: true,
+        paperConfig: {
+          examName: 'Class 11 Term Examination',
+          examDate: '2026-10-25',
+          durationMinutes: 90,
+          totalMarks: 15,
+          generalInstructions: ['All questions are compulsory.'],
+        },
+        questions: [
+          {
+            id: 'q1',
+            questionType: 'mcq',
+            marks: 1,
+            question: 'What is the SI unit of luminous intensity?',
+            options: ['Candela', 'Kelvin', 'Mole', 'Ampere'],
+            correctIndex: 0,
+            correctAnswerText: 'Candela',
+          },
+          {
+            id: 'q2',
+            questionType: 'short_2',
+            marks: 2,
+            question: 'Distinguish between distance and displacement with one example.',
+            modelAnswer: 'Distance is scalar path length; displacement is shortest vector from start to end.',
+          },
+          {
+            id: 'q3',
+            questionType: 'short_3',
+            marks: 3,
+            question: 'Derive the second equation of motion s = ut + 1/2 at^2 graphically.',
+            modelAnswer: 'Area under velocity-time trapezium gives displacement s = ut + 1/2 at^2.',
+          },
+          {
+            id: 'q4',
+            questionType: 'case_study',
+            marks: 4,
+            question: 'Read the passage carefully and answer the sub-questions:',
+            casePassage: 'A car accelerates uniformly from rest at 2 m/s^2 for 5 seconds along a straight road.',
+            subQuestions: [
+              {
+                subNumber: '(i)',
+                question: 'Find the velocity after 5 seconds.',
+                questionType: 'mcq',
+                options: ['5 m/s', '10 m/s', '15 m/s', '20 m/s'],
+                correctIndex: 1,
+                marks: 1,
+              },
+              {
+                subNumber: '(ii)',
+                question: 'Calculate the distance travelled in 5 seconds.',
+                questionType: 'written',
+                marks: 3,
+                modelAnswer: 's = 0 + 0.5 * 2 * 25 = 25 m.',
+              },
+            ],
+          },
+          {
+            id: 'q5',
+            questionType: 'long_5',
+            marks: 5,
+            question: 'State parallelogram law of vector addition and derive expression for resultant magnitude.',
+            modelAnswer: 'R = sqrt(A^2 + B^2 + 2AB cos(theta)).',
+          },
+        ],
+      };
+
+      const totalMarks = calculatePaperTotalMarks(samplePaper.questions);
+      if (totalMarks !== 15) {
+        throw new Error(`Expected totalMarks=15 (1+2+3+4+5), got ${totalMarks}`);
+      }
+
+      const sections = groupQuestionsIntoPaperSections(samplePaper.questions);
+      if (sections.length !== 5) {
+        throw new Error(`Expected 5 CBSE sections (A-E), got ${sections.length}`);
+      }
+
+      const built = buildQuestionPaperPdfDocument(samplePaper, { includeAnswerKey: false });
+      const pdfHeader = new TextDecoder().decode(built.uint8.slice(0, 5));
+      if (pdfHeader !== '%PDF-' || built.byteLength < 1500 || built.pageCount < 1) {
+        throw new Error(
+          `Invalid Question Paper PDF output: header=${pdfHeader}, bytes=${built.byteLength}, pages=${built.pageCount}`
+        );
+      }
+    }
+  );
+
   return results;
 }
 

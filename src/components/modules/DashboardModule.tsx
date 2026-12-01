@@ -224,18 +224,24 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
     <div className="space-y-6 w-full max-w-full min-w-0">
       {/* HERO COMMAND CENTER BANNER */}
       <div className="relative p-4 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl jarvis-panel-glow border overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-[#1f4f39]/15 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 w-64 h-64 rounded-full bg-[#c9a24d]/10 blur-2xl pointer-events-none" />
+        <div
+          className="absolute top-0 right-0 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-20"
+          style={{ backgroundColor: 'var(--nexora-main)' }}
+        />
+        <div
+          className="absolute bottom-0 left-1/3 w-64 h-64 rounded-full blur-2xl pointer-events-none opacity-15"
+          style={{ backgroundColor: 'var(--nexora-accent)' }}
+        />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 min-w-0">
           <div className="space-y-2 max-w-2xl min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className="px-2.5 py-0.5 rounded border font-mono-code text-[11px] sm:text-xs font-bold uppercase tracking-wider"
+                className="px-2.5 py-0.5 rounded border font-mono-code text-[11px] sm:text-xs font-bold uppercase tracking-wider nexora-keep-on-main"
                 style={{
-                  backgroundColor: 'var(--nexora-main, #153929)',
-                  borderColor: 'var(--nexora-border)',
-                  color: 'var(--nexora-accent, #e0be6f)',
+                  backgroundColor: 'var(--nexora-main)',
+                  borderColor: 'var(--nexora-border-strong)',
+                  color: 'var(--nexora-on-main)',
                 }}
               >
                 NEXORA COMMAND CENTER
@@ -246,104 +252,164 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center items-start gap-2.5 sm:gap-4 pt-0.5">
-              <h2 className="text-xl sm:text-3xl md:text-4xl font-extrabold font-hud tracking-tight sm:tracking-wide text-[#f3efe6] min-w-0 break-words leading-snug sm:leading-tight">
-                CLASS 11<span className="text-[#c9a24d]">TH</span> SMART BOARD OS
+              <h2
+                className="text-xl sm:text-3xl md:text-4xl font-extrabold font-hud tracking-tight sm:tracking-wide min-w-0 break-words leading-snug sm:leading-tight"
+                style={{ color: 'var(--nexora-text-primary)' }}
+              >
+                CLASS 11<span style={{ color: 'var(--nexora-accent)' }}>TH</span> SMART BOARD OS
               </h2>
 
               <div
-                className="inline-flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-[#0b0d0e]/90 border border-[#789c80]/35 text-[#e0be6f] backdrop-blur-md shrink-0"
+                className="inline-flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border backdrop-blur-md shrink-0"
+                style={{
+                  backgroundColor: 'color-mix(in srgb, var(--nexora-surface-deep) 92%, transparent)',
+                  borderColor: 'var(--nexora-border)',
+                  color: 'var(--nexora-accent)',
+                }}
                 title="Current Local Time & Date"
               >
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#153929]/80 border border-[#789c80]/35 flex items-center justify-center shrink-0">
-                  <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#c9a24d]" />
+                <div
+                  className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg border flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: 'var(--nexora-main-deep)',
+                    borderColor: 'var(--nexora-border)',
+                    color: 'var(--nexora-accent)',
+                  }}
+                >
+                  <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 </div>
                 <div className="flex flex-col">
-                  <div className="flex items-baseline gap-1.5 font-mono-code text-xs sm:text-sm font-bold tracking-wider text-[#f3efe6]">
+                  <div
+                    className="flex items-baseline gap-1.5 font-mono-code text-xs sm:text-sm font-bold tracking-wider"
+                    style={{ color: 'var(--nexora-text-primary)' }}
+                  >
                     <span>{localTimeStr}</span>
-                    <span className="text-[9px] sm:text-[10px] text-[#b6cfb9] font-bold px-1 rounded bg-[#153929] border border-[#789c80]/35">
+                    <span
+                      className="text-[9px] sm:text-[10px] font-bold px-1 rounded border nexora-keep-on-main"
+                      style={{
+                        backgroundColor: 'var(--nexora-main)',
+                        borderColor: 'var(--nexora-border)',
+                        color: 'var(--nexora-on-main)',
+                      }}
+                    >
                       LIVE
                     </span>
                   </div>
-                  <div className="text-[9px] font-mono-code text-[#9c968a] leading-tight">
+                  <div className="text-[9px] font-mono-code leading-tight" style={{ color: 'var(--nexora-text-muted)' }}>
                     {localDateStr}
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs sm:text-sm md:text-base text-[#e2dcd0] font-sans pt-0.5">
-              <span className="text-[#c9c2b6] font-medium">Class In-Charge:</span>
-              <span className="text-sm sm:text-base md:text-lg font-semibold text-[#c9a24d] tracking-wide">
+            <div
+              className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs sm:text-sm md:text-base font-sans pt-0.5"
+              style={{ color: 'var(--nexora-text-secondary)' }}
+            >
+              <span className="font-medium" style={{ color: 'var(--nexora-text-secondary)' }}>
+                Class In-Charge:
+              </span>
+              <span
+                className="text-sm sm:text-base md:text-lg font-semibold tracking-wide"
+                style={{ color: 'var(--nexora-accent)' }}
+              >
                 Diksha Mam
               </span>
-              <span className="text-[#9c968a] text-xs hidden sm:inline">•</span>
-              <span className="text-xs sm:text-sm text-[#c9c2b6]">
+              <span className="text-xs hidden sm:inline" style={{ color: 'var(--nexora-text-muted)' }}>
+                •
+              </span>
+              <span className="text-xs sm:text-sm" style={{ color: 'var(--nexora-text-secondary)' }}>
                 Dedicated smart command hub supporting PCM, PCB, Humanities, and Commerce streams.
               </span>
             </div>
 
-            {/* Smart Board Mode Launcher */}
+            {/* Smart Board / Orbital View Switcher */}
             <div className="pt-2 flex flex-wrap items-center gap-2">
               <button
-                onClick={requestSmartBoardMode}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#153929] via-[#1f4f39] to-[#255d43] border border-[#c9a24d]/45 text-[#f3efe6] hover:border-[#c9a24d] font-hud font-bold text-xs uppercase tracking-wider transition cursor-pointer"
-                title="Launch NEXORA Orbital Smart Board View"
+                type="button"
+                onClick={() => {
+                  audioFX.playClick();
+                  requestSmartBoardMode();
+                }}
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border font-hud font-bold text-xs uppercase tracking-wider transition hover:brightness-110 cursor-pointer nexora-keep-on-main"
+                style={{
+                  background: 'linear-gradient(90deg, var(--nexora-main-deep) 0%, var(--nexora-main) 55%, var(--nexora-main-bright) 100%)',
+                  borderColor: 'var(--nexora-border-strong)',
+                  color: 'var(--nexora-on-main)',
+                }}
+                title="Switch back to NEXORA Orbital Command Center"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#e0be6f]" />
+                <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--nexora-accent)' }} />
                 <span>Launch Smart Board View</span>
               </button>
             </div>
           </div>
 
           {/* Real-Time Lecture Status Panel */}
-          <div className="shrink-0 p-4 sm:p-5 rounded-2xl bg-[#0b0d0e]/90 border border-[#789c80]/30 shadow-xl w-full md:w-auto md:max-w-xs">
+          <div
+            className="shrink-0 p-4 sm:p-5 rounded-2xl border shadow-xl w-full md:w-auto md:max-w-xs"
+            style={{
+              backgroundColor: 'color-mix(in srgb, var(--nexora-surface-deep) 92%, transparent)',
+              borderColor: 'var(--nexora-border)',
+            }}
+          >
             <div className="flex items-center justify-between text-xs font-mono-code mb-2">
               <span
-                className={`font-bold flex items-center gap-1.5 ${
-                  isSundayToday ? 'text-[#e0be6f]' : 'text-[#b6cfb9]'
-                }`}
+                className="font-bold flex items-center gap-1.5"
+                style={{ color: isSundayToday ? 'var(--nexora-accent)' : 'var(--nexora-secondary-light)' }}
               >
-                {!isSundayToday && <span className="w-2 h-2 rounded-full bg-[#789c80]" />}
+                {!isSundayToday && (
+                  <span
+                    className="w-2 h-2 rounded-full"
+                    style={{ backgroundColor: 'var(--nexora-secondary)' }}
+                  />
+                )}
                 {liveWeekday.toUpperCase()} {isSundayToday ? 'STATUS' : 'SCHEDULE'}
               </span>
-              <span className="text-[#9c968a]">
+              <span style={{ color: 'var(--nexora-text-muted)' }}>
                 {isSundayToday ? 'OFF DAY' : timetableMeta.hoursLabel}
               </span>
             </div>
 
             {isSundayToday ? (
               <div className="space-y-1">
-                <div className="font-hud font-bold text-[#e0be6f] text-sm sm:text-base">
+                <div className="font-hud font-bold text-sm sm:text-base" style={{ color: 'var(--nexora-accent)' }}>
                   Sunday — No Regular School Timetable
                 </div>
-                <p className="text-xs text-[#9c968a] font-sans leading-relaxed">
+                <p className="text-xs font-sans leading-relaxed" style={{ color: 'var(--nexora-text-muted)' }}>
                   School campus is closed on Sundays. Access the full Monday–Saturday timetable below.
                 </p>
               </div>
             ) : activePeriod ? (
               <div>
-                <div className="font-hud font-bold text-[#f3efe6] text-base truncate">
+                <div className="font-hud font-bold text-base truncate" style={{ color: 'var(--nexora-text-primary)' }}>
                   {activePeriod.title}
                 </div>
-                <div className="text-xs font-mono-code text-[#c9a24d] mt-0.5">
+                <div className="text-xs font-mono-code mt-0.5" style={{ color: 'var(--nexora-accent)' }}>
                   {formatTime12h(activePeriod.startTime)} – {formatTime12h(activePeriod.endTime)}
                 </div>
               </div>
             ) : (
-              <div className="text-xs text-[#9c968a] font-sans">
+              <div className="text-xs font-sans" style={{ color: 'var(--nexora-text-muted)' }}>
                 No lecture currently running. Ready for next session.
               </div>
             )}
 
             <button
+              type="button"
               onClick={() => {
                 audioFX.playClick();
                 onNavigate('timetable');
               }}
-              className="w-full mt-3 py-1.5 rounded-lg bg-[#153929]/80 hover:bg-[#1f4f39] border border-[#c9a24d]/40 text-[#e0be6f] text-xs font-hud font-bold transition flex items-center justify-center gap-1 cursor-pointer"
+              className="w-full mt-3 py-1.5 rounded-lg border text-xs font-hud font-bold transition hover:brightness-110 flex items-center justify-center gap-1 cursor-pointer nexora-keep-on-main"
+              style={{
+                backgroundColor: 'var(--nexora-main-deep)',
+                borderColor: 'var(--nexora-border-strong)',
+                color: 'var(--nexora-on-main)',
+              }}
             >
               <span>VIEW FULL TIMETABLE</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" style={{ color: 'var(--nexora-accent)' }} />
             </button>
           </div>
         </div>
@@ -351,21 +417,40 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
 
       {/* STAFF SECURITY VAULT BANNER */}
       {isStaffAuthorized && staffUser && (
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-[#153929]/55 via-[#171a1c]/80 to-[#1f1c14]/65 border border-[#789c80]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div
+          className="p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 jarvis-panel"
+          style={{
+            borderColor: 'var(--nexora-border-strong)',
+          }}
+        >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#1f4f39]/60 border border-[#789c80]/40 flex items-center justify-center text-[#b6cfb9] shrink-0">
+            <div
+              className="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0"
+              style={{
+                backgroundColor: 'var(--nexora-main-deep)',
+                borderColor: 'var(--nexora-border)',
+                color: 'var(--nexora-accent)',
+              }}
+            >
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-[#f3efe6]">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm font-bold" style={{ color: 'var(--nexora-text-primary)' }}>
                   Staff Security Vault Unlocked: {staffUser.displayName}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-[#c9a24d]/15 border border-[#c9a24d]/40 text-[#e0be6f] text-[10px] font-mono">
+                <span
+                  className="px-2 py-0.5 rounded border text-[10px] font-mono"
+                  style={{
+                    backgroundColor: 'color-mix(in srgb, var(--nexora-accent) 16%, transparent)',
+                    borderColor: 'var(--nexora-border-strong)',
+                    color: 'var(--nexora-accent)',
+                  }}
+                >
                   {staffUser.roleLabel}
                 </span>
               </div>
-              <p className="text-xs text-[#c9c2b6]">
+              <p className="text-xs" style={{ color: 'var(--nexora-text-secondary)' }}>
                 Protected Class Diary uploads and Private Staff Quick Notes are active and synchronized across Web &amp; APK.
               </p>
             </div>
@@ -375,15 +460,25 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('diary')}
-              className="px-3.5 py-2 rounded-xl bg-[#153929]/80 hover:bg-[#1f4f39] border border-[#789c80]/40 text-[#f3efe6] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:brightness-110 nexora-keep-on-main"
+              style={{
+                backgroundColor: 'var(--nexora-main)',
+                borderColor: 'var(--nexora-border)',
+                color: 'var(--nexora-on-main)',
+              }}
             >
-              <BookOpen className="w-3.5 h-3.5 text-[#c9a24d]" />
+              <BookOpen className="w-3.5 h-3.5" style={{ color: 'var(--nexora-accent)' }} />
               Open Protected Diary
             </button>
             <button
               type="button"
               onClick={() => onNavigate('quick_notes')}
-              className="px-3.5 py-2 rounded-xl bg-[#171a1c] hover:bg-[#1f2428] border border-[#c9a24d]/40 text-[#e0be6f] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:brightness-110"
+              style={{
+                backgroundColor: 'var(--nexora-surface-elevated)',
+                borderColor: 'var(--nexora-border-strong)',
+                color: 'var(--nexora-accent)',
+              }}
             >
               <StickyNote className="w-3.5 h-3.5" />
               Staff Quick Notes
@@ -392,7 +487,12 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
               <button
                 type="button"
                 onClick={onOpenStaffPortal}
-                className="px-3 py-2 rounded-xl bg-[#111315] hover:bg-[#171a1c] border border-[#2c3339] text-[#c9c2b6] text-xs font-semibold cursor-pointer"
+                className="px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--nexora-surface)',
+                  borderColor: 'var(--nexora-border)',
+                  color: 'var(--nexora-text-secondary)',
+                }}
               >
                 Session / Roles
               </button>
@@ -403,12 +503,15 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
 
       {/* CORE MODULES INTERACTIVE GRID */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="font-hud font-bold text-base text-[#c9a24d] uppercase tracking-wider flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#789c80]" />
+        <div className="flex items-center justify-between gap-2">
+          <h3
+            className="font-hud font-bold text-base uppercase tracking-wider flex items-center gap-2"
+            style={{ color: 'var(--nexora-accent)' }}
+          >
+            <Sparkles className="w-4 h-4" style={{ color: 'var(--nexora-secondary)' }} />
             <span>Classroom Operating Modules</span>
           </h3>
-          <span className="text-xs font-mono-code text-[#9c968a]">
+          <span className="text-xs font-mono-code" style={{ color: 'var(--nexora-text-muted)' }}>
             {MODULE_CARDS.length} Functional Workspaces
           </span>
         </div>
@@ -429,33 +532,45 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
                     onNavigate(card.id);
                   }
                 }}
-                className={`p-5 rounded-2xl bg-gradient-to-br ${card.gradient} border ${
-                  isLockedStaffCard ? 'border-[#c9a24d]/40 hover:border-[#e0be6f]' : card.accent
-                } backdrop-blur-md shadow-lg cursor-pointer transition-all duration-200 group flex flex-col justify-between jarvis-panel-interactive`}
+                className="p-5 rounded-2xl border backdrop-blur-md shadow-lg cursor-pointer transition-all duration-200 group flex flex-col justify-between jarvis-panel-interactive"
+                style={{
+                  background: 'var(--nexora-glass-bg)',
+                  borderColor: isLockedStaffCard ? 'var(--nexora-border-strong)' : 'var(--nexora-border)',
+                }}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <div
-                      className={`w-10 h-10 rounded-xl bg-[#0b0d0e]/80 border flex items-center justify-center group-hover:scale-105 transition shrink-0 ${
-                        isLockedStaffCard
-                          ? 'border-[#c9a24d]/40 text-[#e0be6f]'
-                          : 'border-[#789c80]/30 text-[#c9a24d]'
-                      }`}
+                      className="w-10 h-10 rounded-xl border flex items-center justify-center group-hover:scale-105 transition shrink-0"
+                      style={{
+                        backgroundColor: 'var(--nexora-surface-deep)',
+                        borderColor: isLockedStaffCard ? 'var(--nexora-border-strong)' : 'var(--nexora-border)',
+                        color: 'var(--nexora-accent)',
+                      }}
                     >
                       <Icon className="w-5 h-5" />
                     </div>
 
                     {card.badge && (
                       <span
-                        className={`px-2 py-0.5 rounded-full border text-[10px] font-mono-code font-bold flex items-center gap-1 ${
+                        className="px-2 py-0.5 rounded-full border text-[10px] font-mono-code font-bold flex items-center gap-1"
+                        style={
                           isLockedStaffCard
-                            ? 'bg-[#c9a24d]/15 text-[#e0be6f] border-[#c9a24d]/40'
-                            : 'bg-[#153929]/70 text-[#b6cfb9] border-[#789c80]/30'
-                        }`}
+                            ? {
+                                backgroundColor: 'color-mix(in srgb, var(--nexora-accent) 16%, transparent)',
+                                borderColor: 'var(--nexora-border-strong)',
+                                color: 'var(--nexora-accent)',
+                              }
+                            : {
+                                backgroundColor: 'var(--nexora-main-deep)',
+                                borderColor: 'var(--nexora-border)',
+                                color: 'var(--nexora-on-main)',
+                              }
+                        }
                       >
                         {isLockedStaffCard ? (
                           <>
-                            <Lock className="w-2.5 h-2.5 text-[#c9a24d]" />
+                            <Lock className="w-2.5 h-2.5" style={{ color: 'var(--nexora-accent)' }} />
                             <span>Staff Login Required</span>
                           </>
                         ) : (
@@ -466,28 +581,27 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
                   </div>
 
                   <h4
-                    className={`font-hud font-bold text-lg text-[#f3efe6] transition ${
-                      isLockedStaffCard ? 'group-hover:text-[#e0be6f]' : 'group-hover:text-[#e0be6f]'
-                    }`}
+                    className="font-hud font-bold text-lg transition"
+                    style={{ color: 'var(--nexora-text-primary)' }}
                   >
                     {card.title}
                   </h4>
 
-                  <p className="text-xs text-[#9c968a] font-sans mt-1.5 leading-relaxed">
+                  <p className="text-xs font-sans mt-1.5 leading-relaxed" style={{ color: 'var(--nexora-text-muted)' }}>
                     {card.subtitle}
                   </p>
                 </div>
 
                 <div
-                  className={`mt-4 pt-3 border-t flex items-center justify-between text-xs font-hud font-bold ${
-                    isLockedStaffCard
-                      ? 'border-[#c9a24d]/20 text-[#e0be6f]'
-                      : 'border-[#789c80]/20 text-[#789c80] group-hover:text-[#c9a24d]'
-                  }`}
+                  className="mt-4 pt-3 border-t flex items-center justify-between text-xs font-hud font-bold"
+                  style={{
+                    borderColor: 'var(--nexora-border)',
+                    color: isLockedStaffCard ? 'var(--nexora-accent)' : 'var(--nexora-secondary)',
+                  }}
                 >
                   <span>{isLockedStaffCard ? 'SIGN IN TO ACCESS' : 'LAUNCH WORKSPACE'}</span>
                   {isLockedStaffCard ? (
-                    <Lock className="w-4 h-4 text-[#c9a24d] group-hover:scale-110 transition" />
+                    <Lock className="w-4 h-4 group-hover:scale-110 transition" style={{ color: 'var(--nexora-accent)' }} />
                   ) : (
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition" />
                   )}

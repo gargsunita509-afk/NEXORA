@@ -21,6 +21,35 @@ export interface DeviceModeInfo {
 
 const PREF_KEY = 'nexora_display_mode';
 
+function readInitialPreference(): DisplayModePreference {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const saved = localStorage.getItem(PREF_KEY);
+      if (saved === 'smartboard' || saved === 'mobile' || saved === 'auto') {
+        return saved;
+      }
+    }
+  } catch {}
+  return 'auto';
+}
+
+let sharedPreference: DisplayModePreference = readInitialPreference();
+const preferenceListeners = new Set<(mode: DisplayModePreference) => void>();
+
+export function updateSharedDisplayMode(mode: DisplayModePreference): void {
+  sharedPreference = mode;
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(PREF_KEY, mode);
+    }
+  } catch {}
+  preferenceListeners.forEach((cb) => {
+    try {
+      cb(mode);
+    } catch {}
+  });
+}
+
 export function computeIsOrbitalActive(params: {
   width: number;
   height: number;
@@ -59,14 +88,31 @@ export function useDeviceMode(): DeviceModeInfo {
   });
 
   const [userPreference, setUserPreference] = useState<DisplayModePreference>(() => {
-    try {
-      const saved = localStorage.getItem(PREF_KEY);
-      if (saved === 'smartboard' || saved === 'mobile' || saved === 'auto') {
-        return saved;
-      }
-    } catch {}
-    return 'auto';
+    sharedPreference = readInitialPreference();
+    return sharedPreference;
   });
+
+  // Subscribe to shared device-mode updates across App, Header, and DashboardModule
+  useEffect(() => {
+    const syncListener = (nextMode: DisplayModePreference) => {
+      setUserPreference(nextMode);
+    };
+    preferenceListeners.add(syncListener);
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === PREF_KEY) {
+        const fresh = readInitialPreference();
+        sharedPreference = fresh;
+        setUserPreference(fresh);
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+
+    return () => {
+      preferenceListeners.delete(syncListener);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
 
   // Track window resizing, orientation, and fullscreen changes
   useEffect(() => {
@@ -117,24 +163,27 @@ export function useDeviceMode(): DeviceModeInfo {
   const needsRotationPrompt = false;
 
   const setDisplayMode = useCallback((mode: DisplayModePreference) => {
-    setUserPreference(mode);
-    try {
-      localStorage.setItem(PREF_KEY, mode);
-    } catch {}
+    updateSharedDisplayMode(mode);
   }, []);
 
   const requestSmartBoardMode = useCallback(async () => {
-    setDisplayMode('smartboard');
-  }, [setDisplayMode]);
+    updateSharedDisplayMode('smartboard');
+  }, []);
 
   const toggleSmartBoardMode = useCallback(async () => {
-    const newPref: DisplayModePreference = userPreference === 'smartboard' ? 'mobile' : 'smartboard';
-    setDisplayMode(newPref);
-  }, [userPreference, setDisplayMode]);
+    const nextIsOrbital = computeIsOrbitalActive({
+      width: typeof window !== 'undefined' ? window.innerWidth : 1280,
+      height: typeof window !== 'undefined' ? window.innerHeight : 800,
+      userPreference: sharedPreference,
+      isDesktopSiteRequested: false,
+    });
+    const newPref: DisplayModePreference = nextIsOrbital ? 'mobile' : 'smartboard';
+    updateSharedDisplayMode(newPref);
+  }, []);
 
   const switchToMobileMode = useCallback(async () => {
-    setDisplayMode('mobile');
-  }, [setDisplayMode]);
+    updateSharedDisplayMode('mobile');
+  }, []);
 
   const toggleFullscreen = useCallback(async () => {
     try {

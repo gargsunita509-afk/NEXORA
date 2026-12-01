@@ -76,6 +76,14 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
   });
 
   const [selectedNodeId, setSelectedNodeId] = useState<NavModule | null>(null);
+  const timersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
+    };
+  }, []);
 
   // Use ResizeObserver + window resize so dimensions accurately track measured stage space
   useEffect(() => {
@@ -112,16 +120,23 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
     setStage('activating');
     audioFX.playSuccess();
 
-    setTimeout(() => {
+    const t1 = window.setTimeout(() => {
       setStage('deploying');
       try {
         sessionStorage.setItem('nexora_orbital_deployed', 'true');
       } catch {}
 
-      setTimeout(() => {
+      const t2 = window.setTimeout(() => {
         setStage('ready');
       }, 850);
+      timersRef.current.push(t2);
     }, 450);
+    timersRef.current.push(t1);
+  };
+
+  const handleOpenNormalDashboard = () => {
+    if (stage !== 'ready' || selectedNodeId) return;
+    onSwitchToMobile?.();
   };
 
   const handleNodeClick = (nodeId: NavModule) => {
@@ -129,10 +144,11 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
     audioFX.playClick();
     setSelectedNodeId(nodeId);
 
-    setTimeout(() => {
+    const t = window.setTimeout(() => {
       onNavigate(nodeId);
       setSelectedNodeId(null);
     }, 260);
+    timersRef.current.push(t);
   };
 
   const isDeployed = stage === 'deploying' || stage === 'ready';
@@ -191,10 +207,10 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
         {/* Architectural Grid & Static Orbital Ellipse Guides */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div
-            className="absolute inset-0 opacity-[0.045]"
+            className="absolute inset-0 opacity-[0.055]"
             style={{
               backgroundImage:
-                'linear-gradient(to right, #789c80 1px, transparent 1px), linear-gradient(to bottom, #789c80 1px, transparent 1px)',
+                'linear-gradient(to right, var(--nexora-secondary) 1px, transparent 1px), linear-gradient(to bottom, var(--nexora-secondary) 1px, transparent 1px)',
               backgroundSize: '44px 44px',
             }}
           />
@@ -305,7 +321,9 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
         <CentralInfoCore
           isDeployed={isDeployed}
           isActivating={isActivating}
+          isReady={stage === 'ready'}
           onActivate={handleStartDeployment}
+          onOpenNormalDashboard={onSwitchToMobile ? handleOpenNormalDashboard : undefined}
           onViewTimetable={() => onNavigate('timetable')}
           diameter={coreDiameter}
         />
@@ -375,10 +393,16 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
               </div>
 
               {/* Node Label Below */}
-              <div className="mt-1.5 text-center max-w-[92px] sm:max-w-[136px] pointer-events-none">
+              <div className="mt-1.5 text-center max-w-[96px] sm:max-w-[144px] pointer-events-none">
                 <span
-                  className="font-hud font-bold tracking-wider leading-tight block text-[9.5px] sm:text-xs transition-colors duration-200 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"
-                  style={{ color: isSelected ? 'var(--nexora-accent)' : 'var(--nexora-text-primary)' }}
+                  className="font-hud font-bold tracking-wider leading-tight inline-block px-2 py-0.5 rounded-md backdrop-blur-sm text-[9.5px] sm:text-xs transition-colors duration-200 border"
+                  style={{
+                    color: isSelected ? 'var(--nexora-accent)' : 'var(--nexora-text-primary)',
+                    backgroundColor: 'color-mix(in srgb, var(--nexora-bg) 74%, transparent)',
+                    borderColor: isSelected
+                      ? 'color-mix(in srgb, var(--nexora-accent) 55%, transparent)'
+                      : 'color-mix(in srgb, var(--nexora-secondary) 22%, transparent)',
+                  }}
                 >
                   {node.label}
                 </span>

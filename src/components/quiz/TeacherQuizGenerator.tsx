@@ -309,6 +309,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
     savedUri?: string;
     filename?: string;
   } | null>(null);
+  const [downloadingPdfId, setDownloadingPdfId] = useState<string | null>(null);
 
   // Filter available subjects when stream changes
   const availableSubjects = useMemo(() => {
@@ -505,6 +506,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
 
   // Generate Handler (uses resolveApiUrl + apkAwareFetch so it works on both website and installed Android APK)
   const handleGenerateQuiz = async () => {
+    if (isGenerating) return;
     if (studioMode === 'paper') {
       if (totalPaperQuestions <= 0 || totalPaperMarks <= 0) {
         setGenerationError('Please select at least 1 question with valid marks distribution before generating.');
@@ -532,8 +534,10 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
         : 'Initializing Gemini AI with CBSE curriculum guidelines...'
     );
 
+    let t1: number | undefined;
+    let t2: number | undefined;
     try {
-      setTimeout(() => {
+      t1 = window.setTimeout(() => {
         setGenStep(
           `Targeting ${selectedSubject} (${selectedChapters.length} chapter${
             selectedChapters.length === 1 ? '' : 's'
@@ -541,8 +545,12 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
         );
       }, 700);
 
-      setTimeout(() => {
-        setGenStep('Formulating questions, verifying MCQ answer keys & shuffling option positions...');
+      t2 = window.setTimeout(() => {
+        setGenStep(
+          studioMode === 'paper'
+            ? 'Generating sections in parallel & verifying CBSE marking scheme...'
+            : 'Formulating questions, verifying MCQ answer keys & shuffling option positions...'
+        );
       }, 1600);
 
       const cleanAssignedIds = Array.from(new Set(selectedStudentIds));
@@ -665,6 +673,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
           'Unable to generate quiz. Please check your internet connection and tap Retry.'
       );
     } finally {
+      if (t1 !== undefined) window.clearTimeout(t1);
+      if (t2 !== undefined) window.clearTimeout(t2);
       setIsGenerating(false);
       setGenStep('');
     }
@@ -2171,9 +2181,12 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
 
                       <button
                         type="button"
+                        disabled={downloadingPdfId === quiz.id}
                         onClick={async () => {
+                          if (downloadingPdfId === quiz.id) return;
                           audioFX.playClick();
                           setPdfSaveNotice(null);
+                          setDownloadingPdfId(quiz.id);
                           try {
                             const res = await downloadQuestionPaperPdf(quiz, { includeAnswerKey: false });
                             audioFX.playSuccess();
@@ -2188,13 +2201,15 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                             setGenerationError(
                               `PDF download failed for "${quiz.title}": ${err?.message || 'Please retry'}`
                             );
+                          } finally {
+                            setDownloadingPdfId(null);
                           }
                         }}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 hover:border-emerald-400 text-emerald-300 hover:text-white text-xs font-hud font-bold transition cursor-pointer"
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 hover:border-emerald-400 text-emerald-300 hover:text-white text-xs font-hud font-bold transition cursor-pointer disabled:opacity-50"
                         title="Download Official Question Paper PDF"
                       >
                         <Download className="w-3 h-3" />
-                        <span>DOWNLOAD PDF</span>
+                        <span>{downloadingPdfId === quiz.id ? 'SAVING PDF...' : 'DOWNLOAD PDF'}</span>
                       </button>
 
                       <button

@@ -1,5 +1,3 @@
-import { resolveApiUrl } from './updateService';
-import { apkAwareFetch } from './apkApiBridge';
 import type { BackgroundConfig } from './backgroundService';
 import { sanitizeSyncKey, getSavedSyncKey } from './backgroundService';
 
@@ -579,51 +577,16 @@ class ThemeService {
     this.current = normalized;
     this.persistLocalCache(normalized);
     this.emit(normalized);
-
-    try {
-      const res = await apkAwareFetch(resolveApiUrl('/api/theme/preferences'), {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(normalized),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data?.preferences) {
-        const syncedCfg = sanitizeThemeConfig(data.preferences, normalized.syncKey);
-        this.current = syncedCfg;
-        this.persistLocalCache(syncedCfg);
-        this.emit(syncedCfg);
-        return { config: syncedCfg, synced: true };
-      }
-    } catch (err) {
-      console.warn('[ThemeService] Backend theme sync unavailable, saved locally:', err);
-    }
-
     return { config: normalized, synced: false };
   }
 
-  async fetchSyncedPreferences(customSyncKey?: string): Promise<ThemeConfig> {
-    const syncKey = sanitizeSyncKey(customSyncKey || this.current.syncKey || getSavedSyncKey());
-    try {
-      const res = await apkAwareFetch(
-        resolveApiUrl(`/api/theme/preferences?syncKey=${encodeURIComponent(syncKey)}`),
-        { cache: 'no-store' }
-      );
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-      const data = await res.json();
-      if (data?.preferences) {
-        const merged = sanitizeThemeConfig(data.preferences, syncKey);
-        this.preview = null;
-        this.current = merged;
-        this.persistLocalCache(merged);
-        this.emit(merged);
-        return merged;
-      }
-    } catch (err) {
-      console.warn('[ThemeService] Backend theme fetch unavailable, keeping cached theme:', err);
-    }
-    return this.current;
+  // Preserved method signature — strictly device-local (no shared server/cloud sync)
+  async fetchSyncedPreferences(_customSyncKey?: string): Promise<ThemeConfig> {
+    const localCfg = this.loadLocalCache();
+    this.preview = null;
+    this.current = localCfg;
+    this.emit(localCfg);
+    return localCfg;
   }
 
   async resetToDefault(syncKey?: string): Promise<{ config: ThemeConfig; synced: boolean }> {
@@ -637,24 +600,6 @@ class ThemeService {
     this.current = resetCfg;
     this.persistLocalCache(resetCfg);
     this.emit(resetCfg);
-
-    try {
-      const res = await apkAwareFetch(
-        resolveApiUrl(`/api/theme/preferences?syncKey=${encodeURIComponent(activeKey)}`),
-        { method: 'DELETE' }
-      );
-      if (res.ok) {
-        const data = await res.json().catch(() => ({}));
-        const finalCfg = data?.preferences
-          ? sanitizeThemeConfig(data.preferences, activeKey)
-          : resetCfg;
-        this.current = finalCfg;
-        this.persistLocalCache(finalCfg);
-        this.emit(finalCfg);
-        return { config: finalCfg, synced: true };
-      }
-    } catch {}
-
     return { config: resetCfg, synced: false };
   }
 }

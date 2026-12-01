@@ -402,12 +402,19 @@ export function auditGeneratedQuestions(
         : 2;
     const qMarks = Number(q.marks) > 0 ? Number(q.marks) : fallbackMarks;
     const rawModelAns = typeof q.modelAnswer === 'string' ? q.modelAnswer.trim() : '';
+    const fallbackAns =
+      typeof q.answer === 'string' && q.answer.trim()
+        ? q.answer.trim()
+        : typeof q.explanation === 'string' && q.explanation.trim()
+        ? q.explanation.trim()
+        : '';
+    const effectiveModelAns = rawModelAns || fallbackAns;
 
-    if (strictAiAudit && !isEnglishPaper && rawModelAns.length < 8) {
+    if (strictAiAudit && !isEnglishPaper && effectiveModelAns.length < 8) {
       rejectedReasons.push({ index: i, reason: 'Written question is missing a substantive model answer.' });
       continue;
     }
-    if (/\[object\s+object\]/i.test(rawModelAns)) {
+    if (/\[object\s+object\]/i.test(effectiveModelAns)) {
       rejectedReasons.push({ index: i, reason: 'Written question model answer is malformed.' });
       continue;
     }
@@ -421,11 +428,7 @@ export function auditGeneratedQuestions(
       question: stem,
       marks: qMarks,
       points: qMarks * 10,
-      modelAnswer:
-        rawModelAns ||
-        (typeof q.explanation === 'string' && q.explanation.trim()
-          ? q.explanation.trim()
-          : 'Detailed answer as per NCERT syllabus.'),
+      modelAnswer: effectiveModelAns || 'Detailed answer as per NCERT syllabus.',
       rubric:
         typeof q.rubric === 'string' && q.rubric.trim()
           ? q.rubric.trim()

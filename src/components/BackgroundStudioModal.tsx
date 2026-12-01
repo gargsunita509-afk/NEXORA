@@ -6,8 +6,7 @@ import {
   RotateCcw,
   Check,
   Upload,
-  Cloud,
-  RefreshCw,
+  ShieldCheck,
   SunMedium,
   Layers,
   Move,
@@ -40,7 +39,6 @@ import {
   getContrastRating,
   ensureAccessibleTextColor,
 } from '../services/themeService';
-import { resolveApiUrl } from '../services/updateService';
 import { audioFX } from '../services/audio';
 
 interface BackgroundStudioModalProps {
@@ -92,7 +90,6 @@ export const BackgroundStudioModal: React.FC<BackgroundStudioModalProps> = ({
   const [localPreviewDataUrl, setLocalPreviewDataUrl] = useState<string | null>(null);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [isSyncing, setIsSyncing] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ text: string; type: 'ok' | 'warn' | 'err' } | null>(
     null
   );
@@ -107,6 +104,9 @@ export const BackgroundStudioModal: React.FC<BackgroundStudioModalProps> = ({
     setPendingFile(null);
     setLocalPreviewDataUrl(null);
     setStatusMessage(null);
+    backgroundService.hydrateLocalImage().then((hydratedBg) => {
+      setBgDraft(hydratedBg);
+    });
   }, [isOpen]);
 
   useEffect(() => {
@@ -133,6 +133,9 @@ export const BackgroundStudioModal: React.FC<BackgroundStudioModalProps> = ({
 
   const updateThemeToken = (key: ColorTokenKey, hex: string) => {
     const normalized = normalizeHex(hex, themeDraft[key]);
+    if (key === 'backgroundColor' && bgDraft.mode === 'solid') {
+      setBgDraft((prev) => ({ ...prev, mode: 'default' }));
+    }
     setThemeDraft((prev) => ({
       ...prev,
       presetId: 'custom',
@@ -152,10 +155,13 @@ export const BackgroundStudioModal: React.FC<BackgroundStudioModalProps> = ({
       return;
     }
     const next = buildConfigFromPreset(presetId, themeDraft.syncKey);
+    if (bgDraft.mode === 'solid') {
+      setBgDraft((prev) => ({ ...prev, mode: 'default' }));
+    }
     setThemeDraft(next);
     themeService.previewTheme(next);
     setStatusMessage({
-      text: `Previewing "${next.name}". Click Save Theme to persist across refreshes.`,
+      text: `Previewing "${next.name}". Click Save Theme to keep changes on this device.`,
       type: 'ok',
     });
   };
@@ -254,12 +260,9 @@ export const BackgroundStudioModal: React.FC<BackgroundStudioModalProps> = ({
       setThemeDraft(themeResult.config);
       setBgDraft(bgResult.config);
 
-      const bothSynced = themeResult.synced && bgResult.synced;
       setStatusMessage({
-        text: bothSynced
-          ? 'Theme & background saved and synced across devices.'
-          : 'Theme & background saved locally.',
-        type: bothSynced ? 'ok' : 'warn',
+        text: 'Theme & background saved on this device.',
+        type: 'ok',
       });
       audioFX.playSuccess();
     } catch (err: any) {
@@ -286,7 +289,7 @@ export const BackgroundStudioModal: React.FC<BackgroundStudioModalProps> = ({
       setThemeDraft(themeRes.config);
       setBgDraft(bgRes.config);
       setStatusMessage({
-        text: 'Restored Original NEXORA Emerald & Gold theme.',
+        text: 'Restored Original NEXORA Emerald & Gold appearance on this device.',
         type: 'ok',
       });
     } finally {
@@ -294,34 +297,9 @@ export const BackgroundStudioModal: React.FC<BackgroundStudioModalProps> = ({
     }
   };
 
-  const handleSyncPull = async () => {
-    audioFX.playClick();
-    setIsSyncing(true);
-    setStatusMessage(null);
-    try {
-      const cleanKey = sanitizeSyncKey(themeDraft.syncKey || bgDraft.syncKey);
-      const [syncedTheme, syncedBg] = await Promise.all([
-        themeService.fetchSyncedPreferences(cleanKey),
-        backgroundService.fetchSyncedPreferences(cleanKey),
-      ]);
-      setThemeDraft(syncedTheme);
-      setBgDraft(syncedBg);
-      setPendingFile(null);
-      setLocalPreviewDataUrl(null);
-      setStatusMessage({
-        text: `Loaded theme & background profile "${cleanKey}".`,
-        type: 'ok',
-      });
-    } catch {
-      setStatusMessage({ text: 'Unable to reach sync server right now.', type: 'warn' });
-    } finally {
-      setIsSyncing(false);
-    }
-  };
-
   const previewImgSrc =
     bgDraft.mode === 'image'
-      ? localPreviewDataUrl || (bgDraft.imageUrl ? resolveApiUrl(bgDraft.imageUrl) : '')
+      ? localPreviewDataUrl || backgroundService.getResolvedImageUrl(bgDraft.imageUrl) || ''
       : '';
   const bgSizeCss =
     bgDraft.fit === 'contain' ? 'contain' : bgDraft.fit === 'center' ? 'auto' : 'cover';
@@ -617,50 +595,21 @@ export const BackgroundStudioModal: React.FC<BackgroundStudioModalProps> = ({
               )}
             </div>
 
-            {/* Cross-Device Sync Profile Box */}
+            {/* Device-Local Appearance Storage Notice */}
             <div
-              className="p-3.5 rounded-xl border space-y-2"
+              className="p-3.5 rounded-xl border space-y-1.5"
               style={{
                 backgroundColor: 'var(--nexora-surface-deep)',
                 borderColor: 'var(--nexora-border)',
               }}
             >
               <div className="flex items-center gap-2 text-xs font-hud font-bold">
-                <Cloud className="w-4 h-4" style={{ color: 'var(--nexora-secondary)' }} />
-                <span>Cross-Device Sync Profile</span>
+                <ShieldCheck className="w-4 h-4 shrink-0" style={{ color: 'var(--nexora-secondary)' }} />
+                <span>Device-Local Appearance Storage</span>
               </div>
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={themeDraft.syncKey}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setThemeDraft((prev) => ({ ...prev, syncKey: val }));
-                    setBgDraft((prev) => ({ ...prev, syncKey: val }));
-                  }}
-                  placeholder="nexora-class11-default"
-                  className="flex-1 min-w-0 px-3 py-2 rounded-lg border outline-none text-xs font-mono-code"
-                  style={{
-                    backgroundColor: 'var(--nexora-surface)',
-                    borderColor: 'var(--nexora-border)',
-                    color: 'var(--nexora-text-primary)',
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={handleSyncPull}
-                  disabled={isSyncing}
-                  className="px-3 py-2 rounded-lg border text-xs font-hud font-bold flex items-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-60"
-                  style={{
-                    backgroundColor: 'var(--nexora-main)',
-                    borderColor: 'var(--nexora-border)',
-                    color: 'var(--nexora-on-main)',
-                  }}
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-                  <span>Load</span>
-                </button>
-              </div>
+              <p className="text-[11px] leading-relaxed" style={{ color: 'var(--nexora-text-muted)' }}>
+                Your background photo, canvas colour, and theme preferences stay saved strictly on this device and browser—other phones and laptops keep their own independent look.
+              </p>
             </div>
           </div>
 

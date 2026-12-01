@@ -21,7 +21,6 @@ import {
   ThemeConfig,
   applyThemeToDocument,
 } from './services/themeService';
-import { resolveApiUrl } from './services/updateService';
 
 // Modules
 import { DashboardModule } from './components/modules/DashboardModule';
@@ -110,11 +109,8 @@ export default function App() {
       setThemeConfig(nextTheme);
     });
 
-    backgroundService.fetchSyncedPreferences().then((syncedBg) => {
-      setBgConfig(syncedBg);
-    });
-    themeService.fetchSyncedPreferences().then((syncedTheme) => {
-      setThemeConfig(syncedTheme);
+    backgroundService.hydrateLocalImage().then((localBg) => {
+      setBgConfig(localBg);
     });
 
     const unsubStaff = staffContentService.subscribe(() => {
@@ -270,10 +266,8 @@ export default function App() {
   };
 
   const resolvedBgImage =
-    bgConfig.mode === 'image' && bgConfig.imageUrl
-      ? bgConfig.imageUrl.startsWith('data:') || bgConfig.imageUrl.startsWith('http')
-        ? bgConfig.imageUrl
-        : resolveApiUrl(bgConfig.imageUrl)
+    bgConfig.mode === 'image'
+      ? backgroundService.getResolvedImageUrl(bgConfig.imageUrl)
       : null;
 
   const activeBackdropColor =
