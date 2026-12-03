@@ -96,17 +96,6 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
               </tr>
 
-              {/* WINTER: ZERO LECTURE — 8:20 AM – 8:30 AM */}
-              <tr className="border-b border-slate-700">
-                <td className="py-1 px-2 border-r border-slate-800 font-bold bg-slate-100">
-                  <div>Zero Lecture</div>
-                  <div className="text-[9.5px] text-slate-600 font-mono">8:20 AM – 8:30 AM</div>
-                </td>
-                <td colSpan={4} className="py-1 px-2 text-center bg-slate-50 font-semibold text-slate-800">
-                  Class Meeting, Attendance &amp; Morning Announcements (All Streams)
-                </td>
-              </tr>
-
               {/* WINTER: MORNING PRAYER — 8:30 AM – 9:00 AM */}
               <tr className="border-b border-slate-700">
                 <td className="py-1 px-2 border-r border-slate-800 font-bold bg-slate-100">
@@ -239,8 +228,7 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
                 {streams.map((s) => (
                   <td key={s.id} className="py-1 px-2 border-r last:border-r-0 border-slate-800 text-center">
-                    <div className="font-bold text-slate-900">Physical Education (Mon–Wed) / Fine Arts (Thu–Sat)</div>
-                    <div className="text-[8.5px] text-slate-600">Supports individual AI option</div>
+                    <div className="font-bold text-slate-900">Physical Education + AI (Mon–Wed) / Fine Arts + AI (Thu–Sat)</div>
                   </td>
                 ))}
               </tr>
@@ -266,17 +254,6 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
                 <td colSpan={4} className="py-1 px-2 text-center bg-slate-50 font-semibold text-slate-800">
                   Morning Assembly, School Prayer, Pledge, Thought for the Day &amp; National Anthem (All Streams)
-                </td>
-              </tr>
-
-              {/* SUMMER: ZERO LECTURE — 8:20 AM – 8:30 AM */}
-              <tr className="border-b border-slate-700">
-                <td className="py-1 px-2 border-r border-slate-800 font-bold bg-slate-100">
-                  <div>Zero Lecture</div>
-                  <div className="text-[9.5px] text-slate-600 font-mono">8:20 AM – 8:30 AM</div>
-                </td>
-                <td colSpan={4} className="py-1 px-2 text-center bg-slate-50 font-semibold text-slate-800">
-                  Class Meeting, Attendance &amp; Morning Announcements (All Streams)
                 </td>
               </tr>
 
@@ -401,7 +378,7 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
                 {streams.map((s) => (
                   <td key={s.id} className="py-1 px-2 border-r last:border-r-0 border-slate-800 text-center">
-                    <div className="font-bold text-slate-900">Physical Education (Mon–Wed) / Fine Arts (Thu–Sat)</div>
+                    <div className="font-bold text-slate-900">Physical Education + AI (Mon–Wed) / Fine Arts + AI (Thu–Sat)</div>
                   </td>
                 ))}
               </tr>

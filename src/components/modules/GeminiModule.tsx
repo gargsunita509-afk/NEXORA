@@ -202,13 +202,80 @@ export const GeminiModule: React.FC = () => {
                 )}
 
                 <div
-                  className={`p-3 sm:p-4 rounded-2xl max-w-[88%] sm:max-w-[85%] min-w-0 break-words overflow-x-auto text-xs sm:text-sm font-sans leading-relaxed whitespace-pre-wrap ${
+                  className={`p-3 sm:p-4 rounded-2xl max-w-[88%] sm:max-w-[85%] min-w-0 break-words overflow-x-auto text-xs sm:text-sm font-sans leading-relaxed ${
                     isUser
-                      ? 'bg-[#c9a24d] text-[#050507] font-semibold rounded-tr-none shadow-md'
+                      ? 'bg-[#c9a24d] text-[#050507] font-semibold rounded-tr-none shadow-md whitespace-pre-wrap'
                       : 'bg-[#171a1c]/95 border border-[#789c80]/25 text-[#f3efe6] rounded-tl-none shadow-md'
                   }`}
                 >
-                  {m.text}
+                  {isUser ? (
+                    m.text
+                  ) : (
+                    <div className="space-y-1.5">
+                      {m.text.split('\n').map((line, lIdx) => {
+                        let content = line;
+                        let isHeading = false;
+                        let isBullet = false;
+                        let isNumbered = false;
+
+                        if (line.startsWith('### ') || line.startsWith('## ') || line.startsWith('# ')) {
+                          isHeading = true;
+                          content = line.replace(/^#+\s*/, '');
+                        } else if (line.trim().startsWith('- ') || line.trim().startsWith('* ')) {
+                          isBullet = true;
+                          content = line.trim().replace(/^[-*]\s*/, '');
+                        } else if (/^\d+\.\s+/.test(line.trim())) {
+                          isNumbered = true;
+                          content = line.trim().replace(/^\d+\.\s*/, '');
+                        }
+
+                        const cleanedContent = content
+                          .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1 / $2')
+                          .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
+                          .replace(/\\pi/g, 'π')
+                          .replace(/\\theta/g, 'θ')
+                          .replace(/\\sum/g, 'Σ')
+                          .replace(/\\approx/g, '≈')
+                          .replace(/\\leq/g, '≤')
+                          .replace(/\\geq/g, '≥')
+                          .replace(/\\times/g, '×')
+                          .replace(/\\div/g, '÷')
+                          .replace(/\\alpha/g, 'α')
+                          .replace(/\\beta/g, 'β');
+
+                        const parts = cleanedContent.split(/(\*\*.*?\*\*)/g);
+
+                        return (
+                          <div
+                            key={lIdx}
+                            className={`${
+                              isHeading
+                                ? 'font-hud font-bold text-sm sm:text-base text-[#e0be6f] mt-3 mb-1'
+                                : isBullet
+                                ? 'pl-4 flex items-start gap-1.5 my-0.5'
+                                : isNumbered
+                                ? 'pl-4 my-0.5'
+                                : 'my-0.5'
+                            }`}
+                          >
+                            {isBullet && <span className="text-[#c9a24d] select-none">•</span>}
+                            <span>
+                              {parts.map((part, pIdx) => {
+                                if (part.startsWith('**') && part.endsWith('**')) {
+                                  return (
+                                    <strong key={pIdx} className="text-[#f3efe6] font-bold">
+                                      {part.slice(2, -2)}
+                                    </strong>
+                                  );
+                                }
+                                return part;
+                              })}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
             );

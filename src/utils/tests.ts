@@ -87,10 +87,16 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
       throw new Error(`Expected Winter School Entry Time 08:00 - 08:20, got ${resEntry.current.startTime} - ${resEntry.current.endTime}`);
     }
 
-    // 2. 08:25 AM -> Zero Lecture (08:20 AM to 08:30 AM)
-    const resZero = getCurrentAndNextPeriod(mondaySchedule, 8 * 60 + 25);
-    if (!resZero.current || resZero.current.periodNumber !== 0) {
-      throw new Error('Expected Winter Zero Lecture at 8:25 AM');
+    // 2. Zero Lecture must be completely removed; 08:25 AM transitions cleanly to Morning Prayer (08:30 AM)
+    const hasWinterZero = mondaySchedule.some(
+      (p) => p.periodNumber === 0 || /zero\s*(lecture|period)/i.test(p.title)
+    );
+    if (hasWinterZero) {
+      throw new Error('Zero Lecture should be completely removed from Winter timetable');
+    }
+    const resZeroGap = getCurrentAndNextPeriod(mondaySchedule, 8 * 60 + 25);
+    if (resZeroGap.current !== null || resZeroGap.next?.title !== 'Morning Prayer') {
+      throw new Error('Expected 8:25 AM transition gap leading to Morning Prayer (08:30 - 09:00)');
     }
 
     // 3. 08:45 AM -> Morning Prayer (08:30 AM to 09:00 AM in Winter)
@@ -197,11 +203,11 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
       throw new Error('Expected Winter Sixth Lecture on Monday and Thursday');
     }
     for (const st of streams) {
-      if (monL6.allocations[st].subject !== 'Physical Education' || monL6.allocations[st].teacher) {
-        throw new Error(`Expected Winter Mon-Wed Sixth Lecture ${st} to be Physical Education (no teacher)`);
+      if (monL6.allocations[st].subject !== 'Physical Education + AI' || monL6.allocations[st].teacher) {
+        throw new Error(`Expected Winter Mon-Wed Sixth Lecture ${st} to be Physical Education + AI (no teacher)`);
       }
-      if (thuL6.allocations[st].subject !== 'Fine Arts' || thuL6.allocations[st].teacher) {
-        throw new Error(`Expected Winter Thu-Sat Sixth Lecture ${st} to be Fine Arts (no teacher)`);
+      if (thuL6.allocations[st].subject !== 'Fine Arts + AI' || thuL6.allocations[st].teacher) {
+        throw new Error(`Expected Winter Thu-Sat Sixth Lecture ${st} to be Fine Arts + AI (no teacher)`);
       }
     }
 
@@ -219,13 +225,28 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
 
     // --- SUMMER TIMETABLE VERIFICATION (7:30 AM – 2:00 PM) ---
     const summerTimetable = storage.getOldTimetable();
+    if (
+      summerTimetable['Monday'].some(
+        (p) => p.periodNumber === 0 || /zero\s*(lecture|period)/i.test(p.title)
+      )
+    ) {
+      throw new Error('Zero Lecture should be completely removed from Summer timetable');
+    }
     const sumMonL1 = getCurrentAndNextPeriod(summerTimetable['Monday'], 8 * 60 + 45).current;
     const sumThuL5 = getCurrentAndNextPeriod(summerTimetable['Thursday'], 12 * 60).current;
+    const sumMonL6 = getCurrentAndNextPeriod(summerTimetable['Monday'], 12 * 60 + 40).current;
+    const sumThuL6 = getCurrentAndNextPeriod(summerTimetable['Thursday'], 12 * 60 + 40).current;
     if (!sumMonL1 || sumMonL1.startTime !== '08:30' || sumMonL1.allocations.PCM.subject !== 'Physics') {
       throw new Error('Expected Summer First Lecture (08:30 - 09:10) PCM Physics');
     }
     if (!sumThuL5 || sumThuL5.allocations.PCM.subject !== 'Chemistry' || Boolean(sumThuL5.allocations.PCM.teacher)) {
       throw new Error('Expected Summer Thu-Sat Fifth Lecture PCM Chemistry with blank teacher');
+    }
+    if (!sumMonL6 || sumMonL6.allocations.PCM.subject !== 'Physical Education + AI') {
+      throw new Error('Expected Summer Mon-Wed Sixth Lecture to be Physical Education + AI');
+    }
+    if (!sumThuL6 || sumThuL6.allocations.PCM.subject !== 'Fine Arts + AI') {
+      throw new Error('Expected Summer Thu-Sat Sixth Lecture to be Fine Arts + AI');
     }
   });
 
@@ -255,7 +276,7 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
     const valid = validatePeriodTimes({ startTime: '14:35', endTime: '15:10' }, monday);
     if (!valid.valid) throw new Error(`Validation failed unexpectedly: ${valid.error}`);
 
-    // Overlapping period with Zero lecture (08:20 - 08:30)
+    // Overlapping period with Morning Prayer (08:30 - 09:00)
     const overlap = validatePeriodTimes({ startTime: '08:25', endTime: '08:50' }, monday);
     if (overlap.valid) throw new Error('Expected overlap detection between 08:25 and 08:50');
 
@@ -3323,6 +3344,9 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
           throw new Error(`Missing schedule for ${day} in WINTER TIMETABLE`);
         }
 
+        if (periods.some((p) => p.periodNumber === 0 || /zero\s*(lecture|period)/i.test(p.title))) {
+          throw new Error(`Zero Lecture must not be present on ${day} in WINTER TIMETABLE`);
+        }
         const p1 = periods.find((p) => p.periodNumber === 1);
         const p2 = periods.find((p) => p.periodNumber === 2);
         const p3 = periods.find((p) => p.periodNumber === 3);
@@ -3403,10 +3427,13 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
         }
 
         // 6th Lecture (12:55 - 13:35)
-        const expectedP6 = isMonWed ? 'Physical Education' : 'Fine Arts';
+        const expectedP6 = isMonWed ? 'Physical Education + AI' : 'Fine Arts + AI';
+        if (p6.startTime !== '12:55' || p6.endTime !== '13:35') {
+          throw new Error(`Winter 6th Lecture timing mismatch on ${day}: ${p6.startTime} - ${p6.endTime}`);
+        }
         for (const st of ['PCM', 'PCB', 'COMMERCE', 'HUMANITIES'] as const) {
           if (p6.allocations[st].subject !== expectedP6 || Boolean(p6.allocations[st].teacher)) {
-            throw new Error(`Winter 6th Lecture ${st} mismatch on ${day}`);
+            throw new Error(`Winter 6th Lecture ${st} mismatch on ${day}: ${p6.allocations[st].subject}`);
           }
         }
       }
@@ -3417,6 +3444,23 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
         throw new Error('Failed to switch active timetable version to summer');
       }
       const summerSched = storage.getTimetable();
+      for (const day of DAYS_OF_WEEK) {
+        const isMonWed = day === 'Monday' || day === 'Tuesday' || day === 'Wednesday';
+        const sPeriods = summerSched[day];
+        if (sPeriods.some((p) => p.periodNumber === 0 || /zero\s*(lecture|period)/i.test(p.title))) {
+          throw new Error(`Zero Lecture must not be present on ${day} in SUMMER TIMETABLE`);
+        }
+        const sumP6 = sPeriods.find((p) => p.periodNumber === 6);
+        const expectedSumP6 = isMonWed ? 'Physical Education + AI' : 'Fine Arts + AI';
+        if (!sumP6 || sumP6.startTime !== '12:25' || sumP6.endTime !== '13:05') {
+          throw new Error(`Summer 6th Lecture timing mismatch on ${day}`);
+        }
+        for (const st of ['PCM', 'PCB', 'COMMERCE', 'HUMANITIES'] as const) {
+          if (sumP6.allocations[st].subject !== expectedSumP6 || Boolean(sumP6.allocations[st].teacher)) {
+            throw new Error(`Summer 6th Lecture ${st} mismatch on ${day}: ${sumP6.allocations[st].subject}`);
+          }
+        }
+      }
       const sumMonP1 = summerSched['Monday'].find((p) => p.periodNumber === 1);
       const sumMonP3 = summerSched['Monday'].find((p) => p.periodNumber === 3);
       const sumThuP5 = summerSched['Thursday'].find((p) => p.periodNumber === 5);

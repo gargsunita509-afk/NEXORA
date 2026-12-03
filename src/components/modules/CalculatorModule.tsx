@@ -420,6 +420,11 @@ export const CalculatorModule: React.FC = () => {
               </button>
             </div>
 
+            {/* Scientific Expression Hint Guide */}
+            <div className="p-2.5 rounded-xl bg-[#050507]/80 border border-[#789c80]/20 text-[11px] font-mono-code text-[#9c968a] flex flex-wrap items-center justify-between gap-2">
+              <span>💡 Tip: Trig uses {angleMode} mode (e.g. sin(30)). Use nPr(n,r), nCr(n,r), sqrt(x), x^y, 17 mod 5, pi, e.</span>
+            </div>
+
             {/* Calculator Keypad */}
             <div className="grid grid-cols-6 gap-1 sm:gap-1.5 pt-2 min-w-0 [&_button]:min-w-0 [&_button]:px-1 [&_button]:py-2 sm:[&_button]:p-2.5 [&_button]:text-[11px] sm:[&_button]:text-xs [&_button]:truncate">
               <button
@@ -427,6 +432,20 @@ export const CalculatorModule: React.FC = () => {
                 className="p-2.5 rounded-xl bg-[#153929]/80 border border-[#789c80]/35 text-[#e0be6f] font-mono-code text-xs font-bold hover:bg-[#1f4f39] cursor-pointer"
               >
                 {angleMode}
+              </button>
+              <button
+                onClick={() => handleAppend('^2')}
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#789c80] font-mono-code text-xs font-bold hover:text-[#e0be6f] cursor-pointer"
+                title="Square (x²)"
+              >
+                x²
+              </button>
+              <button
+                onClick={() => handleAppend('^3')}
+                className="p-2.5 rounded-xl bg-[#171a1c] border border-[#2c3339] text-[#789c80] font-mono-code text-xs font-bold hover:text-[#e0be6f] cursor-pointer"
+                title="Cube (x³)"
+              >
+                x³
               </button>
               <button
                 onClick={() => handleAppend('sin(')}

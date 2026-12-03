@@ -1005,14 +1005,6 @@ export function buildTimetablePdfDocument(version?: TimetableVersion | 'current'
     );
 
     drawSpanningRow(
-      'Zero Lecture',
-      '8:20 AM – 8:30 AM',
-      'Class Meeting, Attendance & Morning Announcements (All Streams)',
-      9,
-      [241, 245, 249]
-    );
-
-    drawSpanningRow(
       'Morning Prayer',
       '8:30 AM – 9:00 AM',
       'Morning Assembly, School Prayer, Pledge, Thought for the Day & National Anthem (All Streams)',
@@ -1092,10 +1084,10 @@ export function buildTimetablePdfDocument(version?: TimetableVersion | 'current'
     drawStreamRow(
       'Sixth Lecture',
       '12:55 PM – 1:35 PM',
-      { subject: '[M-W] Physical Education', secondLine: '[Th-S] Fine Arts' },
-      { subject: '[M-W] Physical Education', secondLine: '[Th-S] Fine Arts' },
-      { subject: '[M-W] Physical Education', secondLine: '[Th-S] Fine Arts' },
-      { subject: '[M-W] Physical Education', secondLine: '[Th-S] Fine Arts' },
+      { subject: '[M-W] Physical Education + AI', secondLine: '[Th-S] Fine Arts + AI' },
+      { subject: '[M-W] Physical Education + AI', secondLine: '[Th-S] Fine Arts + AI' },
+      { subject: '[M-W] Physical Education + AI', secondLine: '[Th-S] Fine Arts + AI' },
+      { subject: '[M-W] Physical Education + AI', secondLine: '[Th-S] Fine Arts + AI' },
       12
     );
 
@@ -1122,14 +1114,6 @@ export function buildTimetablePdfDocument(version?: TimetableVersion | 'current'
       'Morning Assembly, School Prayer, Pledge, Thought for the Day & National Anthem (All Streams)',
       9.5,
       [248, 250, 252]
-    );
-
-    drawSpanningRow(
-      'Zero Lecture',
-      '8:20 AM – 8:30 AM',
-      'Class Meeting, Attendance & Morning Announcements (All Streams)',
-      9,
-      [241, 245, 249]
     );
 
     drawStreamRow(
@@ -1204,10 +1188,10 @@ export function buildTimetablePdfDocument(version?: TimetableVersion | 'current'
     drawStreamRow(
       'Sixth Lecture',
       '12:25 PM – 1:05 PM',
-      { subject: '[M-W] Physical Education', secondLine: '[Th-S] Fine Arts' },
-      { subject: '[M-W] Physical Education', secondLine: '[Th-S] Fine Arts' },
-      { subject: '[M-W] Physical Education', secondLine: '[Th-S] Fine Arts' },
-      { subject: '[M-W] Physical Education', secondLine: '[Th-S] Fine Arts' },
+      { subject: '[M-W] Physical Education + AI', secondLine: '[Th-S] Fine Arts + AI' },
+      { subject: '[M-W] Physical Education + AI', secondLine: '[Th-S] Fine Arts + AI' },
+      { subject: '[M-W] Physical Education + AI', secondLine: '[Th-S] Fine Arts + AI' },
+      { subject: '[M-W] Physical Education + AI', secondLine: '[Th-S] Fine Arts + AI' },
       12
     );
 

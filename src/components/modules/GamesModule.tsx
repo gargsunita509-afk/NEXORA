@@ -35,7 +35,9 @@ const DEBATE_TOPICS = [
 ];
 
 export const GamesModule: React.FC = () => {
-  const [activeGame, setActiveGame] = useState<'picker' | 'wheel' | 'quickfire' | 'memory' | 'topic'>('picker');
+  const [activeGame, setActiveGame] = useState<
+    'picker' | 'wheel' | 'quickfire' | 'memory' | 'topic' | 'snake' | 'space' | 'brick'
+  >('picker');
   const [students] = useState<Student[]>(() => storage.getStudents());
 
   // 1. RANDOM PICKER STATE
@@ -81,6 +83,253 @@ export const GamesModule: React.FC = () => {
 
   // 5. TOPIC PICKER STATE
   const [currentTopic, setCurrentTopic] = useState<string>(DEBATE_TOPICS[0]);
+
+  // --- SNAKE GAME STATE ---
+  const [snake, setSnake] = useState<{ x: number; y: number }[]>([
+    { x: 10, y: 10 },
+    { x: 10, y: 11 },
+    { x: 10, y: 12 },
+  ]);
+  const [snakeFood, setSnakeFood] = useState<{ x: number; y: number }>({ x: 5, y: 5 });
+  const [snakeDir, setSnakeDir] = useState<{ x: number; y: number }>({ x: 0, y: -1 });
+  const [snakeScore, setSnakeScore] = useState<number>(0);
+  const [snakeGameOver, setSnakeGameOver] = useState<boolean>(false);
+  const [snakePlaying, setSnakePlaying] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (activeGame !== 'snake' || !snakePlaying || snakeGameOver) return;
+    const interval = setInterval(() => {
+      setSnake((prev) => {
+        const head = { x: prev[0].x + snakeDir.x, y: prev[0].y + snakeDir.y };
+        if (head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 20) {
+          setSnakeGameOver(true);
+          setSnakePlaying(false);
+          audioFX.playError();
+          return prev;
+        }
+        if (prev.some((seg) => seg.x === head.x && seg.y === head.y)) {
+          setSnakeGameOver(true);
+          setSnakePlaying(false);
+          audioFX.playError();
+          return prev;
+        }
+        const newSnake = [head, ...prev];
+        if (head.x === snakeFood.x && head.y === snakeFood.y) {
+          audioFX.playSuccess();
+          setSnakeScore((s) => s + 10);
+          setSnakeFood({
+            x: Math.floor(Math.random() * 20),
+            y: Math.floor(Math.random() * 20),
+          });
+        } else {
+          newSnake.pop();
+        }
+        return newSnake;
+      });
+    }, 130);
+    return () => clearInterval(interval);
+  }, [activeGame, snakePlaying, snakeGameOver, snakeDir, snakeFood]);
+
+  const handleStartSnake = () => {
+    audioFX.playClick();
+    setSnake([
+      { x: 10, y: 10 },
+      { x: 10, y: 11 },
+      { x: 10, y: 12 },
+    ]);
+    setSnakeDir({ x: 0, y: -1 });
+    setSnakeFood({ x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 20) });
+    setSnakeScore(0);
+    setSnakeGameOver(false);
+    setSnakePlaying(true);
+  };
+
+  // --- SPACE DODGER STATE ---
+  const spaceCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [spacePlaying, setSpacePlaying] = useState<boolean>(false);
+  const [spaceScore, setSpaceScore] = useState<number>(0);
+  const [spaceGameOver, setSpaceGameOver] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (activeGame !== 'space' || !spacePlaying || spaceGameOver) return;
+    const canvas = spaceCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let shipX = canvas.width / 2 - 15;
+    const shipY = canvas.height - 40;
+    const obstacles: { x: number; y: number; speed: number; w: number; h: number }[] = [];
+    let frameId = 0;
+    let scoreCounter = 0;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a') shipX = Math.max(0, shipX - 25);
+      if (e.key === 'ArrowRight' || e.key === 'd') shipX = Math.min(canvas.width - 30, shipX + 25);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    const loop = () => {
+      if (!spacePlaying) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#f3efe6';
+      ctx.fillRect(shipX, shipY, 30, 20);
+
+      if (Math.random() < 0.04) {
+        obstacles.push({
+          x: Math.random() * (canvas.width - 25),
+          y: -20,
+          speed: 3 + Math.random() * 3,
+          w: 25,
+          h: 25,
+        });
+      }
+
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const obs = obstacles[i];
+        obs.y += obs.speed;
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+
+        if (
+          shipX < obs.x + obs.w &&
+          shipX + 30 > obs.x &&
+          shipY < obs.y + obs.h &&
+          shipY + 20 > obs.y
+        ) {
+          setSpaceGameOver(true);
+          setSpacePlaying(false);
+          audioFX.playError();
+          window.removeEventListener('keydown', handleKeyDown);
+          return;
+        }
+
+        if (obs.y > canvas.height) {
+          obstacles.splice(i, 1);
+          scoreCounter += 10;
+          setSpaceScore(scoreCounter);
+        }
+      }
+
+      frameId = requestAnimationFrame(loop);
+    };
+
+    frameId = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(frameId);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeGame, spacePlaying, spaceGameOver]);
+
+  // --- BRICK BREAKER STATE ---
+  const brickCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [brickPlaying, setBrickPlaying] = useState<boolean>(false);
+  const [brickGameOver, setBrickGameOver] = useState<boolean>(false);
+  const [brickWon, setBrickWon] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (activeGame !== 'brick' || !brickPlaying) return;
+    const canvas = brickCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let paddleX = canvas.width / 2 - 45;
+    let ballX = canvas.width / 2;
+    let ballY = canvas.height - 60;
+    let dx = 3;
+    let dy = -3;
+    let lives = 3;
+
+    const bricks: { x: number; y: number; status: number; w: number; h: number }[] = [];
+    for (let c = 0; c < 5; c++) {
+      for (let r = 0; r < 3; r++) {
+        bricks.push({ x: c * 72 + 15, y: r * 25 + 30, status: 1, w: 60, h: 18 });
+      }
+    }
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const rootX = e.clientX - rect.left;
+      paddleX = Math.max(0, Math.min(canvas.width - 90, rootX - 45));
+    };
+    canvas.addEventListener('mousemove', handleMouseMove);
+
+    let frameId = 0;
+    const loop = () => {
+      if (!brickPlaying) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      let activeBricks = 0;
+      for (const b of bricks) {
+        if (b.status === 1) {
+          activeBricks++;
+          ctx.fillStyle = '#c9a24d';
+          ctx.fillRect(b.x, b.y, b.w, b.h);
+
+          if (
+            ballX > b.x &&
+            ballX < b.x + b.w &&
+            ballY > b.y &&
+            ballY < b.y + b.h
+          ) {
+            dy = -dy;
+            b.status = 0;
+            audioFX.playTick();
+          }
+        }
+      }
+
+      if (activeBricks === 0) {
+        setBrickWon(true);
+        setBrickPlaying(false);
+        audioFX.playSuccess();
+        return;
+      }
+
+      ctx.fillStyle = '#789c80';
+      ctx.fillRect(paddleX, canvas.height - 25, 90, 12);
+
+      ctx.beginPath();
+      ctx.arc(ballX, ballY, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#f3efe6';
+      ctx.fill();
+      ctx.closePath();
+
+      ballX += dx;
+      ballY += dy;
+
+      if (ballX + dx > canvas.width - 8 || ballX + dx < 8) dx = -dx;
+      if (ballY + dx < 8) dy = -dy;
+      else if (ballY > canvas.height - 30) {
+        if (ballX > paddleX && ballX < paddleX + 90) {
+          dy = -dy;
+        } else {
+          lives--;
+          if (lives <= 0) {
+            setBrickGameOver(true);
+            setBrickPlaying(false);
+            audioFX.playError();
+            canvas.removeEventListener('mousemove', handleMouseMove);
+            return;
+          } else {
+            ballX = canvas.width / 2;
+            ballY = canvas.height - 60;
+            dy = -3;
+          }
+        }
+      }
+
+      frameId = requestAnimationFrame(loop);
+    };
+
+    frameId = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(frameId);
+      canvas.removeEventListener('mousemove', handleMouseMove);
+    };
+  }, [activeGame, brickPlaying]);
 
   useEffect(() => {
     if (activeGame !== 'wheel') return;
@@ -301,6 +550,9 @@ export const GamesModule: React.FC = () => {
             { id: 'quickfire', label: 'Quick-Fire Quiz' },
             { id: 'memory', label: 'Memory Match' },
             { id: 'topic', label: 'Topic Picker' },
+            { id: 'snake', label: '🐍 Snake Game' },
+            { id: 'space', label: '🚀 Space Dodger' },
+            { id: 'brick', label: '🧱 Brick Breaker' },
           ].map((act) => (
             <button
               key={act.id}
@@ -624,6 +876,118 @@ export const GamesModule: React.FC = () => {
           >
             GENERATE NEW TOPIC
           </button>
+        </div>
+      )}
+
+      {/* 6. SNAKE GAME */}
+      {activeGame === 'snake' && (
+        <div className="p-6 rounded-2xl jarvis-panel border border-[#789c80]/30 text-center max-w-xl mx-auto space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-hud font-bold text-sm text-[#e0be6f] uppercase">Classic Snake Arcade</h3>
+            <span className="font-mono-code text-xs text-[#c9a24d] font-bold">Score: {snakeScore}</span>
+          </div>
+          <div className="w-[300px] h-[300px] mx-auto bg-[#0b0d0e] border border-[#789c80]/40 relative grid grid-cols-20 grid-rows-20 rounded-xl overflow-hidden shadow-inner">
+            {Array.from({ length: 20 * 20 }).map((_, idx) => {
+              const x = idx % 20;
+              const y = Math.floor(idx / 20);
+              const isSnake = snake.some((s) => s.x === x && s.y === y);
+              const isFood = snakeFood.x === x && snakeFood.y === y;
+              return (
+                <div
+                  key={idx}
+                  className={`w-full h-full ${
+                    isSnake
+                      ? 'bg-[#c9a24d] rounded-sm'
+                      : isFood
+                      ? 'bg-emerald-400 rounded-full animate-pulse'
+                      : 'bg-transparent'
+                  }`}
+                />
+              );
+            })}
+          </div>
+          {snakeGameOver && <div className="text-red-400 font-hud text-xs font-bold">GAME OVER! Final Score: {snakeScore}</div>}
+          <div className="flex items-center justify-center gap-2">
+            {!snakePlaying ? (
+              <button
+                onClick={handleStartSnake}
+                className="px-6 py-2.5 rounded-xl bg-[#c9a24d] text-[#050507] font-hud text-xs font-bold cursor-pointer"
+              >
+                {snakeGameOver ? 'PLAY AGAIN' : 'START SNAKE'}
+              </button>
+            ) : (
+              <div className="text-xs font-mono-code text-[#789c80]">Use Arrow Keys on desktop or controls below</div>
+            )}
+          </div>
+          <div className="grid grid-cols-3 gap-2 max-w-[180px] mx-auto pt-2">
+            <div />
+            <button onClick={() => setSnakeDir({ x: 0, y: -1 })} className="p-2 bg-[#171a1c] border border-[#789c80]/30 text-white rounded-lg cursor-pointer">⬆️</button>
+            <div />
+            <button onClick={() => setSnakeDir({ x: -1, y: 0 })} className="p-2 bg-[#171a1c] border border-[#789c80]/30 text-white rounded-lg cursor-pointer">⬅️</button>
+            <button onClick={() => setSnakeDir({ x: 0, y: 1 })} className="p-2 bg-[#171a1c] border border-[#789c80]/30 text-white rounded-lg cursor-pointer">⬇️</button>
+            <button onClick={() => setSnakeDir({ x: 1, y: 0 })} className="p-2 bg-[#171a1c] border border-[#789c80]/30 text-white rounded-lg cursor-pointer">➡️</button>
+          </div>
+        </div>
+      )}
+
+      {/* 7. SPACE DODGER */}
+      {activeGame === 'space' && (
+        <div className="p-6 rounded-2xl jarvis-panel border border-[#789c80]/30 text-center max-w-xl mx-auto space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-hud font-bold text-sm text-[#e0be6f] uppercase">Space Dodger Arcade</h3>
+            <span className="font-mono-code text-xs text-[#c9a24d] font-bold">Score: {spaceScore}</span>
+          </div>
+          <div className="flex justify-center">
+            <canvas ref={spaceCanvasRef} width={320} height={320} className="bg-[#030812] border border-[#789c80]/40 rounded-xl shadow-inner" />
+          </div>
+          {spaceGameOver && <div className="text-red-400 font-hud text-xs font-bold">CRASHED! Score: {spaceScore}</div>}
+          <div className="flex items-center justify-center gap-3">
+            {!spacePlaying ? (
+              <button
+                onClick={() => {
+                  audioFX.playClick();
+                  setSpaceScore(0);
+                  setSpaceGameOver(false);
+                  setSpacePlaying(true);
+                }}
+                className="px-6 py-2.5 rounded-xl bg-[#c9a24d] text-[#050507] font-hud text-xs font-bold cursor-pointer"
+              >
+                {spaceGameOver ? 'PLAY AGAIN' : 'START SPACE DODGER'}
+              </button>
+            ) : (
+              <div className="text-xs font-mono-code text-[#789c80]">Use A/D or Arrow Keys to dodge asteroids</div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 8. BRICK BREAKER */}
+      {activeGame === 'brick' && (
+        <div className="p-6 rounded-2xl jarvis-panel border border-[#789c80]/30 text-center max-w-xl mx-auto space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-hud font-bold text-sm text-[#e0be6f] uppercase">Brick Breaker Arcade</h3>
+            <span className="font-mono-code text-xs text-[#c9a24d] font-bold">Status: Active</span>
+          </div>
+          <div className="flex justify-center">
+            <canvas ref={brickCanvasRef} width={380} height={280} className="bg-[#050507] border border-[#789c80]/40 rounded-xl shadow-inner" />
+          </div>
+          {brickGameOver && <div className="text-red-400 font-hud text-xs font-bold">GAME OVER!</div>}
+          {brickWon && <div className="text-emerald-400 font-hud text-xs font-bold">YOU WIN! ALL BRICKS CLEARED!</div>}
+          <div className="flex items-center justify-center gap-3">
+            {!brickPlaying && (
+              <button
+                onClick={() => {
+                  audioFX.playClick();
+                  setBrickGameOver(false);
+                  setBrickWon(false);
+                  setBrickPlaying(true);
+                }}
+                className="px-6 py-2.5 rounded-xl bg-[#c9a24d] text-[#050507] font-hud text-xs font-bold cursor-pointer"
+              >
+                {brickGameOver || brickWon ? 'PLAY AGAIN' : 'START BRICK BREAKER'}
+              </button>
+            )}
+          </div>
         </div>
       )}
     </div>

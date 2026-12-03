@@ -603,9 +603,7 @@ export const TimetableModule: React.FC = () => {
                       weekdayVariationNote = 'Mon–Wed: Physics • Thu–Sat: Chemistry';
                     } else if (period.periodNumber === 6) {
                       weekdayVariationNote =
-                        timetableVersion === 'winter'
-                          ? 'Mon–Wed: Physical Education • Thu–Sat: Fine Arts (Individual AI option supported)'
-                          : 'Mon–Wed: Physical Education • Thu–Sat: Fine Arts';
+                        'Mon–Wed: Physical Education + AI • Thu–Sat: Fine Arts + AI';
                     }
 
                     return (

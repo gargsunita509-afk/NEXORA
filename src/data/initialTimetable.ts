@@ -125,22 +125,6 @@ export function createWinterDaySchedule(day: DayOfWeek): Period[] {
       },
     },
 
-    // ZERO LECTURE — 8:20 AM to 8:30 AM
-    {
-      id: `${day}-p0`,
-      periodNumber: 0,
-      title: 'Zero Lecture',
-      startTime: '08:20',
-      endTime: '08:30',
-      notes: 'Class meeting, attendance & morning announcements',
-      allocations: {
-        PCM: { subject: 'Class Meeting & Announcements' },
-        PCB: { subject: 'Class Meeting & Announcements' },
-        HUMANITIES: { subject: 'Class Meeting & Announcements' },
-        COMMERCE: { subject: 'Class Meeting & Announcements' },
-      },
-    },
-
     // MORNING PRAYER — 8:30 AM to 9:00 AM
     {
       id: `${day}-prayer`,
@@ -270,19 +254,19 @@ export function createWinterDaySchedule(day: DayOfWeek): Period[] {
     },
 
     // 6th LECTURE — 12:55 PM to 1:35 PM
-    // Mon–Wed: Physical Education; Thu–Sat: Fine Arts (students opting for AI attend per individual subject choice)
+    // Mon–Wed: Physical Education + AI; Thu–Sat: Fine Arts + AI (AI included on all 6 days)
     {
       id: `${day}-p6`,
       periodNumber: 6,
       title: 'Sixth Lecture',
       startTime: '12:55',
       endTime: '13:35',
-      notes: 'Individual elective choice supported (including Artificial Intelligence)',
+      notes: 'Mon–Wed: Physical Education + AI • Thu–Sat: Fine Arts + AI',
       allocations: {
-        PCM: isFirstHalfOfWeek ? { subject: 'Physical Education' } : { subject: 'Fine Arts' },
-        PCB: isFirstHalfOfWeek ? { subject: 'Physical Education' } : { subject: 'Fine Arts' },
-        COMMERCE: isFirstHalfOfWeek ? { subject: 'Physical Education' } : { subject: 'Fine Arts' },
-        HUMANITIES: isFirstHalfOfWeek ? { subject: 'Physical Education' } : { subject: 'Fine Arts' },
+        PCM: isFirstHalfOfWeek ? { subject: 'Physical Education + AI' } : { subject: 'Fine Arts + AI' },
+        PCB: isFirstHalfOfWeek ? { subject: 'Physical Education + AI' } : { subject: 'Fine Arts + AI' },
+        COMMERCE: isFirstHalfOfWeek ? { subject: 'Physical Education + AI' } : { subject: 'Fine Arts + AI' },
+        HUMANITIES: isFirstHalfOfWeek ? { subject: 'Physical Education + AI' } : { subject: 'Fine Arts + AI' },
       },
     },
 
@@ -351,22 +335,6 @@ export function createSummerDaySchedule(day: DayOfWeek): Period[] {
         PCB: { subject: 'Morning Prayer', teacher: 'School Assembly' },
         HUMANITIES: { subject: 'Morning Prayer', teacher: 'School Assembly' },
         COMMERCE: { subject: 'Morning Prayer', teacher: 'School Assembly' },
-      },
-    },
-
-    // ZERO LECTURE — 8:20 AM to 8:30 AM
-    {
-      id: `${day}-p0`,
-      periodNumber: 0,
-      title: 'Zero Lecture',
-      startTime: '08:20',
-      endTime: '08:30',
-      notes: 'Class meeting, attendance & morning announcements',
-      allocations: {
-        PCM: { subject: 'Class Meeting & Announcements' },
-        PCB: { subject: 'Class Meeting & Announcements' },
-        HUMANITIES: { subject: 'Class Meeting & Announcements' },
-        COMMERCE: { subject: 'Class Meeting & Announcements' },
       },
     },
 
@@ -480,17 +448,19 @@ export function createSummerDaySchedule(day: DayOfWeek): Period[] {
     },
 
     // 6th LECTURE — 12:25 PM to 1:05 PM
+    // Mon–Wed: Physical Education + AI; Thu–Sat: Fine Arts + AI (AI included on all 6 days)
     {
       id: `${day}-p6`,
       periodNumber: 6,
       title: 'Sixth Lecture',
       startTime: '12:25',
       endTime: '13:05',
+      notes: 'Mon–Wed: Physical Education + AI • Thu–Sat: Fine Arts + AI',
       allocations: {
-        PCM: isFirstHalfOfWeek ? { subject: 'Physical Education' } : { subject: 'Fine Arts' },
-        PCB: isFirstHalfOfWeek ? { subject: 'Physical Education' } : { subject: 'Fine Arts' },
-        COMMERCE: isFirstHalfOfWeek ? { subject: 'Physical Education' } : { subject: 'Fine Arts' },
-        HUMANITIES: isFirstHalfOfWeek ? { subject: 'Physical Education' } : { subject: 'Fine Arts' },
+        PCM: isFirstHalfOfWeek ? { subject: 'Physical Education + AI' } : { subject: 'Fine Arts + AI' },
+        PCB: isFirstHalfOfWeek ? { subject: 'Physical Education + AI' } : { subject: 'Fine Arts + AI' },
+        COMMERCE: isFirstHalfOfWeek ? { subject: 'Physical Education + AI' } : { subject: 'Fine Arts + AI' },
+        HUMANITIES: isFirstHalfOfWeek ? { subject: 'Physical Education + AI' } : { subject: 'Fine Arts + AI' },
       },
     },
 
