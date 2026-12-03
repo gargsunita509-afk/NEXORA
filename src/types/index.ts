@@ -468,4 +468,5 @@ export type NavModule =
   | 'gemini'
   | 'intro'
   | 'calculator'
+  | 'ptm'
   | 'diagnostics';

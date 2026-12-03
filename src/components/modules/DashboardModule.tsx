@@ -16,6 +16,7 @@ import {
   Sparkles,
   ShieldCheck,
   Lock,
+  CalendarCheck2,
 } from 'lucide-react';
 import { NavModule, StaffUser } from '../../types';
 import { storage } from '../../services/storage';
@@ -31,6 +32,7 @@ import { audioFX } from '../../services/audio';
 import { QuickNotesFAB } from '../QuickNotesFAB';
 import { useDeviceMode } from '../../hooks/useDeviceMode';
 import { OrbitalCommandCenter } from '../dashboard/OrbitalCommandCenter';
+import { ptmService } from '../../services/ptmService';
 
 interface DashboardModuleProps {
   onNavigate: (module: NavModule) => void;
@@ -134,6 +136,16 @@ export const ALL_MODULE_CARDS: {
   },
 ];
 
+export const PTM_MODULE_CARD: (typeof ALL_MODULE_CARDS)[number] = {
+  id: 'ptm',
+  title: 'PTM',
+  subtitle: 'Saturday Parent-Teacher Meeting presentation, agenda & editable parent briefing',
+  badge: 'Saturday PTM',
+  icon: CalendarCheck2,
+  gradient: 'from-[#171d18]/90 via-[#111315]/90 to-[#0b0d0e]/95',
+  accent: 'border-[#c9a24d]/40 group-hover:border-[#e0be6f]',
+};
+
 export const DashboardModule: React.FC<DashboardModuleProps> = ({
   onNavigate,
   staffUser,
@@ -147,6 +159,13 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
     const now = new Date();
     return now.getHours() * 60 + now.getMinutes();
   });
+  const [ptmEnabled, setPtmEnabled] = useState<boolean>(() => ptmService.isEnabled());
+
+  useEffect(() => {
+    return ptmService.subscribe(() => {
+      setPtmEnabled(ptmService.isEnabled());
+    });
+  }, []);
 
   const isStaffAuthorized = Boolean(
     staffUser &&
@@ -218,7 +237,9 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
     );
   }
 
-  const MODULE_CARDS = ALL_MODULE_CARDS;
+  const MODULE_CARDS = ptmEnabled
+    ? [...ALL_MODULE_CARDS, PTM_MODULE_CARD]
+    : ALL_MODULE_CARDS;
 
   return (
     <div className="space-y-6 w-full max-w-full min-w-0">

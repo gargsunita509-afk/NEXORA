@@ -9,9 +9,11 @@ import {
   Timer,
   Users,
   Youtube,
+  CalendarCheck2,
 } from 'lucide-react';
 import { NavModule, StaffUser } from '../../types';
 import { audioFX } from '../../services/audio';
+import { ptmService } from '../../services/ptmService';
 import { CentralInfoCore } from './CentralInfoCore';
 import { TopHudControlStrip } from './TopHudControlStrip';
 
@@ -34,7 +36,7 @@ interface OrbitalNodeConfig {
   angleDeg: number;
 }
 
-const ORBITAL_NODES: OrbitalNodeConfig[] = [
+const BASE_ORBITAL_NODES: OrbitalNodeConfig[] = [
   { id: 'timetable', label: 'Class Timetable', icon: CalendarDays, angleDeg: -90 },
   { id: 'notes', label: 'Digital Sketchboard', icon: PenTool, angleDeg: -50 },
   { id: 'calculator', label: 'Scientific Calculator', icon: Calculator, angleDeg: -10 },
@@ -45,6 +47,12 @@ const ORBITAL_NODES: OrbitalNodeConfig[] = [
   { id: 'intro', label: 'Class Showcase', icon: Users, angleDeg: 190 },
   { id: 'youtube', label: 'YouTube Gateway', icon: Youtube, angleDeg: 230 },
 ];
+
+const PTM_ORBITAL_NODE: Omit<OrbitalNodeConfig, 'angleDeg'> = {
+  id: 'ptm',
+  label: 'PTM',
+  icon: CalendarCheck2,
+};
 
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
@@ -76,14 +84,26 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
   });
 
   const [selectedNodeId, setSelectedNodeId] = useState<NavModule | null>(null);
+  const [ptmEnabled, setPtmEnabled] = useState<boolean>(() => ptmService.isEnabled());
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
+    const unsubPtm = ptmService.subscribe(() => {
+      setPtmEnabled(ptmService.isEnabled());
+    });
     return () => {
+      unsubPtm();
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
     };
   }, []);
+
+  const ORBITAL_NODES: OrbitalNodeConfig[] = ptmEnabled
+    ? [...BASE_ORBITAL_NODES, { ...PTM_ORBITAL_NODE, angleDeg: 0 }].map((node, idx, arr) => ({
+        ...node,
+        angleDeg: -90 + (360 / arr.length) * idx,
+      }))
+    : BASE_ORBITAL_NODES;
 
   // Use ResizeObserver + window resize so dimensions accurately track measured stage space
   useEffect(() => {
@@ -355,6 +375,7 @@ export const OrbitalCommandCenter: React.FC<OrbitalCommandCenterProps> = ({
           return (
             <div
               key={node.id}
+              data-testid={`orbital-node-${node.id}`}
               style={nodeStyle}
               onClick={() => handleNodeClick(node.id)}
               className="flex flex-col items-center justify-center cursor-pointer group z-20"

@@ -13,6 +13,7 @@ import { OfflineWarningModal } from './components/OfflineWarningModal';
 import { UniversalBackButton } from './components/UniversalBackButton';
 import { StaffAuthModal } from './components/StaffAuthModal';
 import { BackgroundStudioModal } from './components/BackgroundStudioModal';
+import { PTMManagementModal } from './components/PTMManagementModal';
 import { syncService } from './services/syncService';
 import { staffContentService } from './services/staffContentService';
 import { backgroundService, BackgroundConfig } from './services/backgroundService';
@@ -35,6 +36,7 @@ import { GamesModule } from './components/modules/GamesModule';
 import { GeminiModule } from './components/modules/GeminiModule';
 import { ClassIntroModule } from './components/modules/ClassIntroModule';
 import { CalculatorModule } from './components/modules/CalculatorModule';
+import { PTMModule } from './components/modules/PTMModule';
 import { FullScreenModuleHeader } from './components/dashboard/FullScreenModuleHeader';
 import { useDeviceMode } from './hooks/useDeviceMode';
 
@@ -51,6 +53,7 @@ const MODULE_TITLES: Record<string, string> = {
   intro: 'Class Showcase',
   diary: 'Class Diary',
   quick_notes: 'Staff Quick Notes',
+  ptm: 'PTM — Parent-Teacher Meeting',
 };
 
 const POSITION_MAP: Record<BackgroundConfig['position'], string> = {
@@ -96,6 +99,7 @@ export default function App() {
   const [isPresentationMode, setIsPresentationMode] = useState(false);
   const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
+  const [isPTMManagementOpen, setIsPTMManagementOpen] = useState(false);
   const [offlineBlockedFeature, setOfflineBlockedFeature] = useState<string | null>(null);
 
   useEffect(() => {
@@ -253,6 +257,8 @@ export default function App() {
         );
       case 'calculator':
         return <CalculatorModule />;
+      case 'ptm':
+        return <PTMModule onBackToHub={() => handleSelectModule('dashboard')} />;
       default:
         return (
           <DashboardModule
@@ -361,6 +367,7 @@ export default function App() {
             onOpenStaffPortal={() => setIsStaffPortalOpen(true)}
             drawerOnly={isOrbitalActive}
             onOpenBackgroundStudio={() => setIsBackgroundStudioOpen(true)}
+            onOpenPTMManagement={() => setIsPTMManagementOpen(true)}
           />
         </div>
 
@@ -415,6 +422,18 @@ export default function App() {
         <DiagnosticsModal
           isOpen={isDiagnosticsOpen}
           onClose={() => setIsDiagnosticsOpen(false)}
+          onOpenPTMManagement={() => setIsPTMManagementOpen(true)}
+        />
+
+        <PTMManagementModal
+          isOpen={isPTMManagementOpen}
+          onClose={() => setIsPTMManagementOpen(false)}
+          onOpenPTMPage={() => handleSelectModule('ptm')}
+          onPTMRemovedOrHidden={() => {
+            if (activeModule === 'ptm') {
+              setActiveModule('dashboard');
+            }
+          }}
         />
 
         <BackgroundStudioModal

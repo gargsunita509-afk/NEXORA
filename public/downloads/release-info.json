@@ -5,10 +5,10 @@
   "minSupportedVersion": "1.0.0",
   "apkUrl": "/downloads/nexora-release.apk",
   "versionedApkUrl": "/downloads/nexora-v1.8.4.apk",
-  "apkSize": "3630K",
-  "sha256": "1d483bea44b8ba5320458df7da1edd29d55b5c17446b3f928cd4e97ee750ee5e",
+  "apkSize": "3640K",
+  "sha256": "6329ea3d1cd72454800fcb81bc283fbcd049c3c7526bb98e65273cd7f40cf846",
   "packageName": "com.theabhinavschool.nexora",
   "appName": "NEXORA",
-  "releaseNotes": "NEXORA v1.8.4: Device-local Theme & Background Storage, 2-Click Orbital Core, and Reliable Question Paper Generation.",
+  "releaseNotes": "NEXORA v1.8.4: Repaired PTM Interactive Smart Board Presentation, Official Schedule, and Owner-Only PTM Management Settings.",
   "platform": "android"
 }

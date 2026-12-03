@@ -4138,6 +4138,93 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
     }
   );
 
+  // 63. SCHOOL LEADERSHIP & TEMPORARY PTM MODULE LIFECYCLE
+  await test(
+    63,
+    'School Leadership Roster & Temporary PTM Enable/Disable/Delete Lifecycle',
+    'PTM & Hub',
+    async () => {
+      const { SCHOOL_NAME, SCHOOL_LEADERSHIP, ptmService } = await import('../services/ptmService');
+
+      if (SCHOOL_NAME !== 'THE ABHINAV SCHOOL') {
+        throw new Error(`Unexpected school name: ${SCHOOL_NAME}`);
+      }
+      const expectedLeadership = [
+        ['Chairman', 'Shri Vijendra Prasad'],
+        ['Principal', 'Mrs. Anju Kwatra'],
+        ['Class In-Charge', 'Diksha Mam'],
+      ];
+      if (SCHOOL_LEADERSHIP.length !== 3) {
+        throw new Error(`Expected 3 leadership members, got ${SCHOOL_LEADERSHIP.length}`);
+      }
+      for (let i = 0; i < expectedLeadership.length; i++) {
+        if (
+          SCHOOL_LEADERSHIP[i].designation !== expectedLeadership[i][0] ||
+          SCHOOL_LEADERSHIP[i].name !== expectedLeadership[i][1]
+        ) {
+          throw new Error(`Leadership mismatch at index ${i}`);
+        }
+      }
+
+      const prevEnabled = ptmService.isEnabled();
+      const hadCustom = ptmService.hasSavedCustomContent();
+      const prevContent = ptmService.getContent();
+
+      try {
+        // 1. Default PTM content has all 8 required sections, official date/time, and no venue field
+        const def = ptmService.getContent();
+        if (def.sections.length !== 8) {
+          throw new Error(`Expected 8 PTM sections, got ${def.sections.length}`);
+        }
+        if (def.meetingDate !== '05 December 2026' || def.meetingTime !== '09:00 PM to 12:30 PM') {
+          throw new Error(`Unexpected default PTM schedule: ${def.meetingDate} / ${def.meetingTime}`);
+        }
+        if ('venue' in (def as unknown as Record<string, unknown>)) {
+          throw new Error('Venue field must be completely removed from PTMContent');
+        }
+
+        // 2. Editing & saving content persists across disable/re-enable
+        ptmService.setEnabled(true);
+        const edited = {
+          ...def,
+          meetingDate: 'Saturday Test Date',
+          announcement: 'Parents are requested to arrive 10 minutes early.',
+        };
+        ptmService.saveContent(edited);
+        ptmService.setEnabled(false);
+        if (ptmService.isEnabled()) {
+          throw new Error('Expected PTM to be disabled after setEnabled(false)');
+        }
+        const preservedAfterDisable = ptmService.getContent();
+        if (
+          preservedAfterDisable.meetingDate !== 'Saturday Test Date' ||
+          preservedAfterDisable.announcement !== 'Parents are requested to arrive 10 minutes early.'
+        ) {
+          throw new Error('Disabling PTM must preserve saved PTM content');
+        }
+
+        // 3. Re-enable restores visibility with saved edits intact
+        ptmService.setEnabled(true);
+        if (!ptmService.isEnabled()) {
+          throw new Error('Expected PTM to re-enable cleanly');
+        }
+
+        // 4. Permanent delete clears custom content and disables PTM
+        ptmService.permanentlyDeleteAll();
+        if (ptmService.isEnabled() || ptmService.hasSavedCustomContent()) {
+          throw new Error('permanentlyDeleteAll must clear saved content and disable PTM');
+        }
+      } finally {
+        if (hadCustom) {
+          ptmService.saveContent(prevContent);
+        } else {
+          ptmService.permanentlyDeleteAll();
+        }
+        ptmService.setEnabled(prevEnabled);
+      }
+    }
+  );
+
   return results;
 }
 

@@ -15,9 +15,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Palette,
+  CalendarCheck2,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { NavModule, StaffUser } from '../types';
 import { audioFX } from '../services/audio';
+import { ptmService } from '../services/ptmService';
 
 interface NavigationProps {
   activeModule: NavModule;
@@ -30,6 +33,7 @@ interface NavigationProps {
   onOpenStaffPortal?: () => void;
   drawerOnly?: boolean;
   onOpenBackgroundStudio?: () => void;
+  onOpenPTMManagement?: () => void;
 }
 
 interface NavItem {
@@ -115,6 +119,14 @@ export const NAV_ITEMS: NavItem[] = [
   },
 ];
 
+const PTM_NAV_ITEM: NavItem = {
+  id: 'ptm',
+  label: 'PTM',
+  badge: 'Saturday',
+  icon: CalendarCheck2,
+  description: 'Parent-Teacher Meeting & presentation',
+};
+
 export const Navigation: React.FC<NavigationProps> = ({
   activeModule,
   onSelectModule,
@@ -125,13 +137,28 @@ export const Navigation: React.FC<NavigationProps> = ({
   staffUser,
   drawerOnly = false,
   onOpenBackgroundStudio,
+  onOpenPTMManagement,
 }) => {
+  const [ptmEnabled, setPtmEnabled] = React.useState<boolean>(() => ptmService.isEnabled());
+
+  React.useEffect(() => {
+    return ptmService.subscribe(() => {
+      setPtmEnabled(ptmService.isEnabled());
+    });
+  }, []);
+
   const isStaffAuthorized = Boolean(
     staffUser &&
       (staffUser.role === 'teacher_in_charge' || staffUser.role === 'developer')
   );
 
-  const visibleNavItems = NAV_ITEMS;
+  const visibleNavItems = ptmEnabled
+    ? [
+        ...NAV_ITEMS.slice(0, NAV_ITEMS.length - 1),
+        PTM_NAV_ITEM,
+        NAV_ITEMS[NAV_ITEMS.length - 1],
+      ]
+    : NAV_ITEMS;
 
   const handleNavClick = (mod: NavModule) => {
     audioFX.playClick();
@@ -280,6 +307,28 @@ export const Navigation: React.FC<NavigationProps> = ({
                     Colours, presets, contrast &amp; wallpaper
                   </p>
                 </div>
+              )}
+            </button>
+          )}
+
+          {/* Discreet Site-Owner Entry for PTM Management Settings */}
+          {onOpenPTMManagement && (!isCollapsed || isMobileOpen || drawerOnly) && (
+            <button
+              type="button"
+              onClick={() => {
+                audioFX.playClick();
+                onOpenPTMManagement();
+                onCloseMobile();
+              }}
+              data-testid="nav-ptm-settings-entry"
+              className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition cursor-pointer text-[#9c968a]/85 hover:text-[#e0be6f] bg-transparent hover:bg-[#171a1c]/60 border border-transparent hover:border-[#789c80]/25 mt-1.5 text-[11px] font-mono-code"
+            >
+              <span className="flex items-center gap-2 truncate">
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0 opacity-75" />
+                <span className="truncate">PTM Settings</span>
+              </span>
+              {!ptmEnabled && (
+                <span className="text-[9.5px] opacity-75 shrink-0">Hidden</span>
               )}
             </button>
           )}

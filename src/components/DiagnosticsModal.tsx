@@ -11,6 +11,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Sparkles,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { runAllVerificationTests, TestResult } from '../utils/tests';
 import { audioFX } from '../services/audio';
@@ -19,9 +20,14 @@ import { useAppUpdate } from '../hooks/useAppUpdate';
 interface DiagnosticsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onOpenPTMManagement?: () => void;
 }
 
-export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onClose }) => {
+export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({
+  isOpen,
+  onClose,
+  onOpenPTMManagement,
+}) => {
   const [activeTab, setActiveTab] = useState<'tests' | 'apk'>('tests');
   const [isRunning, setIsRunning] = useState(false);
   const [results, setResults] = useState<TestResult[]>([]);
@@ -466,10 +472,27 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
         )}
 
         {/* Footer */}
-        <div className="mt-4 pt-3 border-t border-[#2c3339] flex items-center justify-between shrink-0">
-          <span className="text-[11px] font-mono-code text-[#9c968a]">
-            NEXORA Verification &amp; Release Monitor • The Abhinav School
-          </span>
+        <div className="mt-4 pt-3 border-t border-[#2c3339] flex items-center justify-between gap-2 flex-wrap shrink-0">
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="text-[11px] font-mono-code text-[#9c968a]">
+              NEXORA Verification &amp; Release Monitor • The Abhinav School
+            </span>
+            {onOpenPTMManagement && (
+              <button
+                type="button"
+                onClick={() => {
+                  audioFX.playClick();
+                  onClose();
+                  onOpenPTMManagement();
+                }}
+                data-testid="diagnostics-ptm-settings-btn"
+                className="px-2.5 py-1 rounded-lg bg-[#171a1c] border border-[#2c3339] hover:border-[#c9a24d]/50 text-[#9c968a] hover:text-[#e0be6f] text-[11px] font-mono-code flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <SlidersHorizontal className="w-3 h-3" />
+                <span>PTM Settings</span>
+              </button>
+            )}
+          </div>
           <button
             onClick={() => {
               audioFX.playClick();
