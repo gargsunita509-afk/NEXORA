@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   CalendarDays,
@@ -13,9 +14,8 @@ import {
   CheckCircle2,
   Maximize2,
   Minimize2,
+  ChevronLeft,
   ChevronRight,
-  ChevronDown,
-  LayoutGrid,
 } from 'lucide-react';
 import {
   ptmService,
@@ -40,6 +40,20 @@ export const PTMModule: React.FC<PTMModuleProps> = ({ onBackToHub }) => {
     typeof document !== 'undefined' ? Boolean(document.fullscreenElement) : false
   );
 
+  const popupCloseBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  const activeSectionList = isEditing ? draft.sections : content.sections;
+  const activePopupId = isPresentationView
+    ? activePresSectionId
+    : !isEditing
+    ? activeNormalSectionId
+    : null;
+  const activePopupIndex = activePopupId
+    ? activeSectionList.findIndex((s) => s.id === activePopupId)
+    : -1;
+  const activePopupSection = activePopupIndex >= 0 ? activeSectionList[activePopupIndex] : null;
+  const isPopupOpen = Boolean(activePopupSection);
+
   useEffect(() => {
     const unsub = ptmService.subscribe(() => {
       const latest = ptmService.getContent();
@@ -55,12 +69,43 @@ export const PTMModule: React.FC<PTMModuleProps> = ({ onBackToHub }) => {
     };
   }, []);
 
-  // ESC exits presentation mode smoothly
+  // Lock background page scroll while topic popup is open
   useEffect(() => {
-    if (!isPresentationView) return;
+    if (!isPopupOpen || typeof document === 'undefined') return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      popupCloseBtnRef.current?.focus({ preventScroll: true });
+    }, 10);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  }, [isPopupOpen]);
+
+  // Capture-phase ESC handler: close popup first without exiting Presentation Mode;
+  // exit Presentation Mode only when no topic popup is open.
+  useEffect(() => {
+    if (!isPopupOpen && !isPresentationView) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        audioFX.playClick();
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      audioFX.playClick();
+      if (isPopupOpen) {
+        if (isPresentationView) {
+          setActivePresSectionId(null);
+        } else {
+          setActiveNormalSectionId(null);
+        }
+        return;
+      }
+      if (isPresentationView) {
         setIsPresentationView(false);
         setActivePresSectionId(null);
         if (document.fullscreenElement) {
@@ -68,9 +113,9 @@ export const PTMModule: React.FC<PTMModuleProps> = ({ onBackToHub }) => {
         }
       }
     };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [isPresentationView]);
+    window.addEventListener('keydown', handleKey, true);
+    return () => window.removeEventListener('keydown', handleKey, true);
+  }, [isPopupOpen, isPresentationView]);
 
   const showToast = (msg: string) => {
     setStatusToast(msg);
@@ -81,6 +126,7 @@ export const PTMModule: React.FC<PTMModuleProps> = ({ onBackToHub }) => {
 
   const handleOpenEdit = () => {
     audioFX.playClick();
+    setActiveNormalSectionId(null);
     setDraft(ptmService.getContent());
     setIsEditing(true);
   };
@@ -115,6 +161,7 @@ export const PTMModule: React.FC<PTMModuleProps> = ({ onBackToHub }) => {
       setContent(saved);
       setIsEditing(false);
     }
+    setActiveNormalSectionId(null);
     setActivePresSectionId(null);
     setIsPresentationView(true);
   };
@@ -137,14 +184,36 @@ export const PTMModule: React.FC<PTMModuleProps> = ({ onBackToHub }) => {
     }
   };
 
-  const handleTogglePresSection = (sectionId: string) => {
+  const handleOpenPresTopic = (sectionId: string) => {
     audioFX.playClick();
-    setActivePresSectionId((prev) => (prev === sectionId ? null : sectionId));
+    setActivePresSectionId(sectionId);
   };
 
-  const handleToggleNormalSection = (sectionId: string) => {
+  const handleOpenNormalTopic = (sectionId: string) => {
     audioFX.playClick();
-    setActiveNormalSectionId((prev) => (prev === sectionId ? null : sectionId));
+    setActiveNormalSectionId(sectionId);
+  };
+
+  const handleClosePopup = () => {
+    audioFX.playClick();
+    if (isPresentationView) {
+      setActivePresSectionId(null);
+    } else {
+      setActiveNormalSectionId(null);
+    }
+  };
+
+  const handleStepPopupTopic = (delta: -1 | 1) => {
+    if (activePopupIndex < 0) return;
+    const nextIdx = activePopupIndex + delta;
+    if (nextIdx < 0 || nextIdx >= activeSectionList.length) return;
+    audioFX.playClick();
+    const nextId = activeSectionList[nextIdx].id;
+    if (isPresentationView) {
+      setActivePresSectionId(nextId);
+    } else {
+      setActiveNormalSectionId(nextId);
+    }
   };
 
   const updateDraftSection = (index: number, field: 'title' | 'content', value: string) => {
@@ -156,6 +225,185 @@ export const PTMModule: React.FC<PTMModuleProps> = ({ onBackToHub }) => {
     }));
   };
 
+  const renderTopicPopupModal = () => {
+    if (!activePopupSection) return null;
+    const hasPrev = activePopupIndex > 0;
+    const hasNext = activePopupIndex >= 0 && activePopupIndex < activeSectionList.length - 1;
+
+    const modalMarkup = (
+      <div
+        data-testid="ptm-topic-popup-backdrop"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            handleClosePopup();
+          }
+        }}
+        className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+      >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ptm-popup-title"
+          data-testid="ptm-topic-popup-dialog"
+          onClick={(e) => e.stopPropagation()}
+          className="relative w-full max-w-[calc(100vw-1.5rem)] sm:max-w-2xl lg:max-w-3xl max-h-[86dvh] flex flex-col rounded-2xl border shadow-[0_24px_80px_rgba(0,0,0,0.88)] overflow-hidden animate-in zoom-in-95 fade-in duration-150"
+          style={{
+            background:
+              'linear-gradient(160deg, color-mix(in srgb, var(--nexora-surface, #111315) 97%, #050507) 0%, color-mix(in srgb, var(--nexora-surface-deep, #0b0d0f) 98%, #050507) 100%)',
+            borderColor: 'var(--nexora-accent, #c9a24d)',
+            color: 'var(--nexora-text-primary, #f3efe6)',
+          }}
+        >
+          {/* Top Gold/Green Accent Bar */}
+          <div
+            className="h-1 w-full shrink-0"
+            style={{
+              background:
+                'linear-gradient(90deg, var(--nexora-main, #1f4f39) 0%, var(--nexora-accent, #c9a24d) 50%, var(--nexora-secondary, #789c80) 100%)',
+            }}
+          />
+
+          {/* Modal Header: Topic Number, Heading, Back & Close (X) */}
+          <div
+            className="shrink-0 flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 border-b"
+            style={{ borderColor: 'var(--nexora-border)' }}
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center font-mono-code text-sm sm:text-base font-extrabold shrink-0"
+                style={{
+                  backgroundColor: 'var(--nexora-main-deep)',
+                  borderColor: 'var(--nexora-border-strong)',
+                  color: 'var(--nexora-accent)',
+                }}
+              >
+                {activePopupSection.number}
+              </span>
+              <div className="min-w-0">
+                <span
+                  className="block font-mono-code text-[10px] sm:text-[11px] uppercase tracking-wider"
+                  style={{ color: 'var(--nexora-secondary-light)' }}
+                >
+                  Topic {activePopupSection.number} of {activeSectionList.length}
+                </span>
+                <h2
+                  id="ptm-popup-title"
+                  data-testid="ptm-popup-heading"
+                  className="font-hud font-extrabold text-base sm:text-xl lg:text-2xl leading-snug tracking-wide break-words"
+                  style={{ color: 'var(--nexora-accent)' }}
+                >
+                  {activePopupSection.title}
+                </h2>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleClosePopup}
+                data-testid="ptm-popup-back-btn"
+                className="min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-hud font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer hover:brightness-110 transition"
+                style={{
+                  backgroundColor: 'var(--nexora-surface-elevated)',
+                  borderColor: 'var(--nexora-border-strong)',
+                  color: 'var(--nexora-text-primary)',
+                }}
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" style={{ color: 'var(--nexora-accent)' }} />
+                <span>Back</span>
+              </button>
+
+              <button
+                ref={popupCloseBtnRef}
+                type="button"
+                onClick={handleClosePopup}
+                data-testid="ptm-popup-close-btn"
+                aria-label="Close topic popup"
+                title="Close (Esc)"
+                className="min-w-[40px] min-h-[40px] p-2 rounded-xl border flex items-center justify-center cursor-pointer hover:brightness-110 transition"
+                style={{
+                  backgroundColor: 'var(--nexora-surface-elevated)',
+                  borderColor: 'var(--nexora-border)',
+                  color: 'var(--nexora-text-secondary)',
+                }}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Scrollable Body (No flexbox centering so long content never clips at top) */}
+          <div
+            data-testid="ptm-popup-body-scroll"
+            className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7 sm:py-6"
+          >
+            <p
+              data-testid="ptm-popup-body"
+              className="font-sans text-base sm:text-lg lg:text-xl leading-relaxed whitespace-pre-line break-words"
+              style={{ color: 'var(--nexora-text-primary)' }}
+            >
+              {activePopupSection.content}
+            </p>
+          </div>
+
+          {/* Footer: Quick Prev / Next Topic Switching + School Sign-off */}
+          <div
+            className="shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6 border-t"
+            style={{
+              backgroundColor: 'color-mix(in srgb, var(--nexora-surface-deep) 85%, transparent)',
+              borderColor: 'var(--nexora-border)',
+            }}
+          >
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={!hasPrev}
+                onClick={() => handleStepPopupTopic(-1)}
+                data-testid="ptm-popup-prev-btn"
+                className="min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-hud font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed hover:brightness-110 transition"
+                style={{
+                  backgroundColor: 'var(--nexora-surface-elevated)',
+                  borderColor: 'var(--nexora-border)',
+                  color: 'var(--nexora-text-primary)',
+                }}
+              >
+                <ChevronLeft className="w-4 h-4" style={{ color: 'var(--nexora-accent)' }} />
+                <span>Previous</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={!hasNext}
+                onClick={() => handleStepPopupTopic(1)}
+                data-testid="ptm-popup-next-btn"
+                className="min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-hud font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed hover:brightness-110 transition"
+                style={{
+                  backgroundColor: 'var(--nexora-surface-elevated)',
+                  borderColor: 'var(--nexora-border)',
+                  color: 'var(--nexora-text-primary)',
+                }}
+              >
+                <span>Next</span>
+                <ChevronRight className="w-4 h-4" style={{ color: 'var(--nexora-accent)' }} />
+              </button>
+            </div>
+
+            <span
+              className="text-[11px] font-mono-code hidden sm:inline"
+              style={{ color: 'var(--nexora-text-muted)' }}
+            >
+              {content.schoolName} • {content.title}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+
+    return typeof document !== 'undefined'
+      ? createPortal(modalMarkup, document.body)
+      : modalMarkup;
+  };
+
   // =========================================================================
   // PRESENTATION MODE — ONE-SCREEN INTERACTIVE 16:9 SMART BOARD VIEW
   // =========================================================================
@@ -163,14 +411,13 @@ export const PTMModule: React.FC<PTMModuleProps> = ({ onBackToHub }) => {
     const hasCustomAnnouncement = Boolean(content.announcement && content.announcement.trim());
     const dateDisplay = content.meetingDate.trim() || '05 December 2026';
     const timeDisplay = content.meetingTime.trim() || '09:00 PM to 12:30 PM';
-    const activeSection = activePresSectionId
-      ? content.sections.find((s) => s.id === activePresSectionId) ?? null
-      : null;
 
-    return (
+    const presentationMarkup = (
       <div
         data-testid="ptm-presentation-screen"
-        className="fixed inset-0 z-50 min-h-[100dvh] md:h-[100dvh] w-full max-w-full flex flex-col overflow-y-auto md:overflow-hidden overflow-x-hidden px-3 py-2.5 sm:px-5 sm:py-3 lg:px-7 lg:py-3.5 select-none"
+        className={`fixed inset-0 z-[9990] min-h-[100dvh] md:h-[100dvh] w-full max-w-full flex flex-col ${
+          isPopupOpen ? 'overflow-hidden' : 'overflow-y-auto md:overflow-hidden'
+        } overflow-x-hidden px-3 py-2.5 sm:px-5 sm:py-3 lg:px-7 lg:py-3.5 select-none`}
         style={{
           background:
             'radial-gradient(circle at top center, color-mix(in srgb, var(--nexora-main-deep) 55%, var(--nexora-bg)) 0%, var(--nexora-bg) 72%)',
@@ -314,24 +561,27 @@ export const PTMModule: React.FC<PTMModuleProps> = ({ onBackToHub }) => {
           </div>
         )}
 
-        {/* Main Interactive Topic Workspace */}
-        {!activeSection ? (
-          /* INITIAL STATE: 8 Compact Clickable Topic Headings (Zero Long Descriptions) */
-          <div
-            data-testid="ptm-pres-topics-grid"
-            className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2 gap-2.5 sm:gap-3 lg:gap-4 transition-all duration-200"
-          >
-            {content.sections.map((section) => (
+        {/* Main Interactive Topic Grid (Always stays intact behind the popup overlay) */}
+        <div
+          data-testid="ptm-pres-topics-grid"
+          className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2 gap-2.5 sm:gap-3 lg:gap-4"
+        >
+          {content.sections.map((section) => {
+            const isSelected = activePresSectionId === section.id;
+            return (
               <button
                 key={section.id}
                 type="button"
-                onClick={() => handleTogglePresSection(section.id)}
+                onClick={() => handleOpenPresTopic(section.id)}
                 data-testid={`ptm-pres-topic-${section.id}`}
-                aria-expanded={false}
-                className="group rounded-2xl border p-4 sm:p-5 flex flex-col justify-between text-left transition-all duration-200 hover:brightness-110 hover:-translate-y-0.5 cursor-pointer shadow-md min-h-[104px] md:min-h-0"
+                aria-haspopup="dialog"
+                aria-expanded={isSelected}
+                className={`group rounded-2xl border p-3.5 sm:p-4 lg:p-5 flex flex-col justify-between text-left transition-all duration-200 hover:brightness-110 hover:-translate-y-0.5 cursor-pointer shadow-md min-h-[88px] md:min-h-0 ${
+                  isSelected ? 'ring-1 ring-[var(--nexora-accent)]' : ''
+                }`}
                 style={{
                   backgroundColor: 'color-mix(in srgb, var(--nexora-surface) 92%, transparent)',
-                  borderColor: 'var(--nexora-border-strong)',
+                  borderColor: isSelected ? 'var(--nexora-accent)' : 'var(--nexora-border-strong)',
                 }}
               >
                 <div className="flex items-center justify-between gap-2 w-full">
@@ -351,9 +601,9 @@ export const PTMModule: React.FC<PTMModuleProps> = ({ onBackToHub }) => {
                   />
                 </div>
 
-                <div className="mt-2">
+                <div className="mt-2 min-w-0">
                   <h2
-                    className="font-hud font-bold text-base sm:text-lg lg:text-xl xl:text-[22px] leading-snug tracking-wide"
+                    className="font-hud font-bold text-base sm:text-lg lg:text-xl xl:text-[22px] leading-snug tracking-wide break-words"
                     style={{ color: 'var(--nexora-text-primary)' }}
                   >
                     {section.title}
@@ -366,133 +616,19 @@ export const PTMModule: React.FC<PTMModuleProps> = ({ onBackToHub }) => {
                   </span>
                 </div>
               </button>
-            ))}
-          </div>
-        ) : (
-          /* OPENED TOPIC STATE: Interactive Selector Strip + Readable Active Content Panel */
-          <div
-            data-testid="ptm-pres-active-view"
-            className="flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3 transition-all duration-200"
-          >
-            {/* Compact 8-Heading Strip for Instant Switching or Same-Topic Collapse */}
-            <div
-              className="shrink-0 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2"
-              aria-label="PTM Topics"
-            >
-              {content.sections.map((section) => {
-                const isActive = section.id === activeSection.id;
-                return (
-                  <button
-                    key={section.id}
-                    type="button"
-                    onClick={() => handleTogglePresSection(section.id)}
-                    data-testid={`ptm-pres-topic-${section.id}`}
-                    aria-expanded={isActive}
-                    className={`rounded-xl border px-2.5 py-2 flex items-center gap-2 text-left transition-all duration-200 cursor-pointer min-w-0 ${
-                      isActive ? 'shadow-md ring-1 ring-[var(--nexora-accent)]' : 'opacity-80 hover:opacity-100'
-                    }`}
-                    style={
-                      isActive
-                        ? {
-                            backgroundColor: 'var(--nexora-main-deep)',
-                            borderColor: 'var(--nexora-accent)',
-                            color: 'var(--nexora-on-main)',
-                          }
-                        : {
-                            backgroundColor: 'color-mix(in srgb, var(--nexora-surface) 90%, transparent)',
-                            borderColor: 'var(--nexora-border)',
-                            color: 'var(--nexora-text-secondary)',
-                          }
-                    }
-                  >
-                    <span
-                      className="w-6 h-6 rounded-lg border flex items-center justify-center font-mono-code text-xs font-extrabold shrink-0"
-                      style={
-                        isActive
-                          ? {
-                              backgroundColor: 'var(--nexora-accent)',
-                              borderColor: 'var(--nexora-accent)',
-                              color: 'var(--nexora-on-accent)',
-                            }
-                          : {
-                              backgroundColor: 'var(--nexora-surface-deep)',
-                              borderColor: 'var(--nexora-border)',
-                              color: 'var(--nexora-accent)',
-                            }
-                      }
-                    >
-                      {section.number}
-                    </span>
-                    <span className="font-hud font-bold text-xs sm:text-[13px] leading-tight truncate">
-                      {section.title}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Active Topic Full Reading Card */}
-            <article
-              key={activeSection.id}
-              data-testid="ptm-pres-active-content-card"
-              className="flex-1 min-h-0 rounded-2xl border p-4 sm:p-6 lg:p-8 flex flex-col justify-between shadow-xl animate-in fade-in duration-200"
-              style={{
-                backgroundColor: 'color-mix(in srgb, var(--nexora-surface) 94%, transparent)',
-                borderColor: 'var(--nexora-accent)',
-              }}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b shrink-0" style={{ borderColor: 'var(--nexora-border)' }}>
-                <div className="flex items-center gap-3 min-w-0">
-                  <span
-                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center font-mono-code text-base font-extrabold shrink-0"
-                    style={{
-                      backgroundColor: 'var(--nexora-main-deep)',
-                      borderColor: 'var(--nexora-border-strong)',
-                      color: 'var(--nexora-accent)',
-                    }}
-                  >
-                    {activeSection.number}
-                  </span>
-                  <h2
-                    className="font-hud font-extrabold text-lg sm:text-2xl lg:text-3xl tracking-wide"
-                    style={{ color: 'var(--nexora-accent)' }}
-                  >
-                    {activeSection.title}
-                  </h2>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    audioFX.playClick();
-                    setActivePresSectionId(null);
-                  }}
-                  data-testid="ptm-back-to-topics-btn"
-                  className="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-hud font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer hover:brightness-110 shrink-0"
-                  style={{
-                    backgroundColor: 'var(--nexora-surface-elevated)',
-                    borderColor: 'var(--nexora-border-strong)',
-                    color: 'var(--nexora-text-primary)',
-                  }}
-                >
-                  <LayoutGrid className="w-4 h-4" style={{ color: 'var(--nexora-accent)' }} />
-                  <span>Back to All Topics</span>
-                </button>
-              </div>
-
-              <div className="flex-1 min-h-0 overflow-y-auto flex items-center">
-                <p
-                  data-testid="ptm-pres-active-body"
-                  className="font-sans text-base sm:text-xl lg:text-2xl xl:text-[26px] leading-relaxed whitespace-pre-line max-w-5xl"
-                  style={{ color: 'var(--nexora-text-primary)' }}
-                >
-                  {activeSection.content}
-                </p>
-              </div>
-            </article>
-          </div>
-        )}
+            );
+          })}
+        </div>
       </div>
+    );
+
+    return (
+      <>
+        {typeof document !== 'undefined'
+          ? createPortal(presentationMarkup, document.body)
+          : presentationMarkup}
+        {renderTopicPopupModal()}
+      </>
     );
   }
 
@@ -500,9 +636,6 @@ export const PTMModule: React.FC<PTMModuleProps> = ({ onBackToHub }) => {
   // NORMAL PTM PAGE / TEACHER CONTENT EDITOR (NO PUBLIC MANAGEMENT BUTTONS)
   // =========================================================================
   const activeData = isEditing ? draft : content;
-  const activeNormalSection = !isEditing && activeNormalSectionId
-    ? activeData.sections.find((s) => s.id === activeNormalSectionId) ?? null
-    : null;
 
   return (
     <div className="space-y-4 w-full max-w-full min-w-0" data-testid="ptm-workspace">
@@ -876,17 +1009,21 @@ export const PTMModule: React.FC<PTMModuleProps> = ({ onBackToHub }) => {
           </div>
         </div>
       ) : (
-        /* INTERACTIVE PUBLISHED PTM TOPICS VIEW */
+        /* INTERACTIVE PUBLISHED PTM TOPICS VIEW (Clicking opens centered popup modal) */
         <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div
+            data-testid="ptm-normal-topics-grid"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+          >
             {activeData.sections.map((section) => {
               const isOpen = activeNormalSectionId === section.id;
               return (
                 <button
                   key={section.id}
                   type="button"
-                  onClick={() => handleToggleNormalSection(section.id)}
+                  onClick={() => handleOpenNormalTopic(section.id)}
                   data-testid={`ptm-topic-${section.id}`}
+                  aria-haspopup="dialog"
                   aria-expanded={isOpen}
                   className={`p-4 rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between gap-2 cursor-pointer jarvis-panel-interactive ${
                     isOpen ? 'ring-1 ring-[var(--nexora-accent)]' : ''
@@ -917,11 +1054,10 @@ export const PTMModule: React.FC<PTMModuleProps> = ({ onBackToHub }) => {
                     >
                       {section.number}
                     </span>
-                    {isOpen ? (
-                      <ChevronDown className="w-4 h-4 shrink-0" style={{ color: 'var(--nexora-accent)' }} />
-                    ) : (
-                      <ChevronRight className="w-4 h-4 shrink-0 opacity-70" style={{ color: 'var(--nexora-accent)' }} />
-                    )}
+                    <ChevronRight
+                      className="w-4 h-4 shrink-0 opacity-70"
+                      style={{ color: 'var(--nexora-accent)' }}
+                    />
                   </div>
 
                   <div>
@@ -935,73 +1071,17 @@ export const PTMModule: React.FC<PTMModuleProps> = ({ onBackToHub }) => {
                       className="text-[11px] font-mono-code uppercase tracking-wider opacity-75"
                       style={{ color: 'var(--nexora-accent)' }}
                     >
-                      {isOpen ? 'Click to collapse' : 'Tap to read'}
+                      Tap to open
                     </span>
                   </div>
                 </button>
               );
             })}
           </div>
-
-          {activeNormalSection && (
-            <article
-              key={activeNormalSection.id}
-              data-testid="ptm-normal-active-content"
-              className="p-5 sm:p-6 rounded-2xl border jarvis-panel space-y-3 animate-in fade-in duration-200"
-              style={{ borderColor: 'var(--nexora-accent)' }}
-            >
-              <div
-                className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b"
-                style={{ borderColor: 'var(--nexora-border)' }}
-              >
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className="w-7 h-7 rounded-lg border flex items-center justify-center font-mono-code text-xs font-extrabold shrink-0"
-                    style={{
-                      backgroundColor: 'var(--nexora-main-deep)',
-                      borderColor: 'var(--nexora-border-strong)',
-                      color: 'var(--nexora-accent)',
-                    }}
-                  >
-                    {activeNormalSection.number}
-                  </span>
-                  <h3
-                    className="font-hud font-extrabold text-base sm:text-xl"
-                    style={{ color: 'var(--nexora-accent)' }}
-                  >
-                    {activeNormalSection.title}
-                  </h3>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    audioFX.playClick();
-                    setActiveNormalSectionId(null);
-                  }}
-                  data-testid="ptm-normal-back-to-topics-btn"
-                  className="px-3 py-1.5 rounded-xl border text-xs font-hud font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer hover:brightness-110"
-                  style={{
-                    backgroundColor: 'var(--nexora-surface-elevated)',
-                    borderColor: 'var(--nexora-border)',
-                    color: 'var(--nexora-text-primary)',
-                  }}
-                >
-                  <LayoutGrid className="w-3.5 h-3.5" style={{ color: 'var(--nexora-accent)' }} />
-                  <span>Back to All Topics</span>
-                </button>
-              </div>
-
-              <p
-                className="font-sans text-sm sm:text-base leading-relaxed whitespace-pre-line"
-                style={{ color: 'var(--nexora-text-primary)' }}
-              >
-                {activeNormalSection.content}
-              </p>
-            </article>
-          )}
         </div>
       )}
+
+      {renderTopicPopupModal()}
     </div>
   );
 };

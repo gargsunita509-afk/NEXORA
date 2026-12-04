@@ -472,20 +472,39 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
       };
 
       const apiUrl = resolveApiUrl('/api/gemini/quiz');
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || `Server returned HTTP ${response.status}`);
+      const controller = new AbortController();
+      const abortTimer = window.setTimeout(() => controller.abort(), 75000);
+      let response: Response;
+      try {
+        response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+      } catch (fetchErr: any) {
+        if (fetchErr?.name === 'AbortError') {
+          throw new Error('English paper generation timed out. Your settings are preserved — please tap Retry.');
+        }
+        throw fetchErr;
+      } finally {
+        window.clearTimeout(abortTimer);
       }
 
-      const data = await response.json();
-      if (!data.success || !data.quiz || !Array.isArray(data.quiz.questions) || data.quiz.questions.length === 0) {
-        throw new Error(data.error || 'Failed to synthesize English question paper.');
+      const rawText = await response.text();
+      let data: any = null;
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = {};
+      }
+
+      if (!response.ok) {
+        throw new Error(data?.error || `Server returned HTTP ${response.status}. Please tap Retry.`);
+      }
+
+      if (!data?.success || !data?.quiz || !Array.isArray(data.quiz.questions) || data.quiz.questions.length === 0) {
+        throw new Error(data?.error || 'Failed to synthesize English question paper.');
       }
 
       const uniquePaperId = `quiz-eng-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;

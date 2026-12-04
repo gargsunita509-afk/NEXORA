@@ -627,25 +627,44 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
             };
 
       const apiUrl = resolveApiUrl('/api/gemini/quiz');
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(requestPayload),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || `Generation failed (HTTP ${response.status})`);
+      const controller = new AbortController();
+      const abortTimer = window.setTimeout(() => controller.abort(), 75000);
+      let response: Response;
+      try {
+        response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(requestPayload),
+          signal: controller.signal,
+        });
+      } catch (fetchErr: any) {
+        if (fetchErr?.name === 'AbortError') {
+          throw new Error('Question paper generation timed out. Your settings are preserved — please tap Retry.');
+        }
+        throw fetchErr;
+      } finally {
+        window.clearTimeout(abortTimer);
       }
 
-      const data = await response.json();
+      const rawText = await response.text();
+      let data: any = null;
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = {};
+      }
+
+      if (!response.ok) {
+        throw new Error(data?.error || `Generation failed (HTTP ${response.status}). Please tap Retry.`);
+      }
+
       if (
-        !data.success ||
-        !data.quiz ||
+        !data?.success ||
+        !data?.quiz ||
         !Array.isArray(data.quiz.questions) ||
         data.quiz.questions.length === 0
       ) {
-        throw new Error(data.error || 'Server did not return a valid non-empty question paper.');
+        throw new Error(data?.error || 'Server did not return a valid non-empty question paper.');
       }
 
       const uniqueQuizId = `quiz-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
@@ -695,7 +714,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                 ASSESSMENT STUDIO WORKSPACE
               </span>
               <span className="text-xs font-mono-code text-[#9c968a]">
-                POWERED BY GOOGLE GEMINI 2.5 FLASH
+                POWERED BY GOOGLE GEMINI AI
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold font-hud text-[#f3efe6] mt-1.5">

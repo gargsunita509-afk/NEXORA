@@ -12,7 +12,7 @@ export interface SchoolLeadershipMember {
 export const SCHOOL_NAME = 'THE ABHINAV SCHOOL';
 
 export const SCHOOL_LEADERSHIP: SchoolLeadershipMember[] = [
-  { designation: 'Chairman', name: 'Shri Vijendra Prasad' },
+  { designation: 'Chairman', name: 'Mr. Bijendra Sharma' },
   { designation: 'Principal', name: 'Mrs. Anju Kwatra' },
   { designation: 'Class In-Charge', name: 'Diksha Mam' },
 ];

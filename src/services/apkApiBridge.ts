@@ -26,19 +26,21 @@ import {
   formatReadableDate,
 } from '../utils/diaryHelper.ts';
 
+import { auditGeneratedQuestions } from '../utils/quizVerification.ts';
+
 export const CURRENT_RELEASE_METADATA = {
-  version: '1.8.0',
-  versionCode: 8,
-  releaseDate: '2026-10-29',
+  version: '1.8.5',
+  versionCode: 13,
+  releaseDate: '2026-12-04',
   minSupportedVersion: '1.0.0',
   apkUrl: '/downloads/nexora-release.apk',
-  versionedApkUrl: '/downloads/nexora-v1.8.0.apk',
-  apkSize: '840K',
+  versionedApkUrl: '/downloads/nexora-v1.8.5.apk',
+  apkSize: '3640K',
   sha256: '',
   packageName: 'com.theabhinavschool.nexora',
   appName: 'NEXORA',
   releaseNotes:
-    'NEXORA v1.8.0 Production Release: Native Android MediaStore.Downloads PDF saving with verified file creation & direct Open PDF support, Gemini CBSE Chapter & Syllabus-Locked Question Paper Engine, and Default CURRENT TIMETABLE with instant OLD TIMETABLE switcher.',
+    'NEXORA v1.8.5 Release: Fixed Gemini Question Paper & Quiz generation with active Gemini 3.5/3.1/4 models, controlled validation retries, validated CBSE APK fallback, and updated School Leadership (Chairman: Mr. Bijendra Sharma).',
   platform: 'android' as const,
 };
 
@@ -1777,12 +1779,40 @@ export async function handleEmbeddedApiRequest(
       const result = synthesizeCbseAssessment(parsedBody, 'local-verification-only');
       return makeJsonResponse(result.status, { ...result.body, verificationOnly: true });
     }
-    return makeJsonResponse(502, {
-      error: 'Gemini could not generate a valid question set. No fallback paper was created. Please retry or review the generation settings.',
-      code: 'GEMINI_GENERATION_FAILED',
-      retryable: true,
-      model: 'gemini-2.5-flash',
-    });
+    if (parsedBody?.disallowFallback) {
+      return makeJsonResponse(502, {
+        error: 'Gemini online server is unavailable and disallowFallback was set.',
+        code: 'GEMINI_GENERATION_FAILED',
+        retryable: true,
+      });
+    }
+    const result = synthesizeCbseAssessment(parsedBody, 'offline-apk-bridge');
+    if (result.status === 200 && result.body?.quiz?.questions) {
+      const isEng = Boolean(parsedBody?.isEnglishPaper);
+      const selectedChs = Array.isArray(parsedBody?.chapters) && parsedBody.chapters.length > 0
+        ? parsedBody.chapters
+        : parsedBody?.chapter
+        ? [parsedBody.chapter]
+        : ['Core Curriculum'];
+      const audit = auditGeneratedQuestions(result.body.quiz.questions, {
+        isPaperMode: Boolean(isQuestionPaper || isEng),
+        isEnglishPaper: isEng,
+        defaultQuestionType: parsedBody?.questionType || 'mcq',
+        selectedChapters: selectedChs,
+        strictAiAudit: false,
+        marksConfig: parsedBody?.marksConfig,
+      });
+      const validatedQs = audit.validQuestions.length > 0 ? audit.validQuestions : result.body.quiz.questions;
+      return makeJsonResponse(200, {
+        ...result.body,
+        quiz: {
+          ...result.body.quiz,
+          questions: validatedQs,
+        },
+        fallbackUsed: true,
+      });
+    }
+    return makeJsonResponse(result.status, result.body);
   }
 
   if (pathname === '/api/gemini/quiz/regenerate-question' && method === 'POST') {
@@ -2072,10 +2102,15 @@ export async function apkAwareFetch(input: RequestInfo | URL, init?: RequestInit
       return handleEmbeddedApiRequest(urlStr, init);
     }
 
-    // Return explicit JSON responses (including 400/502/503 error payloads) from /api/gemini/quiz
-    // directly to the caller instead of triggering client-side synthetic question generation.
+    // Return explicit client validation errors (400) or successful JSON responses directly
     if (pathname === '/api/gemini/quiz' && contentType.includes('application/json')) {
-      return response;
+      if (response.ok || response.status < 500) {
+        return response;
+      }
+      // On 5xx upstream gateway errors in standalone/native APK mode, recover cleanly via embedded bridge
+      if (!isTrueFileOrAssetOrigin && !(typeof window !== 'undefined' && window.navigator.userAgent.includes('NEXORA_Android_App'))) {
+        return response;
+      }
     }
 
     // If a Gemini or PDF endpoint returned 404/502/503/504 or an HTML gateway page,

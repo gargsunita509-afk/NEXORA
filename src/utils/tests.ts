@@ -2078,7 +2078,7 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
       }
 
       const { handleEmbeddedApiRequest } = await import('../services/apkApiBridge');
-      const prodBridgeRes = await handleEmbeddedApiRequest('/api/gemini/quiz', {
+      const offlineBridgeRes = await handleEmbeddedApiRequest('/api/gemini/quiz', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -2090,15 +2090,40 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
           paperConfig: { durationMinutes: 60 },
         }),
       });
-      if (prodBridgeRes.status !== 502) {
+      if (offlineBridgeRes.status !== 200) {
         throw new Error(
-          `Expected embedded bridge without fastVerify to refuse template fallback with 502, got ${prodBridgeRes.status}`
+          `Expected embedded APK bridge offline paper fallback to return HTTP 200, got ${offlineBridgeRes.status}`
         );
       }
-      const prodBridgeBody = await prodBridgeRes.json();
-      if (prodBridgeBody.code !== 'GEMINI_GENERATION_FAILED' || prodBridgeBody.model !== 'gemini-2.5-flash') {
+      const offlineBridgeBody = await offlineBridgeRes.json();
+      if (
+        !offlineBridgeBody.success ||
+        !offlineBridgeBody.quiz ||
+        !Array.isArray(offlineBridgeBody.quiz.questions) ||
+        offlineBridgeBody.quiz.questions.length !== 3 ||
+        offlineBridgeBody.quiz.paperConfig?.totalMarks !== 4
+      ) {
         throw new Error(
-          `Expected GEMINI_GENERATION_FAILED and model='gemini-2.5-flash', got ${JSON.stringify(prodBridgeBody)}`
+          `Expected validated 3-question (4 marks) APK fallback paper, got ${JSON.stringify(offlineBridgeBody)}`
+        );
+      }
+
+      const disallowedBridgeRes = await handleEmbeddedApiRequest('/api/gemini/quiz', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          disallowFallback: true,
+          isQuestionPaper: true,
+          subject: 'Physics',
+          stream: 'PCM',
+          chapters: ['Units and Measurements'],
+          questionCountsByType: { mcq: 2, short_2: 1, short_3: 0, case_study: 0, long_5: 0 },
+          paperConfig: { durationMinutes: 60 },
+        }),
+      });
+      if (disallowedBridgeRes.status !== 502) {
+        throw new Error(
+          `Expected embedded bridge with disallowFallback=true to return 502, got ${disallowedBridgeRes.status}`
         );
       }
     }
@@ -4150,7 +4175,7 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
         throw new Error(`Unexpected school name: ${SCHOOL_NAME}`);
       }
       const expectedLeadership = [
-        ['Chairman', 'Shri Vijendra Prasad'],
+        ['Chairman', 'Mr. Bijendra Sharma'],
         ['Principal', 'Mrs. Anju Kwatra'],
         ['Class In-Charge', 'Diksha Mam'],
       ];

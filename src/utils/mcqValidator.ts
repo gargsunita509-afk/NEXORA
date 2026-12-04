@@ -147,12 +147,18 @@ export function validateAndNormalizeMCQ(
     return fail('Question object is missing or invalid.');
   }
 
-  const rawStem = typeof rawQuestion.question === 'string' ? rawQuestion.question.trim() : '';
-  if (rawStem.length < 8 || /\[object\s+object\]/i.test(rawStem) || /^(?:undefined|null)$/i.test(rawStem)) {
+  const rawStem = String(
+    rawQuestion.question ?? rawQuestion.questionText ?? rawQuestion.prompt ?? rawQuestion.stem ?? ''
+  ).trim();
+  if (rawStem.length < 6 || /\[object\s+object\]/i.test(rawStem) || /^(?:undefined|null)$/i.test(rawStem)) {
     return fail('Question stem is empty, too short, or malformed.');
   }
 
-  const rawOptions = rawQuestion.options;
+  const rawOptions = Array.isArray(rawQuestion.options)
+    ? rawQuestion.options
+    : Array.isArray(rawQuestion.choices)
+    ? rawQuestion.choices
+    : null;
   if (!Array.isArray(rawOptions) || rawOptions.length !== 4) {
     return fail(
       `MCQ must have exactly 4 options (received ${Array.isArray(rawOptions) ? rawOptions.length : 0}).`
@@ -199,8 +205,12 @@ export function validateAndNormalizeMCQ(
   const rawCorrectText =
     typeof rawQuestion.correctAnswerText === 'string'
       ? rawQuestion.correctAnswerText.trim()
+      : typeof rawQuestion.correct_answer_text === 'string'
+      ? rawQuestion.correct_answer_text.trim()
       : typeof rawQuestion.correctAnswer === 'string'
       ? rawQuestion.correctAnswer.trim()
+      : typeof rawQuestion.correct_answer === 'string'
+      ? rawQuestion.correct_answer.trim()
       : typeof rawQuestion.answer === 'string'
       ? rawQuestion.answer.trim()
       : '';
@@ -208,17 +218,23 @@ export function validateAndNormalizeMCQ(
   const rawCorrectOptionId =
     typeof rawQuestion.correctOptionId === 'string' ? rawQuestion.correctOptionId.trim() : '';
 
-  const rawCorrectIndex =
+  const parsedNumIdx =
     typeof rawQuestion.correctIndex === 'number' && Number.isInteger(rawQuestion.correctIndex)
       ? rawQuestion.correctIndex
-      : typeof rawQuestion.correctIndex === 'string' && /^[0-3]$/.test(rawQuestion.correctIndex.trim())
+      : typeof rawQuestion.correctIndex === 'string' && /^\d+$/.test(rawQuestion.correctIndex.trim())
       ? parseInt(rawQuestion.correctIndex.trim(), 10)
       : -1;
+  const rawCorrectIndex =
+    parsedNumIdx >= 0 && parsedNumIdx <= 3
+      ? parsedNumIdx
+      : parsedNumIdx === 4
+      ? 3
+      : -1;
 
-  const rawCorrectLetter =
-    typeof rawQuestion.correctOption === 'string'
-      ? rawQuestion.correctOption.trim().toUpperCase()
-      : '';
+  const rawCorrectOptionStr =
+    typeof rawQuestion.correctOption === 'string' ? rawQuestion.correctOption.trim() : '';
+  const letterMatch = rawCorrectOptionStr.match(/^(?:option\s*)?\(?([A-Da-d])\)?[\.\)\:]?$/i);
+  const rawCorrectLetter = letterMatch ? letterMatch[1].toUpperCase() : '';
 
   // 1. Check by stable correctOptionId first if present
   if (rawCorrectOptionId) {
@@ -233,9 +249,10 @@ export function validateAndNormalizeMCQ(
   if (rawCorrectText) {
     const normTarget = normalizeCompareText(rawCorrectText);
     textMatchIdx = initialItems.findIndex((item) => normalizeCompareText(item.text) === normTarget);
-    // Also check if rawCorrectText is just a single letter "A", "B", "C", "D"
-    if (textMatchIdx === -1 && /^[A-D]$/i.test(rawCorrectText)) {
-      textMatchIdx = OPTION_LABELS.indexOf(rawCorrectText.toUpperCase() as any);
+    // Also check if rawCorrectText is just a letter like "A", "(B)", "Option C"
+    const textLetterMatch = rawCorrectText.match(/^(?:option\s*)?\(?([A-Da-d])\)?[\.\)\:]?$/i);
+    if (textMatchIdx === -1 && textLetterMatch) {
+      textMatchIdx = OPTION_LABELS.indexOf(textLetterMatch[1].toUpperCase() as any);
     }
   }
 

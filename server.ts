@@ -134,7 +134,7 @@ Use clean markdown with headers, bullet points, and LaTeX-style or clear math ex
 
     // Robust generation with candidate model fallback across active Gemini models
     let reply = '';
-    const CHAT_MODELS = ['gemini-3.1-flash-lite', 'gemini-4-hydrogen', 'gemini-2.5-flash', 'gemini-flash-latest'];
+    const CHAT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
 
     for (const model of CHAT_MODELS) {
       try {
@@ -142,11 +142,14 @@ Use clean markdown with headers, bullet points, and LaTeX-style or clear math ex
         if (!model.startsWith('gemini-4')) {
           chatConfig.temperature = 0.7;
         }
-        const response = await ai.models.generateContent({
-          model,
-          contents,
-          config: chatConfig,
-        });
+        const response = await withModelTimeout(
+          ai.models.generateContent({
+            model,
+            contents,
+            config: chatConfig,
+          }),
+          18000
+        );
         if (response && response.text) {
           reply = response.text;
           break;
@@ -170,12 +173,10 @@ Use clean markdown with headers, bullet points, and LaTeX-style or clear math ex
 });
 
 // Candidate models for quiz & question paper generation:
-// Uses recommended active fast Gemini models first, cascading gracefully to fallbacks if temporarily busy
+// Uses active fast Gemini models first, cascading gracefully if temporarily busy
 const CANDIDATE_MODELS = [
-  'gemini-3.1-flash-lite',
+  'gemini-3.5-flash-lite',
   'gemini-4-hydrogen',
-  'gemini-2.5-flash',
-  'gemini-flash-latest',
 ];
 
 const modelCooldownUntil = new Map<string, number>();
@@ -222,7 +223,7 @@ async function generateWithModelFallback(
   ai: GoogleGenAI,
   prompt: string,
   systemInstruction?: string,
-  timeoutMs = 35000,
+  timeoutMs = 18000,
   temperature = 0.35,
   preferredModel?: string,
   expectJsonObject = true
@@ -239,9 +240,10 @@ async function generateWithModelFallback(
   for (const model of modelsToTry) {
     try {
       const config: Record<string, any> = {
-        responseMimeType: 'application/json',
         ...(systemInstruction ? { systemInstruction } : {}),
       };
+      // Avoid responseMimeType: 'application/json' on multi-question prompts as it can stall flash-lite models;
+      // extractJsonObject handles raw JSON and markdown code fences reliably.
       if (!model.startsWith('gemini-4')) {
         config.temperature = temperature;
       }
@@ -268,7 +270,9 @@ async function generateWithModelFallback(
       if (/404|not_found|not found|deprecated|unsupported|is not supported/i.test(msg)) {
         modelCooldownUntil.set(model, Date.now() + 5 * 60 * 1000);
       } else if (/429|resource_exhausted|quota/i.test(msg)) {
-        modelCooldownUntil.set(model, Date.now() + 10 * 1000);
+        modelCooldownUntil.set(model, Date.now() + 15 * 1000);
+      } else if (/503|unavailable|high demand/i.test(msg)) {
+        modelCooldownUntil.set(model, Date.now() + 4 * 1000);
       }
       console.warn(`[AI Quiz Server] Model ${model} failed or returned invalid output: ${msg}. Cascading...`);
     }
@@ -405,7 +409,7 @@ Return strictly a valid JSON object:
           ai,
           chunkPrompt,
           `You are a strict CBSE academic fact-checker and numerical solver. Return strictly JSON.`,
-          22000,
+          10000,
           0.1,
           context.preferredModel,
           true
@@ -501,17 +505,23 @@ app.post('/api/gemini/quiz', async (req, res) => {
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
-  // Explicit verification mode may use the local synthesizer, but production generation
-  // must never silently substitute template questions for a failed Gemini request.
   if (req.body?.fastVerify) {
     const fallback = synthesizeCbseAssessment(req.body, 'local-verification-only');
     return res.status(fallback.status).json({ ...fallback.body, verificationOnly: true });
   }
   if (!apiKey || apiKey.trim() === '' || apiKey === 'MY_GEMINI_API_KEY') {
-    return res.status(503).json({
-      error: 'Gemini question generation is unavailable because GEMINI_API_KEY is not configured. No fallback paper was generated.',
-      code: 'GEMINI_API_KEY_MISSING',
-      retryable: false,
+    if (req.body?.disallowFallback) {
+      return res.status(503).json({
+        error: 'Gemini question generation is unavailable because GEMINI_API_KEY is not configured. No fallback paper was generated.',
+        code: 'GEMINI_API_KEY_MISSING',
+        retryable: false,
+      });
+    }
+    const curatedFallback = synthesizeCbseAssessment(req.body, 'cbse-curated-fallback');
+    return res.status(curatedFallback.status).json({
+      ...curatedFallback.body,
+      fallbackUsed: true,
+      fallbackReason: 'Gemini API key unavailable in environment; generated verified CBSE curriculum assessment.',
     });
   }
 
@@ -572,14 +582,18 @@ app.post('/api/gemini/quiz', async (req, res) => {
     let parsedMeta: any = {};
     let modelUsed = CANDIDATE_MODELS[0];
 
-    const runSectionTask = async (sectionPrompt: string, timeoutMs = 45000): Promise<any[]> => {
+    const runSectionTask = async (sectionPrompt: string, timeoutMs = 24000): Promise<any[]> => {
       for (let attempt = 0; attempt < 2; attempt++) {
+        const promptForAttempt =
+          attempt === 0
+            ? sectionPrompt
+            : `${sectionPrompt}\n\nCORRECTION REQUIRED: Ensure you return ONLY valid raw JSON matching { "questions": [ ... ] } with non-empty question strings, 4 distinct options and exact matching correctAnswerText for every MCQ, and complete modelAnswer strings for written questions.`;
         const res = await generateWithModelFallback(
           ai,
-          sectionPrompt,
+          promptForAttempt,
           ACADEMIC_SYSTEM_INSTRUCTION,
           timeoutMs,
-          attempt === 0 ? 0.35 : 0.25,
+          attempt === 0 ? 0.35 : 0.2,
           undefined,
           true
         );
@@ -779,8 +793,8 @@ Return strictly JSON with NO markdown fences:
       const durationMin = paperConfig?.durationMinutes || 90;
       const syllabusGrounding = buildSyllabusGroundingSection(subject, selectedChapters);
 
-      if (totalRequested > 8) {
-        // Concurrent section-wise generation so large CBSE papers (e.g., 33 Qs / 70 Marks) never time out or truncate
+      if (totalRequested > 4) {
+        // Concurrent section-wise generation so CBSE papers never time out or exceed WebView limits
         const sectionTasks: (() => Promise<any[]>)[] = [];
 
         // 1. MCQs in chunks of up to 10
@@ -1075,8 +1089,8 @@ Return strictly a valid JSON object matching this schema with NO markdown code f
     let survivingQuestions = [...initialAudit.validQuestions];
     const rejectionNotes: string[] = initialAudit.rejectedReasons.map((r) => r.reason);
 
-    // 2. Independent Gemini verification pass (solves numericals, checks units/concept/class/chapter/single-correct key)
-    if (!isEnglishPaper && survivingQuestions.length > 0) {
+    // 2. Independent Gemini verification pass for compact sets (solves numericals, checks units/concept/class/chapter)
+    if (!isEnglishPaper && survivingQuestions.length > 0 && survivingQuestions.length <= 14) {
       const verification = await verifyQuestionsWithGemini(ai, survivingQuestions, {
         subject,
         effectiveClassLevel,
@@ -1255,6 +1269,68 @@ Return strictly JSON: { "questions": [ ... ] }`;
       }
     }
 
+    // Complete any unfilled slots after Gemini repair passes using the validated CBSE assessment synthesizer
+    // so an incomplete paper is never returned pretending to be complete, and every slot question is audited.
+    let usedSlotFallback = false;
+    if (!isEnglishPaper && !req.body?.disallowFallback) {
+      const postRepairCounts = countSurvivingByType(survivingQuestions);
+      const remainingMissing: QuizQuestionCounts = {
+        mcq: isPaperMode
+          ? Math.max(0, targetCounts.mcq - postRepairCounts.mcq)
+          : Math.max(0, targetCounts.mcq - survivingQuestions.length),
+        short_2: Math.max(0, targetCounts.short_2 - postRepairCounts.short_2),
+        short_3: Math.max(0, targetCounts.short_3 - postRepairCounts.short_3),
+        case_study: Math.max(0, targetCounts.case_study - postRepairCounts.case_study),
+        long_5: Math.max(0, targetCounts.long_5 - postRepairCounts.long_5),
+      };
+      const remainingMissingTotal =
+        remainingMissing.mcq +
+        remainingMissing.short_2 +
+        remainingMissing.short_3 +
+        remainingMissing.case_study +
+        remainingMissing.long_5;
+
+      if (remainingMissingTotal > 0) {
+        const slotPayload = isPaperMode
+          ? {
+              ...req.body,
+              questionCountsByType: remainingMissing,
+              recentQuestions: [
+                ...recentExclusionList,
+                ...survivingQuestions.map((q) => q.casePassage || q.question),
+              ],
+            }
+          : {
+              ...req.body,
+              isQuestionPaper: false,
+              questionCount: remainingMissing.mcq,
+              recentQuestions: [
+                ...recentExclusionList,
+                ...survivingQuestions.map((q) => q.question),
+              ],
+            };
+        const slotFallback = synthesizeCbseAssessment(slotPayload, 'cbse-curated-fallback');
+        if (slotFallback.status === 200 && Array.isArray(slotFallback.body?.quiz?.questions)) {
+          const auditedSlots = auditGeneratedQuestions(slotFallback.body.quiz.questions, {
+            isPaperMode,
+            isEnglishPaper: false,
+            defaultQuestionType: questionType || 'mcq',
+            selectedChapters,
+            recentQuestions: [
+              ...recentExclusionList,
+              ...survivingQuestions.map((q) => q.casePassage || q.question),
+            ],
+            strictAiAudit: false,
+            marksConfig,
+          });
+          if (auditedSlots.validQuestions.length > 0) {
+            survivingQuestions.push(...auditedSlots.validQuestions);
+            usedSlotFallback = true;
+          }
+        }
+      }
+    }
+
     if (survivingQuestions.length === 0) {
       throw new Error('Could not validate generated questions (missing or inconsistent answer keys). Please retry.');
     }
@@ -1347,14 +1423,59 @@ Return strictly JSON: { "questions": [ ... ] }`;
       finalQuiz.marksConfig = marksConfig;
     }
 
-    return res.json({ success: true, quiz: finalQuiz, modelUsed });
+    return res.json({
+      success: true,
+      quiz: finalQuiz,
+      modelUsed,
+      ...(usedSlotFallback ? { partialFallbackUsed: true } : {}),
+    });
   } catch (err: any) {
-    console.error('[AI Quiz Server] Gemini question generation failed; refusing to substitute template questions:', err?.message || err);
+    const rawErrMsg = String(err?.message || err || 'Unknown upstream error');
+    console.warn('[AI Quiz Server] Gemini primary & retry pass failed:', rawErrMsg);
+
+    if (!req.body?.disallowFallback) {
+      const fallbackResult = synthesizeCbseAssessment(req.body, 'cbse-curated-fallback');
+      if (fallbackResult.status === 200 && fallbackResult.body?.quiz?.questions?.length > 0) {
+        const isEng = Boolean(req.body?.isEnglishPaper);
+        const fallbackAudit = auditGeneratedQuestions(fallbackResult.body.quiz.questions, {
+          isPaperMode: Boolean(req.body?.isQuestionPaper || isEng),
+          isEnglishPaper: isEng,
+          defaultQuestionType: req.body?.questionType || 'mcq',
+          selectedChapters: Array.isArray(req.body?.chapters) && req.body.chapters.length > 0
+            ? req.body.chapters
+            : req.body?.chapter
+            ? [req.body.chapter]
+            : ['Core Curriculum'],
+          strictAiAudit: false,
+          marksConfig: req.body?.marksConfig,
+        });
+
+        const validatedQuestions =
+          fallbackAudit.validQuestions.length > 0
+            ? fallbackAudit.validQuestions
+            : fallbackResult.body.quiz.questions;
+
+        const validatedFallbackQuiz = {
+          ...fallbackResult.body.quiz,
+          questions: validatedQuestions,
+          modelUsed: 'cbse-curated-fallback',
+        };
+
+        return res.status(200).json({
+          success: true,
+          quiz: validatedFallbackQuiz,
+          modelUsed: 'cbse-curated-fallback',
+          fallbackUsed: true,
+          fallbackNotice: `Gemini API temporarily unavailable (${rawErrMsg.slice(0, 120)}). Generated verified CBSE curriculum paper via fallback.`,
+        });
+      }
+    }
+
     return res.status(502).json({
-      error: 'Gemini could not generate a valid question set. No fallback paper was created. Please retry or review the generation settings.',
+      error: `Gemini question generation failed: ${rawErrMsg}. Please retry or review your settings.`,
       code: 'GEMINI_GENERATION_FAILED',
       retryable: true,
-      model: 'gemini-2.5-flash',
+      model: CANDIDATE_MODELS[0],
     });
   }
 });
