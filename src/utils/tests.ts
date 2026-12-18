@@ -1,5 +1,5 @@
 import { MathEvaluator, calculateStatistics } from './mathParser';
-import { getCurrentAndNextPeriod, validatePeriodTimes, timeToMinutes } from './timetableHelper';
+import { getCurrentAndNextPeriod, validatePeriodTimes, timeToMinutes, formatTime12h } from './timetableHelper';
 import { getLocalDateString } from './diaryHelper';
 import {
   getInitialTimetable,
@@ -78,146 +78,186 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
     const mondaySchedule = timetable['Monday'];
     const thursdaySchedule = timetable['Thursday'];
 
-    // 1. 08:10 AM -> School Entry Time (08:00 AM to 08:20 AM in Winter)
-    const resEntry = getCurrentAndNextPeriod(mondaySchedule, 8 * 60 + 10);
-    if (!resEntry.current || resEntry.current.title !== 'School Entry Time') {
-      throw new Error('Expected Winter School Entry Time at 8:10 AM');
-    }
-    if (resEntry.current.startTime !== '08:00' || resEntry.current.endTime !== '08:20') {
-      throw new Error(`Expected Winter School Entry Time 08:00 - 08:20, got ${resEntry.current.startTime} - ${resEntry.current.endTime}`);
+    // Verify leading-zero HH:MM formatting
+    if (
+      formatTime12h('08:00') !== '08:00 AM' ||
+      formatTime12h('09:05') !== '09:05 AM' ||
+      formatTime12h('13:35') !== '01:35 PM' ||
+      formatTime12h('14:30') !== '02:30 PM'
+    ) {
+      throw new Error('Expected formatTime12h to use leading zero HH:MM format');
     }
 
-    // 2. Zero Lecture must be completely removed; 08:25 AM transitions cleanly to Morning Prayer (08:30 AM)
+    // Verify zero gaps and zero overlaps across entire Winter day schedule (08:00 -> 14:30)
+    for (let i = 1; i < mondaySchedule.length; i++) {
+      if (mondaySchedule[i - 1].endTime !== mondaySchedule[i].startTime) {
+        throw new Error(
+          `Expected contiguous Winter schedule without gaps/overlaps between ${mondaySchedule[i - 1].title} (${mondaySchedule[i - 1].endTime}) and ${mondaySchedule[i].title} (${mondaySchedule[i].startTime})`
+        );
+      }
+    }
+
+    // 1. 08:15 AM -> School Entry (08:00 AM to 08:30 AM in Winter)
+    const resEntry = getCurrentAndNextPeriod(mondaySchedule, 8 * 60 + 15);
+    if (!resEntry.current || resEntry.current.title !== 'School Entry') {
+      throw new Error('Expected Winter School Entry at 08:15 AM');
+    }
+    if (resEntry.current.startTime !== '08:00' || resEntry.current.endTime !== '08:30') {
+      throw new Error(`Expected Winter School Entry 08:00 - 08:30, got ${resEntry.current.startTime} - ${resEntry.current.endTime}`);
+    }
+
+    // 2. Zero Lecture must be completely removed; 08:32 AM is Move to Assembly (08:30 AM to 08:35 AM)
     const hasWinterZero = mondaySchedule.some(
       (p) => p.periodNumber === 0 || /zero\s*(lecture|period)/i.test(p.title)
     );
     if (hasWinterZero) {
       throw new Error('Zero Lecture should be completely removed from Winter timetable');
     }
-    const resZeroGap = getCurrentAndNextPeriod(mondaySchedule, 8 * 60 + 25);
-    if (resZeroGap.current !== null || resZeroGap.next?.title !== 'Morning Prayer') {
-      throw new Error('Expected 8:25 AM transition gap leading to Morning Prayer (08:30 - 09:00)');
+    const resMove = getCurrentAndNextPeriod(mondaySchedule, 8 * 60 + 32);
+    if (!resMove.current || resMove.current.title !== 'Move to Assembly' || resMove.next?.title !== 'Prayer / Assembly') {
+      throw new Error('Expected 08:32 AM Move to Assembly (08:30 - 08:35) leading directly to Prayer / Assembly (08:35 - 09:05)');
     }
 
-    // 3. 08:45 AM -> Morning Prayer (08:30 AM to 09:00 AM in Winter)
-    const resPrayer = getCurrentAndNextPeriod(mondaySchedule, 8 * 60 + 45);
-    if (!resPrayer.current || resPrayer.current.title !== 'Morning Prayer') {
-      throw new Error('Expected Winter Morning Prayer at 8:45 AM');
+    // 3. 08:50 AM -> Prayer / Assembly (08:35 AM to 09:05 AM in Winter)
+    const resPrayer = getCurrentAndNextPeriod(mondaySchedule, 8 * 60 + 50);
+    if (!resPrayer.current || resPrayer.current.title !== 'Prayer / Assembly') {
+      throw new Error('Expected Winter Prayer / Assembly at 08:50 AM');
     }
-    if (resPrayer.current.startTime !== '08:30' || resPrayer.current.endTime !== '09:00') {
-      throw new Error(`Expected Winter Morning Prayer 08:30 - 09:00, got ${resPrayer.current.startTime} - ${resPrayer.current.endTime}`);
+    if (resPrayer.current.startTime !== '08:35' || resPrayer.current.endTime !== '09:05') {
+      throw new Error(`Expected Winter Prayer / Assembly 08:35 - 09:05, got ${resPrayer.current.startTime} - ${resPrayer.current.endTime}`);
     }
 
-    // --- WINTER TIMETABLE: FIRST LECTURE (9:00 AM – 9:40 AM) ---
-    const monL1 = getCurrentAndNextPeriod(mondaySchedule, 9 * 60 + 15).current;
-    if (!monL1 || monL1.periodNumber !== 1) throw new Error('Expected Winter First Lecture on Monday');
-    if (monL1.startTime !== '09:00' || monL1.endTime !== '09:40') throw new Error('Winter First Lecture timing mismatch');
+    // --- WINTER TIMETABLE: 1st LECTURE (09:05 AM – 09:45 AM) ---
+    const monL1 = getCurrentAndNextPeriod(mondaySchedule, 9 * 60 + 20).current;
+    if (!monL1 || monL1.periodNumber !== 1) throw new Error('Expected Winter 1st Lecture on Monday');
+    if (monL1.startTime !== '09:05' || monL1.endTime !== '09:45') throw new Error('Winter 1st Lecture timing mismatch');
     if (monL1.allocations.PCM.subject !== 'Physics' || monL1.allocations.PCM.teacher) {
-      throw new Error('Expected Winter First Lecture PCM to be Physics with no teacher name');
+      throw new Error('Expected Winter 1st Lecture PCM to be Physics with no teacher name');
     }
     if (monL1.allocations.PCB.subject !== 'Physics' || monL1.allocations.PCB.teacher) {
-      throw new Error('Expected Winter First Lecture PCB to be Physics with no teacher name');
+      throw new Error('Expected Winter 1st Lecture PCB to be Physics with no teacher name');
     }
     if (monL1.allocations.COMMERCE.subject !== 'Business Studies' || monL1.allocations.COMMERCE.teacher) {
-      throw new Error('Expected Winter First Lecture Commerce to be Business Studies with no teacher name');
+      throw new Error('Expected Winter 1st Lecture Commerce to be Business Studies with no teacher name');
     }
     if (monL1.allocations.HUMANITIES.subject !== 'Free' || !monL1.allocations.HUMANITIES.isFree || monL1.allocations.HUMANITIES.teacher) {
-      throw new Error('Expected Winter First Lecture Humanities to be Free with no teacher');
+      throw new Error('Expected Winter 1st Lecture Humanities to be Free with no teacher');
     }
 
-    // --- WINTER TIMETABLE: SECOND LECTURE (9:40 AM – 10:20 AM) ---
-    const monL2 = getCurrentAndNextPeriod(mondaySchedule, 9 * 60 + 50).current;
-    if (!monL2 || monL2.periodNumber !== 2) throw new Error('Expected Winter Second Lecture on Monday');
+    // --- WINTER TIMETABLE: 2nd LECTURE (09:45 AM – 10:25 AM) ---
+    const monL2 = getCurrentAndNextPeriod(mondaySchedule, 10 * 60 + 5).current;
+    if (!monL2 || monL2.periodNumber !== 2) throw new Error('Expected Winter 2nd Lecture on Monday');
+    if (monL2.startTime !== '09:45' || monL2.endTime !== '10:25') throw new Error('Winter 2nd Lecture timing mismatch');
     const streams: ('PCM' | 'PCB' | 'HUMANITIES' | 'COMMERCE')[] = ['PCM', 'PCB', 'HUMANITIES', 'COMMERCE'];
     for (const st of streams) {
       if (monL2.allocations[st].subject !== 'English' || monL2.allocations[st].teacher) {
-        throw new Error(`Expected Winter Second Lecture ${st} to be English with no teacher name`);
+        throw new Error(`Expected Winter 2nd Lecture ${st} to be English with no teacher name`);
       }
     }
 
-    // 10:25 AM -> Winter Fruit Break (10:20 AM – 10:30 AM)
-    const resFruit = getCurrentAndNextPeriod(mondaySchedule, 10 * 60 + 25);
+    // 10:30 AM -> Winter Fruit Break (10:25 AM – 10:35 AM)
+    const resFruit = getCurrentAndNextPeriod(mondaySchedule, 10 * 60 + 30);
     if (!resFruit.current || !resFruit.current.isBreak) {
-      throw new Error('Expected Winter Fruit Break at 10:25 AM');
+      throw new Error('Expected Winter Fruit Break at 10:30 AM');
+    }
+    if (resFruit.current.startTime !== '10:25' || resFruit.current.endTime !== '10:35') {
+      throw new Error('Expected Winter Fruit Break 10:25 - 10:35');
     }
 
-    // --- WINTER TIMETABLE: THIRD LECTURE (10:30 AM – 11:10 AM) ---
-    const monL3 = getCurrentAndNextPeriod(mondaySchedule, 10 * 60 + 45).current;
-    const thuL3 = getCurrentAndNextPeriod(thursdaySchedule, 10 * 60 + 45).current;
+    // --- WINTER TIMETABLE: 3rd LECTURE (10:35 AM – 11:15 AM) ---
+    const monL3 = getCurrentAndNextPeriod(mondaySchedule, 10 * 60 + 50).current;
+    const thuL3 = getCurrentAndNextPeriod(thursdaySchedule, 10 * 60 + 50).current;
     if (!monL3 || monL3.periodNumber !== 3 || !thuL3 || thuL3.periodNumber !== 3) {
-      throw new Error('Expected Winter Third Lecture on Monday and Thursday');
+      throw new Error('Expected Winter 3rd Lecture on Monday and Thursday');
+    }
+    if (monL3.startTime !== '10:35' || monL3.endTime !== '11:15') {
+      throw new Error('Winter 3rd Lecture timing mismatch');
     }
     if (monL3.allocations.PCM.subject !== 'Chemistry' || Boolean(monL3.allocations.PCM.teacher)) {
-      throw new Error('Expected Winter Third Lecture PCM to be Chemistry with blank teacher');
+      throw new Error('Expected Winter 3rd Lecture PCM to be Chemistry with blank teacher');
     }
     if (monL3.allocations.PCB.subject !== 'Chemistry' || Boolean(monL3.allocations.PCB.teacher)) {
-      throw new Error('Expected Winter Third Lecture PCB to be Chemistry with blank teacher');
+      throw new Error('Expected Winter 3rd Lecture PCB to be Chemistry with blank teacher');
     }
     if (monL3.allocations.COMMERCE.subject !== 'Accountancy' || monL3.allocations.COMMERCE.teacher) {
-      throw new Error('Expected Winter Third Lecture Commerce to be Accountancy with no teacher name');
+      throw new Error('Expected Winter 3rd Lecture Commerce to be Accountancy with no teacher name');
     }
     if (monL3.allocations.HUMANITIES.subject !== 'Political Science' || monL3.allocations.HUMANITIES.teacher) {
-      throw new Error('Expected Winter Mon-Wed Third Lecture Humanities to be Political Science with no teacher name');
+      throw new Error('Expected Winter Mon-Wed 3rd Lecture Humanities to be Political Science with no teacher name');
     }
     if (thuL3.allocations.HUMANITIES.subject !== 'History' || thuL3.allocations.HUMANITIES.teacher) {
-      throw new Error('Expected Winter Thu-Sat Third Lecture Humanities to be History with no teacher name');
+      throw new Error('Expected Winter Thu-Sat 3rd Lecture Humanities to be History with no teacher name');
     }
 
-    // --- WINTER TIMETABLE: FOURTH LECTURE (11:10 AM – 11:50 AM) ---
-    const monL4 = getCurrentAndNextPeriod(mondaySchedule, 11 * 60 + 25).current;
-    if (!monL4 || monL4.periodNumber !== 4) throw new Error('Expected Winter Fourth Lecture on Monday');
+    // --- WINTER TIMETABLE: 4th LECTURE (11:15 AM – 11:55 AM) ---
+    const monL4 = getCurrentAndNextPeriod(mondaySchedule, 11 * 60 + 30).current;
+    if (!monL4 || monL4.periodNumber !== 4) throw new Error('Expected Winter 4th Lecture on Monday');
+    if (monL4.startTime !== '11:15' || monL4.endTime !== '11:55') throw new Error('Winter 4th Lecture timing mismatch');
     if (monL4.allocations.PCM.subject !== 'Mathematics' || monL4.allocations.PCM.teacher) {
-      throw new Error('Expected Winter Fourth Lecture PCM to be Mathematics with no teacher name');
+      throw new Error('Expected Winter 4th Lecture PCM to be Mathematics with no teacher name');
     }
     if (monL4.allocations.PCB.subject !== 'Biology' || monL4.allocations.PCB.teacher) {
-      throw new Error('Expected Winter Fourth Lecture PCB to be Biology with no teacher name');
+      throw new Error('Expected Winter 4th Lecture PCB to be Biology with no teacher name');
     }
     for (const freeSt of ['COMMERCE', 'HUMANITIES'] as const) {
       if (monL4.allocations[freeSt].subject !== 'Free' || !monL4.allocations[freeSt].isFree || monL4.allocations[freeSt].teacher) {
-        throw new Error(`Expected Winter Fourth Lecture ${freeSt} to be Free with no teacher`);
+        throw new Error(`Expected Winter 4th Lecture ${freeSt} to be Free with no teacher`);
       }
     }
 
-    // --- WINTER TIMETABLE: FIFTH LECTURE (12:15 PM – 12:55 PM) ---
-    const monL5 = getCurrentAndNextPeriod(mondaySchedule, 12 * 60 + 30).current;
-    if (!monL5 || monL5.periodNumber !== 5) {
-      throw new Error('Expected Winter Fifth Lecture on Monday');
-    }
-    if (monL5.allocations.PCM.subject !== 'Free' || !monL5.allocations.PCM.isFree || monL5.allocations.PCM.teacher) {
-      throw new Error('Expected Winter Fifth Lecture PCM to be Free');
-    }
-    if (monL5.allocations.PCB.subject !== 'Free' || !monL5.allocations.PCB.isFree || monL5.allocations.PCB.teacher) {
-      throw new Error('Expected Winter Fifth Lecture PCB to be Free');
-    }
-    if (monL5.allocations.COMMERCE.subject !== 'Economics' || monL5.allocations.COMMERCE.teacher) {
-      throw new Error('Expected Winter Fifth Lecture Commerce to be Economics with no teacher name');
-    }
-    if (monL5.allocations.HUMANITIES.subject !== 'Economics' || monL5.allocations.HUMANITIES.teacher) {
-      throw new Error('Expected Winter Fifth Lecture Humanities to be Economics with no teacher name');
+    // 12:05 PM -> Winter Lunch Break (11:55 AM – 12:15 PM)
+    const resLunch = getCurrentAndNextPeriod(mondaySchedule, 12 * 60 + 5);
+    if (!resLunch.current || !resLunch.current.isBreak || resLunch.current.startTime !== '11:55' || resLunch.current.endTime !== '12:15') {
+      throw new Error('Expected Winter Lunch Break (11:55 - 12:15) at 12:05 PM');
     }
 
-    // --- WINTER TIMETABLE: SIXTH LECTURE (12:55 PM – 1:35 PM) ---
+    // --- WINTER TIMETABLE: 5th LECTURE (12:15 PM – 12:55 PM) ---
+    const monL5 = getCurrentAndNextPeriod(mondaySchedule, 12 * 60 + 30).current;
+    const thuL5 = getCurrentAndNextPeriod(thursdaySchedule, 12 * 60 + 30).current;
+    if (!monL5 || monL5.periodNumber !== 5 || !thuL5 || thuL5.periodNumber !== 5) {
+      throw new Error('Expected Winter 5th Lecture on Monday and Thursday');
+    }
+    if (monL5.allocations.PCM.subject !== 'Physics' || monL5.allocations.PCM.teacher) {
+      throw new Error('Expected Winter Mon-Wed 5th Lecture PCM to be Physics with no teacher name');
+    }
+    if (monL5.allocations.PCB.subject !== 'Physics' || monL5.allocations.PCB.teacher) {
+      throw new Error('Expected Winter Mon-Wed 5th Lecture PCB to be Physics with no teacher name');
+    }
+    if (thuL5.allocations.PCM.subject !== 'Chemistry' || thuL5.allocations.PCM.teacher) {
+      throw new Error('Expected Winter Thu-Sat 5th Lecture PCM to be Chemistry with no teacher name');
+    }
+    if (thuL5.allocations.PCB.subject !== 'Chemistry' || thuL5.allocations.PCB.teacher) {
+      throw new Error('Expected Winter Thu-Sat 5th Lecture PCB to be Chemistry with no teacher name');
+    }
+    if (monL5.allocations.COMMERCE.subject !== 'Economics' || monL5.allocations.COMMERCE.teacher) {
+      throw new Error('Expected Winter 5th Lecture Commerce to be Economics with no teacher name');
+    }
+    if (monL5.allocations.HUMANITIES.subject !== 'Economics' || monL5.allocations.HUMANITIES.teacher) {
+      throw new Error('Expected Winter 5th Lecture Humanities to be Economics with no teacher name');
+    }
+
+    // --- WINTER TIMETABLE: 6th LECTURE (12:55 PM – 01:35 PM) ---
     const monL6 = getCurrentAndNextPeriod(mondaySchedule, 13 * 60 + 10).current;
     const thuL6 = getCurrentAndNextPeriod(thursdaySchedule, 13 * 60 + 10).current;
     if (!monL6 || monL6.periodNumber !== 6 || !thuL6 || thuL6.periodNumber !== 6) {
-      throw new Error('Expected Winter Sixth Lecture on Monday and Thursday');
+      throw new Error('Expected Winter 6th Lecture on Monday and Thursday');
     }
     for (const st of streams) {
       if (monL6.allocations[st].subject !== 'Physical Education + AI' || monL6.allocations[st].teacher) {
-        throw new Error(`Expected Winter Mon-Wed Sixth Lecture ${st} to be Physical Education + AI (no teacher)`);
+        throw new Error(`Expected Winter Mon-Wed 6th Lecture ${st} to be Physical Education + AI (no teacher)`);
       }
       if (thuL6.allocations[st].subject !== 'Fine Arts + AI' || thuL6.allocations[st].teacher) {
-        throw new Error(`Expected Winter Thu-Sat Sixth Lecture ${st} to be Fine Arts + AI (no teacher)`);
+        throw new Error(`Expected Winter Thu-Sat 6th Lecture ${st} to be Fine Arts + AI (no teacher)`);
       }
     }
 
-    // 01:45 PM -> Winter After-School Waiting Period (1:35 PM to 2:30 PM)
+    // 01:45 PM -> Winter Dispersal / Waiting (01:35 PM to 02:30 PM)
     const resAfterSchool = getCurrentAndNextPeriod(mondaySchedule, 13 * 60 + 45);
     if (!resAfterSchool.current || !resAfterSchool.current.isAfterSchool) {
-      throw new Error('Expected Winter After-School Waiting Period at 1:45 PM');
+      throw new Error('Expected Winter Dispersal / Waiting Period at 01:45 PM');
     }
     if (resAfterSchool.current.startTime !== '13:35' || resAfterSchool.current.endTime !== '14:30') {
-      throw new Error('Expected Winter After-School period timing to be 13:35 - 14:30');
+      throw new Error('Expected Winter Dispersal / Waiting period timing to be 13:35 - 14:30');
     }
     if (resAfterSchool.current.periodNumber !== -3) {
       throw new Error('Expected After-School period not to have a regular lecture number');
@@ -276,17 +316,17 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
     const valid = validatePeriodTimes({ startTime: '14:35', endTime: '15:10' }, monday);
     if (!valid.valid) throw new Error(`Validation failed unexpectedly: ${valid.error}`);
 
-    // Overlapping period with Morning Prayer (08:30 - 09:00)
-    const overlap = validatePeriodTimes({ startTime: '08:25', endTime: '08:50' }, monday);
-    if (overlap.valid) throw new Error('Expected overlap detection between 08:25 and 08:50');
+    // Overlapping period with Prayer / Assembly (08:35 - 09:05)
+    const overlap = validatePeriodTimes({ startTime: '08:40', endTime: '09:00' }, monday);
+    if (overlap.valid) throw new Error('Expected overlap detection between 08:40 and 09:00');
 
-    // Overlapping period with School Entry Time (08:00 - 08:20)
+    // Overlapping period with School Entry (08:00 - 08:30)
     const overlapEntry = validatePeriodTimes({ startTime: '08:05', endTime: '08:25' }, monday);
-    if (overlapEntry.valid) throw new Error('Expected overlap detection during School Entry Time (08:00 - 08:20)');
+    if (overlapEntry.valid) throw new Error('Expected overlap detection during School Entry (08:00 - 08:30)');
 
-    // Overlapping period with After-School Waiting period (13:35 - 14:30)
+    // Overlapping period with Dispersal / Waiting period (13:35 - 14:30)
     const overlapAfterSchool = validatePeriodTimes({ startTime: '13:45', endTime: '14:15' }, monday);
-    if (overlapAfterSchool.valid) throw new Error('Expected overlap detection during After-School period (13:35 - 14:30)');
+    if (overlapAfterSchool.valid) throw new Error('Expected overlap detection during Dispersal / Waiting period (13:35 - 14:30)');
   });
 
   // 4. Timer calculations after tab suspension
@@ -3382,10 +3422,10 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
           throw new Error(`Missing lecture period on ${day}`);
         }
 
-        // 1st Lecture (09:00 - 09:40)
+        // 1st Lecture (09:05 - 09:45)
         if (
-          p1.startTime !== '09:00' ||
-          p1.endTime !== '09:40' ||
+          p1.startTime !== '09:05' ||
+          p1.endTime !== '09:45' ||
           p1.allocations.PCM.subject !== 'Physics' ||
           Boolean(p1.allocations.PCM.teacher) ||
           p1.allocations.PCB.subject !== 'Physics' ||
@@ -3399,16 +3439,21 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
           throw new Error(`Winter 1st Lecture mismatch on ${day}`);
         }
 
-        // 2nd Lecture (09:40 - 10:20)
+        // 2nd Lecture (09:45 - 10:25)
+        if (p2.startTime !== '09:45' || p2.endTime !== '10:25') {
+          throw new Error(`Winter 2nd Lecture timing mismatch on ${day}`);
+        }
         for (const st of ['PCM', 'PCB', 'COMMERCE', 'HUMANITIES'] as const) {
           if (p2.allocations[st].subject !== 'English' || Boolean(p2.allocations[st].teacher)) {
             throw new Error(`Winter 2nd Lecture ${st} mismatch on ${day}`);
           }
         }
 
-        // 3rd Lecture (10:30 - 11:10)
+        // 3rd Lecture (10:35 - 11:15)
         const expectedHumP3 = isMonWed ? 'Political Science' : 'History';
         if (
+          p3.startTime !== '10:35' ||
+          p3.endTime !== '11:15' ||
           p3.allocations.PCM.subject !== 'Chemistry' ||
           Boolean(p3.allocations.PCM.teacher) ||
           p3.allocations.PCB.subject !== 'Chemistry' ||
@@ -3421,8 +3466,10 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
           throw new Error(`Winter 3rd Lecture mismatch on ${day}`);
         }
 
-        // 4th Lecture (11:10 - 11:50)
+        // 4th Lecture (11:15 - 11:55)
         if (
+          p4.startTime !== '11:15' ||
+          p4.endTime !== '11:55' ||
           p4.allocations.PCM.subject !== 'Mathematics' ||
           Boolean(p4.allocations.PCM.teacher) ||
           p4.allocations.PCB.subject !== 'Biology' ||
@@ -3437,12 +3484,15 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
           throw new Error(`Winter 4th Lecture mismatch on ${day}`);
         }
 
-        // 5th Lecture (12:15 - 12:55)
+        // 5th Lecture (12:15 - 12:55): PCM/PCB Mon-Wed Physics, Thu-Sat Chemistry; Commerce/Humanities Economics
+        const expectedScienceP5 = isMonWed ? 'Physics' : 'Chemistry';
         if (
-          p5.allocations.PCM.subject !== 'Free' ||
-          !p5.allocations.PCM.isFree ||
-          p5.allocations.PCB.subject !== 'Free' ||
-          !p5.allocations.PCB.isFree ||
+          p5.startTime !== '12:15' ||
+          p5.endTime !== '12:55' ||
+          p5.allocations.PCM.subject !== expectedScienceP5 ||
+          Boolean(p5.allocations.PCM.teacher) ||
+          p5.allocations.PCB.subject !== expectedScienceP5 ||
+          Boolean(p5.allocations.PCB.teacher) ||
           p5.allocations.COMMERCE.subject !== 'Economics' ||
           Boolean(p5.allocations.COMMERCE.teacher) ||
           p5.allocations.HUMANITIES.subject !== 'Economics' ||
@@ -3575,7 +3625,7 @@ export async function runAllVerificationTests(): Promise<TestResult[]> {
       for (const day of DAYS_OF_WEEK) {
         const wFourth = winterTimetable[day].find((p) => p.periodNumber === 4);
         const sFourth = summerTimetable[day].find((p) => p.periodNumber === 4);
-        if (!wFourth || wFourth.startTime !== '11:10' || wFourth.endTime !== '11:50') {
+        if (!wFourth || wFourth.startTime !== '11:15' || wFourth.endTime !== '11:55') {
           throw new Error(`Winter Fourth Lecture timing mismatch on ${day}: ${wFourth?.startTime} - ${wFourth?.endTime}`);
         }
         if (!sFourth || sFourth.startTime !== '10:40' || sFourth.endTime !== '11:20') {

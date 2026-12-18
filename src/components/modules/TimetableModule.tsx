@@ -190,7 +190,7 @@ export const TimetableModule: React.FC = () => {
               </div>
               <span className="text-[11px] font-mono-code text-[#9c968a]">
                 {timetableVersion === 'winter'
-                  ? 'Winter Schedule • 8:00 AM – 2:30 PM (Default)'
+                  ? 'Winter Schedule • 08:00 AM – 02:30 PM (Default)'
                   : 'Summer Schedule • 7:30 AM – 2:00 PM'}
               </span>
             </div>
@@ -373,7 +373,9 @@ export const TimetableModule: React.FC = () => {
 
             // Morning Routine Cards
             if (period.isMorningRoutine || (period.periodNumber < 0 && !period.isBreak && !period.isAfterSchool)) {
-              const isEntry = period.title.toLowerCase().includes('entry');
+              const lowerTitle = period.title.toLowerCase();
+              const isEntry = lowerTitle.includes('entry');
+              const isMoveToAssembly = lowerTitle.includes('move to assembly');
               return (
                 <div
                   key={period.id}
@@ -388,7 +390,7 @@ export const TimetableModule: React.FC = () => {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-[#789c80]/20">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <span className="px-2.5 py-1 rounded bg-[#153929]/80 border border-[#789c80]/40 text-[#b6cfb9] font-mono-code text-xs font-bold uppercase tracking-wider">
-                        {isEntry ? 'CAMPUS ARRIVAL' : 'MORNING ASSEMBLY'}
+                        {isEntry ? 'CAMPUS ARRIVAL' : isMoveToAssembly ? 'ASSEMBLY TRANSITION' : 'MORNING ASSEMBLY'}
                       </span>
                       <h3 className="font-hud font-bold text-base sm:text-lg text-[#f3efe6]">
                         {period.title}
@@ -416,7 +418,11 @@ export const TimetableModule: React.FC = () => {
                     <div className="w-2.5 h-2.5 rounded-full bg-[#789c80] mt-1 shrink-0" />
                     <div>
                       <div className="font-hud font-bold text-[#e0be6f] uppercase tracking-wide text-xs">
-                        {isEntry ? 'Student Arrival & Campus Entry' : 'Morning Assembly & School Prayer'}
+                        {isEntry
+                          ? 'Student Arrival & Campus Entry'
+                          : isMoveToAssembly
+                          ? 'Proceeding to Morning Assembly Ground'
+                          : 'Morning Assembly & School Prayer'}
                       </div>
                       <p className="text-[#c9c2b6] mt-0.5 leading-relaxed">
                         {period.description || period.notes}
@@ -596,7 +602,6 @@ export const TimetableModule: React.FC = () => {
                     if (period.periodNumber === 3 && st === 'HUMANITIES') {
                       weekdayVariationNote = 'Mon–Wed: Political Science • Thu–Sat: History';
                     } else if (
-                      timetableVersion === 'summer' &&
                       period.periodNumber === 5 &&
                       (st === 'PCM' || st === 'PCB')
                     ) {

@@ -85,33 +85,44 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
         <tbody>
           {!isSummer ? (
             <>
-              {/* WINTER: SCHOOL ENTRY TIME — 8:00 AM – 8:20 AM */}
+              {/* WINTER: SCHOOL ENTRY — 08:00 AM – 08:30 AM */}
               <tr className="border-b border-slate-700">
                 <td className="py-1 px-2 border-r border-slate-800 font-bold bg-slate-100">
-                  <div>School Entry Time</div>
-                  <div className="text-[9.5px] text-slate-600 font-mono">8:00 AM – 8:20 AM</div>
+                  <div>School Entry</div>
+                  <div className="text-[9.5px] text-slate-600 font-mono">08:00 AM – 08:30 AM</div>
                 </td>
                 <td colSpan={4} className="py-1 px-2 text-center bg-slate-50 font-semibold text-slate-800">
                   Campus Gates Open, Student Entry, Arrival Verification &amp; Settling In (All Streams)
                 </td>
               </tr>
 
-              {/* WINTER: MORNING PRAYER — 8:30 AM – 9:00 AM */}
+              {/* WINTER: MOVE TO ASSEMBLY — 08:30 AM – 08:35 AM */}
               <tr className="border-b border-slate-700">
                 <td className="py-1 px-2 border-r border-slate-800 font-bold bg-slate-100">
-                  <div>Morning Prayer</div>
-                  <div className="text-[9.5px] text-slate-600 font-mono">8:30 AM – 9:00 AM</div>
+                  <div>Move to Assembly</div>
+                  <div className="text-[9.5px] text-slate-600 font-mono">08:30 AM – 08:35 AM</div>
+                </td>
+                <td colSpan={4} className="py-1 px-2 text-center bg-slate-50 font-semibold text-slate-800">
+                  Students Line Up Class-Wise &amp; Proceed to Morning Assembly Ground (All Streams)
+                </td>
+              </tr>
+
+              {/* WINTER: PRAYER / ASSEMBLY — 08:35 AM – 09:05 AM */}
+              <tr className="border-b border-slate-700">
+                <td className="py-1 px-2 border-r border-slate-800 font-bold bg-slate-100">
+                  <div>Prayer / Assembly</div>
+                  <div className="text-[9.5px] text-slate-600 font-mono">08:35 AM – 09:05 AM</div>
                 </td>
                 <td colSpan={4} className="py-1 px-2 text-center bg-slate-50 font-semibold text-slate-800">
                   Morning Assembly, School Prayer, Pledge, Thought for the Day &amp; National Anthem (All Streams)
                 </td>
               </tr>
 
-              {/* WINTER: FIRST LECTURE — 9:00 AM – 9:40 AM */}
+              {/* WINTER: 1st LECTURE — 09:05 AM – 09:45 AM */}
               <tr className="border-b border-slate-700">
                 <td className="py-1 px-2 border-r border-slate-800 font-bold bg-slate-100">
-                  <div>First Lecture</div>
-                  <div className="text-[9.5px] text-slate-600 font-mono">9:00 AM – 9:40 AM</div>
+                  <div>1st Lecture</div>
+                  <div className="text-[9.5px] text-slate-600 font-mono">09:05 AM – 09:45 AM</div>
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Physics</div>
@@ -127,11 +138,11 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
               </tr>
 
-              {/* WINTER: SECOND LECTURE — 9:40 AM – 10:20 AM */}
+              {/* WINTER: 2nd LECTURE — 09:45 AM – 10:25 AM */}
               <tr className="border-b border-slate-700">
                 <td className="py-1 px-2 border-r border-slate-800 font-bold bg-slate-100">
-                  <div>Second Lecture</div>
-                  <div className="text-[9.5px] text-slate-600 font-mono">9:40 AM – 10:20 AM</div>
+                  <div>2nd Lecture</div>
+                  <div className="text-[9.5px] text-slate-600 font-mono">09:45 AM – 10:25 AM</div>
                 </td>
                 {streams.map((s) => (
                   <td key={s.id} className="py-1 px-2 border-r last:border-r-0 border-slate-800 text-center">
@@ -140,21 +151,21 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 ))}
               </tr>
 
-              {/* WINTER: FRUIT BREAK — 10:20 AM – 10:30 AM */}
+              {/* WINTER: FRUIT BREAK — 10:25 AM – 10:35 AM */}
               <tr className="border-b border-slate-700 bg-amber-50/80">
                 <td className="py-0.5 px-2 border-r border-slate-800 font-bold text-slate-800">
-                  <span className="text-[9.5px] font-mono">10:20 AM – 10:30 AM</span>
+                  <span className="text-[9.5px] font-mono">10:25 AM – 10:35 AM</span>
                 </td>
                 <td colSpan={4} className="py-0.5 px-2 text-center font-bold text-slate-800 uppercase tracking-wider text-[10px]">
                   — Fruit Break (Nutrition &amp; Classroom Relaxation) —
                 </td>
               </tr>
 
-              {/* WINTER: THIRD LECTURE — 10:30 AM – 11:10 AM */}
+              {/* WINTER: 3rd LECTURE — 10:35 AM – 11:15 AM */}
               <tr className="border-b border-slate-700">
                 <td className="py-1 px-2 border-r border-slate-800 font-bold bg-slate-100">
-                  <div>Third Lecture</div>
-                  <div className="text-[9.5px] text-slate-600 font-mono">10:30 AM – 11:10 AM</div>
+                  <div>3rd Lecture</div>
+                  <div className="text-[9.5px] text-slate-600 font-mono">10:35 AM – 11:15 AM</div>
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Chemistry</div>
@@ -170,11 +181,11 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
               </tr>
 
-              {/* WINTER: FOURTH LECTURE — 11:10 AM – 11:50 AM */}
+              {/* WINTER: 4th LECTURE — 11:15 AM – 11:55 AM */}
               <tr className="border-b border-slate-700">
                 <td className="py-1 px-2 border-r border-slate-800 font-bold bg-slate-100">
-                  <div>Fourth Lecture</div>
-                  <div className="text-[9.5px] text-slate-600 font-mono">11:10 AM – 11:50 AM</div>
+                  <div>4th Lecture</div>
+                  <div className="text-[9.5px] text-slate-600 font-mono">11:15 AM – 11:55 AM</div>
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Mathematics</div>
@@ -190,27 +201,27 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
               </tr>
 
-              {/* WINTER: LUNCH BREAK — 11:50 AM – 12:15 PM */}
+              {/* WINTER: LUNCH BREAK — 11:55 AM – 12:15 PM */}
               <tr className="border-b border-slate-700 bg-amber-50/80">
                 <td className="py-0.5 px-2 border-r border-slate-800 font-bold text-slate-800">
-                  <span className="text-[9.5px] font-mono">11:50 AM – 12:15 PM</span>
+                  <span className="text-[9.5px] font-mono">11:55 AM – 12:15 PM</span>
                 </td>
                 <td colSpan={4} className="py-0.5 px-2 text-center font-bold text-slate-800 uppercase tracking-wider text-[10px]">
                   — Lunch Break (Cafeteria &amp; Recess) —
                 </td>
               </tr>
 
-              {/* WINTER: FIFTH LECTURE — 12:15 PM – 12:55 PM */}
+              {/* WINTER: 5th LECTURE — 12:15 PM – 12:55 PM */}
               <tr className="border-b border-slate-700">
                 <td className="py-1 px-2 border-r border-slate-800 font-bold bg-slate-100">
-                  <div>Fifth Lecture</div>
+                  <div>5th Lecture</div>
                   <div className="text-[9.5px] text-slate-600 font-mono">12:15 PM – 12:55 PM</div>
                 </td>
-                <td className="py-1 px-2 border-r border-slate-800 text-center bg-slate-50">
-                  <div className="font-bold text-slate-700">Free</div>
+                <td className="py-1 px-2 border-r border-slate-800 text-center">
+                  <div className="font-bold text-slate-900">Physics (Mon–Wed) / Chemistry (Thu–Sat)</div>
                 </td>
-                <td className="py-1 px-2 border-r border-slate-800 text-center bg-slate-50">
-                  <div className="font-bold text-slate-700">Free</div>
+                <td className="py-1 px-2 border-r border-slate-800 text-center">
+                  <div className="font-bold text-slate-900">Physics (Mon–Wed) / Chemistry (Thu–Sat)</div>
                 </td>
                 <td className="py-1 px-2 border-r border-slate-800 text-center">
                   <div className="font-bold text-slate-900">Economics</div>
@@ -220,11 +231,11 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
                 </td>
               </tr>
 
-              {/* WINTER: SIXTH LECTURE — 12:55 PM – 1:35 PM */}
+              {/* WINTER: 6th LECTURE — 12:55 PM – 01:35 PM */}
               <tr className="border-b border-slate-700">
                 <td className="py-1 px-2 border-r border-slate-800 font-bold bg-slate-100">
-                  <div>Sixth Lecture</div>
-                  <div className="text-[9.5px] text-slate-600 font-mono">12:55 PM – 1:35 PM</div>
+                  <div>6th Lecture</div>
+                  <div className="text-[9.5px] text-slate-600 font-mono">12:55 PM – 01:35 PM</div>
                 </td>
                 {streams.map((s) => (
                   <td key={s.id} className="py-1 px-2 border-r last:border-r-0 border-slate-800 text-center">
@@ -388,20 +399,20 @@ export const PrintableTimetable: React.FC<PrintableTimetableProps> = ({ version 
           {/* AFTER-SCHOOL WAITING PERIOD */}
           <tr className="bg-slate-100/90 font-semibold text-slate-900">
             <td className="py-1 px-2 border-r border-slate-800 font-bold bg-slate-200">
-              <div className="text-[10px] font-bold">School Off / Dispersal</div>
+              <div className="text-[10px] font-bold">{isSummer ? 'School Off / Dispersal' : 'Dispersal / Waiting'}</div>
               <div className="text-[9.5px] text-slate-700 font-mono">{meta.waitingLabel}</div>
             </td>
             <td colSpan={4} className="py-1 px-2.5 border-slate-800 text-left">
               <div className="flex items-center justify-between mb-0.5">
                 <span className="font-bold text-slate-900 text-[11px]">
-                  School Off / Dispersal &amp; Waiting Period
+                  {isSummer ? 'School Off / Dispersal & Waiting Period' : 'Dispersal / Waiting'}
                 </span>
                 <span className="px-1.5 py-0.5 rounded border border-slate-400 bg-white text-[9px] font-bold uppercase">
                   Status: All regular classes finished at {meta.classesEndLabel}
                 </span>
               </div>
               <p className="text-[9.5px] text-slate-700 font-normal">
-                Students are free from classes and may wait for their siblings, school bus/van, or parents until departure (Waiting window ends at {isSummer ? '2:00 PM' : '2:30 PM'}; not a lecture).
+                Students are free from classes and may wait for their siblings, school bus/van, or parents until departure (Waiting window ends at {isSummer ? '2:00 PM' : '02:30 PM'}; not a lecture).
               </p>
             </td>
           </tr>

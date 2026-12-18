@@ -997,52 +997,60 @@ export function buildTimetablePdfDocument(version?: TimetableVersion | 'current'
   if (!isSummer) {
     // --- WINTER TIMETABLE LECTURES (DEFAULT) ---
     drawSpanningRow(
-      'School Entry Time',
-      '8:00 AM – 8:20 AM',
+      'School Entry',
+      '08:00 AM – 08:30 AM',
       'Campus Gates Open, Student Entry, Arrival Verification & Settling In (All Streams)',
-      9.5,
+      9,
       [248, 250, 252]
     );
 
     drawSpanningRow(
-      'Morning Prayer',
-      '8:30 AM – 9:00 AM',
+      'Move to Assembly',
+      '08:30 AM – 08:35 AM',
+      'Students Line Up Class-Wise & Proceed to Morning Assembly Ground (All Streams)',
+      8.5,
+      [248, 250, 252]
+    );
+
+    drawSpanningRow(
+      'Prayer / Assembly',
+      '08:35 AM – 09:05 AM',
       'Morning Assembly, School Prayer, Pledge, Thought for the Day & National Anthem (All Streams)',
-      9.5,
+      9,
       [248, 250, 252]
     );
 
     drawStreamRow(
-      'First Lecture',
-      '9:00 AM – 9:40 AM',
+      '1st Lecture',
+      '09:05 AM – 09:45 AM',
       { subject: 'Physics' },
       { subject: 'Physics' },
       { subject: 'Free' },
       { subject: 'Business Studies' },
-      11
+      10.5
     );
 
     drawStreamRow(
-      'Second Lecture',
-      '9:40 AM – 10:20 AM',
+      '2nd Lecture',
+      '09:45 AM – 10:25 AM',
       { subject: 'English' },
       { subject: 'English' },
       { subject: 'English' },
       { subject: 'English' },
-      11
+      10.5
     );
 
     drawSpanningRow(
       'Fruit Break',
-      '10:20 AM – 10:30 AM',
+      '10:25 AM – 10:35 AM',
       'Fruit Break (Nutrition & Classroom Relaxation — All Streams)',
       8.5,
       [254, 243, 199]
     );
 
     drawStreamRow(
-      'Third Lecture',
-      '10:30 AM – 11:10 AM',
+      '3rd Lecture',
+      '10:35 AM – 11:15 AM',
       { subject: 'Chemistry' },
       { subject: 'Chemistry' },
       {
@@ -1050,52 +1058,52 @@ export function buildTimetablePdfDocument(version?: TimetableVersion | 'current'
         secondLine: '[Th-S] History',
       },
       { subject: 'Accountancy' },
-      12
+      11.5
     );
 
     drawStreamRow(
-      'Fourth Lecture',
-      '11:10 AM – 11:50 AM',
+      '4th Lecture',
+      '11:15 AM – 11:55 AM',
       { subject: 'Mathematics' },
       { subject: 'Biology' },
       { subject: 'Free' },
       { subject: 'Free' },
-      11
+      10.5
     );
 
     drawSpanningRow(
       'Lunch Break',
-      '11:50 AM – 12:15 PM',
+      '11:55 AM – 12:15 PM',
       'Lunch Break (Cafeteria & Recess — All Streams)',
       8.5,
       [254, 243, 199]
     );
 
     drawStreamRow(
-      'Fifth Lecture',
+      '5th Lecture',
       '12:15 PM – 12:55 PM',
-      { subject: 'Free' },
-      { subject: 'Free' },
+      { subject: '[M-W] Physics', secondLine: '[Th-S] Chemistry' },
+      { subject: '[M-W] Physics', secondLine: '[Th-S] Chemistry' },
       { subject: 'Economics' },
       { subject: 'Economics' },
-      12
+      11.5
     );
 
     drawStreamRow(
-      'Sixth Lecture',
-      '12:55 PM – 1:35 PM',
+      '6th Lecture',
+      '12:55 PM – 01:35 PM',
       { subject: '[M-W] Physical Education + AI', secondLine: '[Th-S] Fine Arts + AI' },
       { subject: '[M-W] Physical Education + AI', secondLine: '[Th-S] Fine Arts + AI' },
       { subject: '[M-W] Physical Education + AI', secondLine: '[Th-S] Fine Arts + AI' },
       { subject: '[M-W] Physical Education + AI', secondLine: '[Th-S] Fine Arts + AI' },
-      12
+      11.5
     );
 
     drawSpanningRow(
-      'Dispersal & Waiting',
-      '1:35 PM – 2:30 PM',
-      'School Off / Dispersal & Waiting Period: All regular classes finished at 1:35 PM. Bus/van and sibling pickup until 2:30 PM.',
-      9.5,
+      'Dispersal / Waiting',
+      '01:35 PM – 02:30 PM',
+      'Dispersal / Waiting: All regular classes finished at 01:35 PM. Bus/van and sibling pickup until 02:30 PM.',
+      9,
       [241, 245, 249]
     );
   } else {

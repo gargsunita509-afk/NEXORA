@@ -21,11 +21,11 @@ export const TIMETABLE_METADATA: Record<TimetableVersion, TimetableMetadata> = {
     version: 'winter',
     label: 'WINTER TIMETABLE',
     shortLabel: 'Winter (Default)',
-    hoursLabel: '8:00 AM – 2:30 PM',
-    classesEndLabel: '1:35 PM',
-    waitingLabel: '1:35 PM – 2:30 PM',
+    hoursLabel: '08:00 AM – 02:30 PM',
+    classesEndLabel: '01:35 PM',
+    waitingLabel: '01:35 PM – 02:30 PM',
     inCharge: 'Diksha Mam',
-    description: 'Winter schedule (8:00 AM – 2:30 PM • Regular classes end at 1:35 PM)',
+    description: 'Winter schedule (08:00 AM – 02:30 PM • Regular classes end at 01:35 PM)',
   },
   summer: {
     version: 'summer',
@@ -99,58 +99,77 @@ export function getActiveTimetableMetadata(
 
 /**
  * WINTER CLASS 11 TIMETABLE (Default)
- * Hours: 8:00 AM – 2:30 PM (Regular classes finish at 1:35 PM)
+ * Hours: 08:00 AM – 02:30 PM (Regular classes finish at 01:35 PM)
  * Class In-Charge: Diksha Mam
  */
 export function createWinterDaySchedule(day: DayOfWeek): Period[] {
   const isFirstHalfOfWeek = day === 'Monday' || day === 'Tuesday' || day === 'Wednesday';
 
   return [
-    // 1. SCHOOL ENTRY TIME — 8:00 AM to 8:20 AM
+    // 1. SCHOOL ENTRY — 08:00 AM to 08:30 AM
     {
       id: `${day}-entry`,
       periodNumber: -10,
-      title: 'School Entry Time',
+      title: 'School Entry',
       startTime: '08:00',
-      endTime: '08:20',
+      endTime: '08:30',
       isMorningRoutine: true,
       statusText: 'Campus Entry',
       description: 'Campus gates open, student entry, arrival verification and settling in.',
       notes: 'Campus gates open, student entry, arrival verification and settling in.',
       allocations: {
-        PCM: { subject: 'School Entry Time', teacher: 'Campus Arrival' },
-        PCB: { subject: 'School Entry Time', teacher: 'Campus Arrival' },
-        HUMANITIES: { subject: 'School Entry Time', teacher: 'Campus Arrival' },
-        COMMERCE: { subject: 'School Entry Time', teacher: 'Campus Arrival' },
+        PCM: { subject: 'School Entry' },
+        PCB: { subject: 'School Entry' },
+        HUMANITIES: { subject: 'School Entry' },
+        COMMERCE: { subject: 'School Entry' },
       },
     },
 
-    // MORNING PRAYER — 8:30 AM to 9:00 AM
+    // 2. MOVE TO ASSEMBLY — 08:30 AM to 08:35 AM
+    {
+      id: `${day}-move-assembly`,
+      periodNumber: -12,
+      title: 'Move to Assembly',
+      startTime: '08:30',
+      endTime: '08:35',
+      isMorningRoutine: true,
+      statusText: 'Assembly Transition',
+      description: 'Students line up class-wise and proceed calmly to the morning assembly ground.',
+      notes: 'Students line up class-wise and proceed calmly to the morning assembly ground.',
+      allocations: {
+        PCM: { subject: 'Move to Assembly' },
+        PCB: { subject: 'Move to Assembly' },
+        HUMANITIES: { subject: 'Move to Assembly' },
+        COMMERCE: { subject: 'Move to Assembly' },
+      },
+    },
+
+    // 3. PRAYER / ASSEMBLY — 08:35 AM to 09:05 AM
     {
       id: `${day}-prayer`,
       periodNumber: -11,
-      title: 'Morning Prayer',
-      startTime: '08:30',
-      endTime: '09:00',
+      title: 'Prayer / Assembly',
+      startTime: '08:35',
+      endTime: '09:05',
       isMorningRoutine: true,
       statusText: 'Morning Assembly',
       description: 'Morning assembly, school prayer, pledge, thought for the day, and national anthem.',
       notes: 'Morning assembly, school prayer, pledge, thought for the day, and national anthem.',
       allocations: {
-        PCM: { subject: 'Morning Prayer', teacher: 'School Assembly' },
-        PCB: { subject: 'Morning Prayer', teacher: 'School Assembly' },
-        HUMANITIES: { subject: 'Morning Prayer', teacher: 'School Assembly' },
-        COMMERCE: { subject: 'Morning Prayer', teacher: 'School Assembly' },
+        PCM: { subject: 'Prayer / Assembly' },
+        PCB: { subject: 'Prayer / Assembly' },
+        HUMANITIES: { subject: 'Prayer / Assembly' },
+        COMMERCE: { subject: 'Prayer / Assembly' },
       },
     },
 
-    // 1st LECTURE — 9:00 AM to 9:40 AM
+    // 4. 1st LECTURE — 09:05 AM to 09:45 AM
     {
       id: `${day}-p1`,
       periodNumber: 1,
-      title: 'First Lecture',
-      startTime: '09:00',
-      endTime: '09:40',
+      title: '1st Lecture',
+      startTime: '09:05',
+      endTime: '09:45',
       allocations: {
         PCM: { subject: 'Physics' },
         PCB: { subject: 'Physics' },
@@ -159,13 +178,13 @@ export function createWinterDaySchedule(day: DayOfWeek): Period[] {
       },
     },
 
-    // 2nd LECTURE — 9:40 AM to 10:20 AM
+    // 5. 2nd LECTURE — 09:45 AM to 10:25 AM
     {
       id: `${day}-p2`,
       periodNumber: 2,
-      title: 'Second Lecture',
-      startTime: '09:40',
-      endTime: '10:20',
+      title: '2nd Lecture',
+      startTime: '09:45',
+      endTime: '10:25',
       allocations: {
         PCM: { subject: 'English' },
         PCB: { subject: 'English' },
@@ -174,29 +193,29 @@ export function createWinterDaySchedule(day: DayOfWeek): Period[] {
       },
     },
 
-    // FRUIT BREAK — 10:20 AM to 10:30 AM
+    // 6. FRUIT BREAK — 10:25 AM to 10:35 AM
     {
       id: `${day}-fruit-break`,
       periodNumber: -1,
       title: 'Fruit Break',
-      startTime: '10:20',
-      endTime: '10:30',
+      startTime: '10:25',
+      endTime: '10:35',
       isBreak: true,
       allocations: {
-        PCM: { subject: 'Fruit Break', teacher: 'Nutrition & Relaxation' },
-        PCB: { subject: 'Fruit Break', teacher: 'Nutrition & Relaxation' },
-        HUMANITIES: { subject: 'Fruit Break', teacher: 'Nutrition & Relaxation' },
-        COMMERCE: { subject: 'Fruit Break', teacher: 'Nutrition & Relaxation' },
+        PCM: { subject: 'Fruit Break' },
+        PCB: { subject: 'Fruit Break' },
+        HUMANITIES: { subject: 'Fruit Break' },
+        COMMERCE: { subject: 'Fruit Break' },
       },
     },
 
-    // 3rd LECTURE — 10:30 AM to 11:10 AM (Chemistry teacher intentionally left blank)
+    // 7. 3rd LECTURE — 10:35 AM to 11:15 AM
     {
       id: `${day}-p3`,
       periodNumber: 3,
-      title: 'Third Lecture',
-      startTime: '10:30',
-      endTime: '11:10',
+      title: '3rd Lecture',
+      startTime: '10:35',
+      endTime: '11:15',
       allocations: {
         PCM: { subject: 'Chemistry' },
         PCB: { subject: 'Chemistry' },
@@ -207,13 +226,13 @@ export function createWinterDaySchedule(day: DayOfWeek): Period[] {
       },
     },
 
-    // 4th LECTURE — 11:10 AM to 11:50 AM
+    // 8. 4th LECTURE — 11:15 AM to 11:55 AM
     {
       id: `${day}-p4`,
       periodNumber: 4,
-      title: 'Fourth Lecture',
-      startTime: '11:10',
-      endTime: '11:50',
+      title: '4th Lecture',
+      startTime: '11:15',
+      endTime: '11:55',
       allocations: {
         PCM: { subject: 'Mathematics' },
         PCB: { subject: 'Biology' },
@@ -222,43 +241,45 @@ export function createWinterDaySchedule(day: DayOfWeek): Period[] {
       },
     },
 
-    // LUNCH — 11:50 AM to 12:15 PM
+    // 9. LUNCH BREAK — 11:55 AM to 12:15 PM
     {
       id: `${day}-lunch`,
       periodNumber: -2,
       title: 'Lunch Break',
-      startTime: '11:50',
+      startTime: '11:55',
       endTime: '12:15',
       isBreak: true,
       allocations: {
-        PCM: { subject: 'Lunch Break', teacher: 'Cafeteria & Recess' },
-        PCB: { subject: 'Lunch Break', teacher: 'Cafeteria & Recess' },
-        HUMANITIES: { subject: 'Lunch Break', teacher: 'Cafeteria & Recess' },
-        COMMERCE: { subject: 'Lunch Break', teacher: 'Cafeteria & Recess' },
+        PCM: { subject: 'Lunch Break' },
+        PCB: { subject: 'Lunch Break' },
+        HUMANITIES: { subject: 'Lunch Break' },
+        COMMERCE: { subject: 'Lunch Break' },
       },
     },
 
-    // 5th LECTURE — 12:15 PM to 12:55 PM
+    // 10. 5th LECTURE — 12:15 PM to 12:55 PM
+    // PCM & PCB: Mon–Wed Physics, Thu–Sat Chemistry; Commerce & Humanities: Economics
     {
       id: `${day}-p5`,
       periodNumber: 5,
-      title: 'Fifth Lecture',
+      title: '5th Lecture',
       startTime: '12:15',
       endTime: '12:55',
+      notes: 'PCM & PCB: Mon–Wed Physics • Thu–Sat Chemistry',
       allocations: {
-        PCM: { subject: 'Free', isFree: true },
-        PCB: { subject: 'Free', isFree: true },
+        PCM: isFirstHalfOfWeek ? { subject: 'Physics' } : { subject: 'Chemistry' },
+        PCB: isFirstHalfOfWeek ? { subject: 'Physics' } : { subject: 'Chemistry' },
         COMMERCE: { subject: 'Economics' },
         HUMANITIES: { subject: 'Economics' },
       },
     },
 
-    // 6th LECTURE — 12:55 PM to 1:35 PM
+    // 11. 6th LECTURE — 12:55 PM to 01:35 PM
     // Mon–Wed: Physical Education + AI; Thu–Sat: Fine Arts + AI (AI included on all 6 days)
     {
       id: `${day}-p6`,
       periodNumber: 6,
-      title: 'Sixth Lecture',
+      title: '6th Lecture',
       startTime: '12:55',
       endTime: '13:35',
       notes: 'Mon–Wed: Physical Education + AI • Thu–Sat: Fine Arts + AI',
@@ -270,24 +291,24 @@ export function createWinterDaySchedule(day: DayOfWeek): Period[] {
       },
     },
 
-    // AFTER-SCHOOL WAITING PERIOD — 1:35 PM to 2:30 PM
+    // 12. DISPERSAL / WAITING — 01:35 PM to 02:30 PM
     {
       id: `${day}-after-school`,
       periodNumber: -3,
-      title: 'School Off / Dispersal & Waiting Period',
+      title: 'Dispersal / Waiting',
       startTime: '13:35',
       endTime: '14:30',
       isAfterSchool: true,
-      statusText: 'All regular classes finished at 1:35 PM',
+      statusText: 'All regular classes finished at 01:35 PM',
       description:
-        'All regular classes finished at 1:35 PM. Students may wait for their siblings, school bus/van, or parents until departure.',
+        'All regular classes finished at 01:35 PM. Students may wait for their siblings, school bus/van, or parents until departure at 02:30 PM.',
       notes:
         'Waiting period for siblings, school bus/van (not an academic lecture).',
       allocations: {
-        PCM: { subject: 'School Off / Dispersal & Waiting Period', isFree: true },
-        PCB: { subject: 'School Off / Dispersal & Waiting Period', isFree: true },
-        HUMANITIES: { subject: 'School Off / Dispersal & Waiting Period', isFree: true },
-        COMMERCE: { subject: 'School Off / Dispersal & Waiting Period', isFree: true },
+        PCM: { subject: 'Dispersal / Waiting', isFree: true },
+        PCB: { subject: 'Dispersal / Waiting', isFree: true },
+        HUMANITIES: { subject: 'Dispersal / Waiting', isFree: true },
+        COMMERCE: { subject: 'Dispersal / Waiting', isFree: true },
       },
     },
   ];

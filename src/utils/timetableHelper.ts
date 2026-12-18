@@ -143,9 +143,9 @@ export function formatTime12h(time24: string): string {
   if (!time24) return '';
   const [hStr, mStr] = time24.split(':');
   let h = parseInt(hStr, 10);
-  const m = mStr || '00';
+  const m = (mStr || '00').padStart(2, '0');
   const ampm = h >= 12 ? 'PM' : 'AM';
   h = h % 12;
   h = h ? h : 12;
-  return `${h}:${m} ${ampm}`;
+  return `${String(h).padStart(2, '0')}:${m} ${ampm}`;
 }
