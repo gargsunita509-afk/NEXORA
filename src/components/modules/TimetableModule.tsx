@@ -190,7 +190,7 @@ export const TimetableModule: React.FC = () => {
               </div>
               <span className="text-[11px] font-mono-code text-[#9c968a]">
                 {timetableVersion === 'winter'
-                  ? 'Winter Schedule • 08:00 AM – 02:30 PM (Default)'
+                  ? 'Winter Schedule • 08:40 AM – 02:30 PM (Default)'
                   : 'Summer Schedule • 7:30 AM – 2:00 PM'}
               </span>
             </div>
