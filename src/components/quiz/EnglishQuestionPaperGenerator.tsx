@@ -36,6 +36,10 @@ import {
   isAndroidApkEnvironment,
 } from '../../utils/pdfGenerator';
 import {
+  buildCanonicalPaperModel,
+  calculatePaperTotalMarks,
+} from '../../utils/paperDocument';
+import {
   HORNBILL_PROSE_CHAPTERS,
   HORNBILL_POETRY_POEMS,
   SNAPSHOTS_CHAPTERS,
@@ -375,18 +379,9 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
     audioFX.playClick();
     setIsGenerating(true);
     setGenerationError(null);
-    setGenStep('Synthesizing CBSE Class 11 English Core Examination Structure...');
+    setGenStep('Generating questions');
 
-    let t1: number | undefined;
-    let t2: number | undefined;
     try {
-      t1 = window.setTimeout(() => {
-        setGenStep('Compiling Reading Comprehension Passages, Note-Making & Summary...');
-      }, 700);
-
-      t2 = window.setTimeout(() => {
-        setGenStep('Formulating Grammar, Creative Writing prompts & Literature Extracts...');
-      }, 1500);
 
       // Selected literature titles
       const chosenProse = HORNBILL_PROSE_CHAPTERS.filter((c) => selectedProseIds.includes(c.id)).map((c) => c.title);
@@ -407,6 +402,8 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
       const payload = {
         isQuestionPaper: true,
         isEnglishPaper: true,
+        disallowFallback: true,
+        streamProgress: true,
         classLevel: 'Class 11TH',
         stream: selectedStream,
         subject: 'English Core',
@@ -473,7 +470,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
 
       const apiUrl = resolveApiUrl('/api/gemini/quiz');
       const controller = new AbortController();
-      const abortTimer = window.setTimeout(() => controller.abort(), 75000);
+      const abortTimer = window.setTimeout(() => controller.abort(), 110000);
       let response: Response;
       try {
         response = await fetch(apiUrl, {
@@ -491,16 +488,61 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
         window.clearTimeout(abortTimer);
       }
 
-      const rawText = await response.text();
+      const contentType = (response.headers.get('content-type') || '').toLowerCase();
+      let finalStatus = response.status;
       let data: any = null;
-      try {
-        data = rawText ? JSON.parse(rawText) : {};
-      } catch {
-        data = {};
+
+      if (contentType.includes('application/x-ndjson') && response.body && typeof response.body.getReader === 'function') {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let resultEvent: { status?: number; data?: any } | null = null;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed) continue;
+            try {
+              const evt = JSON.parse(trimmed);
+              if (evt?.type === 'phase' && evt.phase) {
+                setGenStep(evt.detail ? `${evt.phase}: ${evt.detail}` : evt.phase);
+              } else if (evt?.type === 'result') {
+                resultEvent = evt;
+              }
+            } catch {
+              // ignore partial line
+            }
+          }
+        }
+        if (buffer.trim()) {
+          try {
+            const evt = JSON.parse(buffer.trim());
+            if (evt?.type === 'result') resultEvent = evt;
+          } catch {
+            // ignore
+          }
+        }
+        if (resultEvent) {
+          finalStatus = typeof resultEvent.status === 'number' ? resultEvent.status : response.status;
+          data = resultEvent.data || {};
+        } else {
+          throw new Error('Generation stream ended unexpectedly. Please tap Retry.');
+        }
+      } else {
+        const rawText = await response.text();
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch {
+          data = {};
+        }
       }
 
-      if (!response.ok) {
-        throw new Error(data?.error || `Server returned HTTP ${response.status}. Please tap Retry.`);
+      if (finalStatus < 200 || finalStatus >= 300) {
+        throw new Error(data?.error || `Server returned HTTP ${finalStatus}. Please tap Retry.`);
       }
 
       if (!data?.success || !data?.quiz || !Array.isArray(data.quiz.questions) || data.quiz.questions.length === 0) {
@@ -508,7 +550,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
       }
 
       const uniquePaperId = `quiz-eng-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-      const generatedPaper: Quiz = {
+      const draftPaper: Quiz = {
         ...data.quiz,
         id: uniquePaperId,
         createdAt: Date.now(),
@@ -516,6 +558,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
         isEnglishPaper: true,
         source: 'teacher',
         createdBy: teacherName,
+        qualityReport: data.qualityReport || data.quiz.qualityReport,
         paperConfig: {
           ...(data.quiz.paperConfig || {}),
           examName: examName || 'Class 11 English Core Examination',
@@ -526,7 +569,16 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
             'All questions are compulsory. Internal choices are provided in designated questions.',
             'Marks are indicated against each question. Adhere strictly to the prescribed word limits.',
           ],
-          totalMarks: data.quiz.paperConfig?.totalMarks || totalCalculatedMarks,
+          totalMarks: calculatePaperTotalMarks(data.quiz.questions),
+        },
+      };
+      const canonical = buildCanonicalPaperModel(draftPaper);
+      const generatedPaper: Quiz = {
+        ...draftPaper,
+        questions: canonical.flatQuestions.map((e) => e.question),
+        paperConfig: {
+          ...draftPaper.paperConfig,
+          totalMarks: canonical.totalMarks,
         },
       };
 
@@ -539,8 +591,6 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
       audioFX.playError();
       setGenerationError(err.message || 'Generation failed. Please check your connection and tap Retry.');
     } finally {
-      if (t1 !== undefined) window.clearTimeout(t1);
-      if (t2 !== undefined) window.clearTimeout(t2);
       setIsGenerating(false);
       setGenStep('');
     }
@@ -1559,7 +1609,7 @@ export const EnglishQuestionPaperGenerator: React.FC<EnglishQuestionPaperGenerat
                           audioFX.playSuccess();
                           const locLabel = res.storageLocation || `Downloads/${res.filename}`;
                           setPdfSaveNotice({
-                            message: `PDF saved to Downloads (${locLabel})`,
+                            message: `PDF saved: ${res.filename} (${locLabel} • ${res.pageCount} ${res.pageCount === 1 ? 'Page' : 'Pages'})`,
                             savedUri: res.savedUri,
                             filename: res.filename,
                           });

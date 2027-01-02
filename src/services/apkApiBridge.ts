@@ -1816,6 +1816,17 @@ export async function handleEmbeddedApiRequest(
   }
 
   if (pathname === '/api/gemini/quiz/regenerate-question' && method === 'POST') {
+    if (parsedBody?.fastVerify) {
+      const result = synthesizeRegeneratedQuestion(parsedBody, 'local-verification-only');
+      return makeJsonResponse(result.status, { ...result.body, verificationOnly: true });
+    }
+    if (parsedBody?.disallowFallback) {
+      return makeJsonResponse(502, {
+        error: 'Gemini online server is unavailable and disallowFallback was set. No fallback question was created.',
+        code: 'GEMINI_REGEN_FAILED',
+        retryable: true,
+      });
+    }
     const result = synthesizeRegeneratedQuestion(parsedBody, 'gemini-3-flash-preview');
     return makeJsonResponse(result.status, result.body);
   }
@@ -2102,21 +2113,37 @@ export async function apkAwareFetch(input: RequestInfo | URL, init?: RequestInit
       return handleEmbeddedApiRequest(urlStr, init);
     }
 
-    // Return explicit client validation errors (400) or successful JSON responses directly
-    if (pathname === '/api/gemini/quiz' && contentType.includes('application/json')) {
-      if (response.ok || response.status < 500) {
+    const isQuizOrRegenEndpoint =
+      pathname === '/api/gemini/quiz' || pathname === '/api/gemini/quiz/regenerate-question';
+    let requestDisallowsFallback = false;
+    if (isQuizOrRegenEndpoint && init?.body && typeof init.body === 'string') {
+      try {
+        requestDisallowsFallback = Boolean(JSON.parse(init.body)?.disallowFallback);
+      } catch {
+        requestDisallowsFallback = false;
+      }
+    }
+
+    // Pass through NDJSON progress streams, client validation errors (4xx), successful JSON responses,
+    // and strict disallowFallback server errors directly without replacing them with embedded templates.
+    if (
+      isQuizOrRegenEndpoint &&
+      (contentType.includes('application/x-ndjson') || contentType.includes('application/json'))
+    ) {
+      if (response.ok || response.status < 500 || requestDisallowsFallback) {
         return response;
       }
-      // On 5xx upstream gateway errors in standalone/native APK mode, recover cleanly via embedded bridge
+      // On 5xx upstream gateway errors in standalone/native APK mode without disallowFallback, recover cleanly
       if (!isTrueFileOrAssetOrigin && !(typeof window !== 'undefined' && window.navigator.userAgent.includes('NEXORA_Android_App'))) {
         return response;
       }
     }
 
     // If a Gemini or PDF endpoint returned 404/502/503/504 or an HTML gateway page,
-    // seamlessly fall back to the embedded handler so generation & PDF saving work reliably.
+    // seamlessly fall back to the embedded handler (unless disallowFallback is explicitly set).
     if (
       (isGeminiEndpoint || isPdfEndpoint) &&
+      !(requestDisallowsFallback && !contentType.includes('text/html') && response.status !== 404) &&
       (response.status === 404 ||
         response.status === 502 ||
         response.status === 503 ||

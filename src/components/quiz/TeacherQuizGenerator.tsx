@@ -63,6 +63,10 @@ import {
   openSavedAndroidPdf,
   isAndroidApkEnvironment,
 } from '../../utils/pdfGenerator';
+import {
+  buildCanonicalPaperModel,
+  calculatePaperTotalMarks,
+} from '../../utils/paperDocument';
 
 interface TeacherQuizGeneratorProps {
   onQuizGeneratedForReview: (quiz: Quiz) => void;
@@ -528,30 +532,9 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
     audioFX.playClick();
     setIsGenerating(true);
     setGenerationError(null);
-    setGenStep(
-      studioMode === 'paper'
-        ? `Structuring CBSE Official Question Paper for ${selectedSubject}...`
-        : 'Initializing Gemini AI with CBSE curriculum guidelines...'
-    );
+    setGenStep('Generating questions');
 
-    let t1: number | undefined;
-    let t2: number | undefined;
     try {
-      t1 = window.setTimeout(() => {
-        setGenStep(
-          `Targeting ${selectedSubject} (${selectedChapters.length} chapter${
-            selectedChapters.length === 1 ? '' : 's'
-          } selected)...`
-        );
-      }, 700);
-
-      t2 = window.setTimeout(() => {
-        setGenStep(
-          studioMode === 'paper'
-            ? 'Generating sections in parallel & verifying CBSE marking scheme...'
-            : 'Formulating questions, verifying MCQ answer keys & shuffling option positions...'
-        );
-      }, 1600);
 
       const cleanAssignedIds = Array.from(new Set(selectedStudentIds));
       const cleanAssignedNames = selectedStudentsList.map((s) => s.name);
@@ -578,6 +561,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
         studioMode === 'paper'
           ? {
               isQuestionPaper: true,
+              disallowFallback: true,
+              streamProgress: true,
               classLevel: targetClassLevel,
               stream: selectedStream,
               subject: selectedSubject,
@@ -609,6 +594,8 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
             }
           : {
               isQuestionPaper: false,
+              disallowFallback: true,
+              streamProgress: true,
               classLevel: targetClassLevel,
               stream: selectedStream,
               subject: selectedSubject,
@@ -628,7 +615,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
 
       const apiUrl = resolveApiUrl('/api/gemini/quiz');
       const controller = new AbortController();
-      const abortTimer = window.setTimeout(() => controller.abort(), 75000);
+      const abortTimer = window.setTimeout(() => controller.abort(), 110000);
       let response: Response;
       try {
         response = await fetch(apiUrl, {
@@ -646,16 +633,61 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
         window.clearTimeout(abortTimer);
       }
 
-      const rawText = await response.text();
+      const contentType = (response.headers.get('content-type') || '').toLowerCase();
+      let finalStatus = response.status;
       let data: any = null;
-      try {
-        data = rawText ? JSON.parse(rawText) : {};
-      } catch {
-        data = {};
+
+      if (contentType.includes('application/x-ndjson') && response.body && typeof response.body.getReader === 'function') {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let resultEvent: { status?: number; data?: any } | null = null;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed) continue;
+            try {
+              const evt = JSON.parse(trimmed);
+              if (evt?.type === 'phase' && evt.phase) {
+                setGenStep(evt.detail ? `${evt.phase}: ${evt.detail}` : evt.phase);
+              } else if (evt?.type === 'result') {
+                resultEvent = evt;
+              }
+            } catch {
+              // ignore malformed partial line
+            }
+          }
+        }
+        if (buffer.trim()) {
+          try {
+            const evt = JSON.parse(buffer.trim());
+            if (evt?.type === 'result') resultEvent = evt;
+          } catch {
+            // ignore
+          }
+        }
+        if (resultEvent) {
+          finalStatus = typeof resultEvent.status === 'number' ? resultEvent.status : response.status;
+          data = resultEvent.data || {};
+        } else {
+          throw new Error('Generation stream ended unexpectedly before returning a question paper. Please tap Retry.');
+        }
+      } else {
+        const rawText = await response.text();
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch {
+          data = {};
+        }
       }
 
-      if (!response.ok) {
-        throw new Error(data?.error || `Generation failed (HTTP ${response.status}). Please tap Retry.`);
+      if (finalStatus < 200 || finalStatus >= 300) {
+        throw new Error(data?.error || `Generation failed (HTTP ${finalStatus}). Please tap Retry.`);
       }
 
       if (
@@ -668,7 +700,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
       }
 
       const uniqueQuizId = `quiz-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-      const generatedQuiz: Quiz = {
+      const draftGenerated: Quiz = {
         ...data.quiz,
         id: uniqueQuizId,
         createdAt: Date.now(),
@@ -680,6 +712,20 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
         assignedStudentNames: cleanAssignedNames,
         assignmentMode: studentSelectionMode,
         assignedAt: Date.now(),
+        qualityReport: data.qualityReport || data.quiz.qualityReport,
+      };
+      const canonical = buildCanonicalPaperModel(draftGenerated);
+      const generatedQuiz: Quiz = {
+        ...draftGenerated,
+        questions: canonical.flatQuestions.map((entry) => entry.question),
+        questionsCountByType: draftGenerated.isQuestionPaper ? canonical.countsByType : draftGenerated.questionsCountByType,
+        paperConfig: draftGenerated.paperConfig
+          ? {
+              ...draftGenerated.paperConfig,
+              totalMarks: canonical.totalMarks,
+              generalInstructions: canonical.generalInstructions,
+            }
+          : draftGenerated.paperConfig,
       };
 
       audioFX.playSuccess();
@@ -692,8 +738,6 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
           'Unable to generate quiz. Please check your internet connection and tap Retry.'
       );
     } finally {
-      if (t1 !== undefined) window.clearTimeout(t1);
-      if (t2 !== undefined) window.clearTimeout(t2);
       setIsGenerating(false);
       setGenStep('');
     }
@@ -2117,12 +2161,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
             {savedQuizzes.map((quiz) => {
               const isDraft = quiz.isDraft;
               const isPaper = quiz.isQuestionPaper || !!quiz.paperConfig;
-              const totalMarks = quiz.questions.reduce((sum, q) => {
-                if (q.questionType === 'case_study' && Array.isArray(q.subQuestions) && q.subQuestions.length > 0) {
-                  return sum + q.subQuestions.reduce((sSum, sq) => sSum + (sq.marks || 1), 0);
-                }
-                return sum + (q.marks || 1);
-              }, 0);
+              const totalMarks = calculatePaperTotalMarks(quiz.questions || []);
 
               return (
                 <div
@@ -2211,7 +2250,7 @@ export const TeacherQuizGenerator: React.FC<TeacherQuizGeneratorProps> = ({
                             audioFX.playSuccess();
                             const locLabel = res.storageLocation || `Downloads/${res.filename}`;
                             setPdfSaveNotice({
-                              message: `PDF saved to Downloads (${locLabel})`,
+                              message: `PDF saved: ${res.filename} (${locLabel} • ${res.pageCount} ${res.pageCount === 1 ? 'Page' : 'Pages'})`,
                               savedUri: res.savedUri,
                               filename: res.filename,
                             });

@@ -15,11 +15,10 @@ import { audioFX } from '../../services/audio';
 import { storage } from '../../services/storage';
 import {
   downloadQuestionPaperPdf,
-  groupQuestionsIntoPaperSections,
-  calculatePaperTotalMarks,
   openSavedAndroidPdf,
   isAndroidApkEnvironment,
 } from '../../utils/pdfGenerator';
+import { buildCanonicalPaperModel } from '../../utils/paperDocument';
 
 interface QuestionPaperPreviewModalProps {
   quiz?: Quiz | null;
@@ -100,15 +99,15 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
     return resolvedPaper;
   }, [quiz, resolvedPaper]);
 
-  const sections = useMemo(() => {
-    if (!activePaper || !Array.isArray(activePaper.questions)) return [];
-    return groupQuestionsIntoPaperSections(activePaper.questions);
+  const canonical = useMemo(() => {
+    if (!activePaper || !Array.isArray(activePaper.questions) || activePaper.questions.length === 0) {
+      return null;
+    }
+    return buildCanonicalPaperModel(activePaper);
   }, [activePaper]);
 
-  const totalMarks = useMemo(() => {
-    if (!activePaper || !Array.isArray(activePaper.questions)) return 0;
-    return calculatePaperTotalMarks(activePaper.questions);
-  }, [activePaper]);
+  const sections = canonical?.sections || [];
+  const totalMarks = canonical?.totalMarks || 0;
 
   const handlePrint = useCallback(() => {
     audioFX.playClick();
@@ -140,9 +139,7 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
         audioFX.playSuccess();
         const locLabel = res.storageLocation || `Downloads/${res.filename}`;
         setPdfNotice({
-          message: includeAnswerKey
-            ? `PDF saved to Downloads (${locLabel} • ${res.pageCount} ${res.pageCount === 1 ? 'Page' : 'Pages'})`
-            : `PDF saved to Downloads (${locLabel} • ${res.pageCount} ${res.pageCount === 1 ? 'Page' : 'Pages'})`,
+          message: `PDF saved: ${res.filename} (${locLabel} • ${res.pageCount} ${res.pageCount === 1 ? 'Page' : 'Pages'})`,
           type: 'success',
           includeAnswerKey,
           savedUri: res.savedUri,
@@ -166,30 +163,23 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
   // Early return strictly AFTER all hooks have been called
   if (!isOpen) return null;
 
-  const paperConfig = activePaper?.paperConfig || {};
-  const examName = paperConfig.examName || activePaper?.title || 'CBSE Class 11 Examination';
-  const duration =
-    paperConfig.durationMinutes || Math.round((activePaper?.timeLimitSeconds || 5400) / 60) || 90;
+  const examName = canonical?.examName || activePaper?.title || 'Sample Paper';
+  const duration = canonical?.durationMinutes || 90;
   const examDate =
-    paperConfig.examDate ||
+    canonical?.examDate ||
     new Date(activePaper?.createdAt || Date.now()).toLocaleDateString('en-IN', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
     });
-
-  const generalInstructions =
-    Array.isArray(paperConfig.generalInstructions) && paperConfig.generalInstructions.length > 0
-      ? paperConfig.generalInstructions
-      : [
-          'All questions are compulsory. Internal choice is provided in designated questions where applicable.',
-          `This question paper contains ${activePaper?.questions?.length || 0} questions distributed across structured sections.`,
-          'Marks are indicated against each question. Read the instructions carefully before writing the answers.',
-          'Use of calculators or unauthorized electronic devices is strictly prohibited unless specifically permitted.',
-          'Draw neat, labeled diagrams and show all step-wise calculations where required.',
-        ];
-
-  let questionNumberCounter = 0;
+  const generalInstructions = canonical?.generalInstructions || [];
+  const qualityReport = canonical?.qualityReport || activePaper?.qualityReport;
+  const hasQualityNotice = Boolean(
+    qualityReport &&
+      (qualityReport.shortfallCount > 0 ||
+        qualityReport.verificationStatus === 'partial' ||
+        qualityReport.verificationStatus === 'unavailable')
+  );
 
   return (
     <div
@@ -390,37 +380,51 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
             id="nexora-exam-paper-print"
             className="bg-white text-slate-900 rounded-lg shadow-2xl p-6 sm:p-12 max-w-4xl mx-auto font-sans leading-normal border border-slate-300 print:border-none print:shadow-none print:p-0 print:m-0 print:max-w-none"
           >
-            {/* Standard Question Paper Header */}
-            <div className="text-center pb-4 mb-4 border-b-2 border-slate-900 space-y-1">
-              <h1 className="text-xl sm:text-2xl font-bold uppercase tracking-tight text-slate-950 font-serif">
+            {/* Honest Quality & Verification Notice (Screen only, never printed into student paper) */}
+            {hasQualityNotice && qualityReport && (
+              <div className="no-print mb-5 p-3 rounded border border-amber-400 bg-amber-50 text-amber-950 text-xs flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <div className="font-bold">
+                    {qualityReport.shortfallCount > 0
+                      ? `Showing ${canonical?.totalQuestions || 0} of ${qualityReport.requestedCount} requested questions (${qualityReport.shortfallCount} rejected during validation; no defective filler was added).`
+                      : `Verification status: ${qualityReport.verificationStatus}.`}
+                  </div>
+                  {qualityReport.verificationNote && (
+                    <div className="text-[11px] text-amber-900">{qualityReport.verificationNote}</div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Formal Examination Header (Synced with PDF Header) */}
+            <div className="text-center pb-4 mb-4 border-b border-slate-900 space-y-1">
+              <h1 className="text-xl sm:text-2xl font-bold uppercase tracking-wide text-slate-950 font-serif">
                 THE ABHINAV SCHOOL
               </h1>
-              <div className="text-sm sm:text-base font-bold text-slate-900 tracking-wide font-sans">
-                CLASS 11TH
-              </div>
-              <div className="text-xs sm:text-sm font-bold uppercase text-slate-800 tracking-wider">
+              <div className="text-sm font-bold uppercase text-slate-900 tracking-widest">
                 SAMPLE PAPER
               </div>
-              <div className="flex items-center justify-center gap-6 text-xs sm:text-sm font-medium text-slate-800 pt-0.5">
-                <span>
-                  Subject: <strong className="font-semibold text-slate-950">{activePaper.subject}</strong>
-                </span>
-                <span>•</span>
-                <span>
-                  Maximum Marks: <strong className="font-semibold text-slate-950">{totalMarks}</strong>
-                </span>
+              <div className="text-xs sm:text-sm font-semibold uppercase text-slate-900 pt-1">
+                SUBJECT: {canonical?.subject || activePaper.subject}
+              </div>
+              <div className="text-xs sm:text-sm font-semibold uppercase text-slate-900">
+                CLASS: {(canonical?.classLabel || activePaper.classLevel || 'Class 11').toUpperCase()}
+              </div>
+              <div className="text-xs sm:text-sm font-semibold uppercase text-slate-900">
+                TOTAL MARKS: {totalMarks}
               </div>
 
-              {/* Exam Metadata Grid */}
-              <div className="mt-2 pt-2 border-t border-slate-300 grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-1 text-[11px] font-semibold text-slate-700 uppercase">
+              {/* Exam Metadata Row */}
+              <div className="mt-3 pt-2 border-t border-slate-300 grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-1 text-[11px] font-semibold text-slate-700 uppercase">
                 <div className="text-left">
                   Time Allowed: <span className="font-normal font-mono">{duration} Minutes</span>
                 </div>
                 <div className="text-left sm:text-center print:text-center">
-                  Date: <span className="font-normal font-mono">{examDate}</span>
+                  Total Questions: <span className="font-normal font-mono">{canonical?.totalQuestions || 0}</span>
                 </div>
                 <div className="text-left sm:text-right print:text-right">
-                  Stream: <span className="font-normal font-mono">{activePaper.stream || 'ALL'}</span>
+                  Date: <span className="font-normal font-mono">{examDate}</span>
                 </div>
               </div>
             </div>
@@ -445,19 +449,15 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
                   </div>
 
                   <div className="space-y-5">
-                    {section.questions.map((q) => {
-                      questionNumberCounter += 1;
-                      const qNum = questionNumberCounter;
+                    {section.questions.map((entry) => {
+                      const q = entry.question;
+                      const qNum = entry.questionNumber;
+                      const marks = entry.marks;
 
                       if (
                         q.questionType === 'case_study' ||
                         (typeof q.casePassage === 'string' && q.casePassage.trim().length > 0)
                       ) {
-                        const caseTotal =
-                          Array.isArray(q.subQuestions) && q.subQuestions.length > 0
-                            ? q.subQuestions.reduce((sum, sq) => sum + (Number(sq.marks) || 1), 0)
-                            : Number(q.marks) || 4;
-
                         return (
                           <div
                             key={q.id || `q-${qNum}`}
@@ -465,10 +465,10 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
                           >
                             <div className="flex items-start justify-between gap-3 font-bold mb-2">
                               <span className="text-slate-950 font-mono">
-                                Q{qNum}. {q.question || 'PASSAGE / CASE STUDY'}
+                                {entry.displayNumber}. {q.question || 'PASSAGE / CASE STUDY'}
                               </span>
                               <span className="text-xs text-slate-800 font-mono shrink-0">
-                                [{caseTotal} Marks]
+                                [{marks} Marks]
                               </span>
                             </div>
 
@@ -480,19 +480,19 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
                             )}
 
                             {/* Subquestions */}
-                            {Array.isArray(q.subQuestions) && q.subQuestions.length > 0 ? (
+                            {entry.subQuestions.length > 0 ? (
                               <div className="space-y-3.5 pl-2">
-                                {q.subQuestions.map((sq, sqIdx) => (
+                                {entry.subQuestions.map((sq, sqIdx) => (
                                   <div key={sq.id || sqIdx} className="text-xs">
                                     <div className="flex items-start justify-between gap-2 font-medium">
                                       <div className="flex items-start gap-1.5">
                                         <span className="font-bold font-mono text-slate-900">
-                                          {sq.subNumber || `(${sqIdx + 1})`}
+                                          {sq.displayLabel}
                                         </span>
                                         <span>{sq.question}</span>
                                       </div>
                                       <span className="font-bold font-mono text-slate-700 shrink-0">
-                                        [{sq.marks || 1}]
+                                        [{sq.marks}]
                                       </span>
                                     </div>
 
@@ -545,16 +545,13 @@ export const QuestionPaperPreviewModal: React.FC<QuestionPaperPreviewModalProps>
                         );
                       }
 
-                      const marks =
-                        Number(q.marks) ||
-                        (q.points ? Math.max(1, Math.round(q.points / 10)) : 1);
                       const hasOptions = Array.isArray(q.options) && q.options.length > 0;
 
                       return (
                         <div key={q.id || `q-${qNum}`} className="break-inside-avoid text-slate-900 pl-1">
                           <div className="flex items-start justify-between gap-3 font-medium">
                             <div className="flex items-start gap-2 flex-1">
-                              <span className="font-bold text-slate-950 font-mono">Q{qNum}.</span>
+                              <span className="font-bold text-slate-950 font-mono">{entry.displayNumber}.</span>
                               <span className="leading-snug whitespace-pre-line">{q.question}</span>
                             </div>
                             <span className="font-bold text-xs text-slate-800 shrink-0 font-mono">

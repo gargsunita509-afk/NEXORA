@@ -225,11 +225,7 @@ export function validateAndNormalizeMCQ(
       ? parseInt(rawQuestion.correctIndex.trim(), 10)
       : -1;
   const rawCorrectIndex =
-    parsedNumIdx >= 0 && parsedNumIdx <= 3
-      ? parsedNumIdx
-      : parsedNumIdx === 4
-      ? 3
-      : -1;
+    parsedNumIdx >= 0 && parsedNumIdx <= 3 ? parsedNumIdx : -1;
 
   const rawCorrectOptionStr =
     typeof rawQuestion.correctOption === 'string' ? rawQuestion.correctOption.trim() : '';
@@ -260,26 +256,22 @@ export function validateAndNormalizeMCQ(
   const hasIndexTextMismatch =
     textMatchIdx !== -1 && rawCorrectIndex >= 0 && rawCorrectIndex < 4 && textMatchIdx !== rawCorrectIndex;
 
-  // 3. Reconcile textMatchIdx and rawCorrectIndex
+  // 3. Reconcile textMatchIdx and rawCorrectIndex strictly
   if (resolvedInitialIndex === -1) {
-    if (textMatchIdx !== -1 && rawCorrectIndex >= 0 && rawCorrectIndex < 4) {
+    if (textMatchIdx !== -1) {
       resolvedInitialIndex = textMatchIdx;
-    } else if (textMatchIdx !== -1) {
-      resolvedInitialIndex = textMatchIdx;
-    } else if (rawCorrectIndex >= 0 && rawCorrectIndex < 4) {
-      if (rawCorrectText && !/^[A-D]$/i.test(rawCorrectText)) {
-        const normTarget = normalizeCompareText(rawCorrectText);
-        const partialMatches = initialItems
-          .map((item, idx) => ({ idx, norm: normalizeCompareText(item.text) }))
-          .filter((m) => m.norm.includes(normTarget) || normTarget.includes(m.norm));
-        if (partialMatches.length === 1) {
-          resolvedInitialIndex = partialMatches[0].idx;
-        } else {
-          resolvedInitialIndex = rawCorrectIndex;
-        }
+    } else if (rawCorrectText && !/^(?:option\s*)?\(?[A-D]\)?$/i.test(rawCorrectText)) {
+      const normTarget = normalizeCompareText(rawCorrectText);
+      const partialMatches = initialItems
+        .map((item, idx) => ({ idx, norm: normalizeCompareText(item.text) }))
+        .filter((m) => normTarget.length >= 3 && (m.norm.includes(normTarget) || normTarget.includes(m.norm)));
+      if (partialMatches.length === 1) {
+        resolvedInitialIndex = partialMatches[0].idx;
       } else {
-        resolvedInitialIndex = rawCorrectIndex;
+        return fail('MCQ correctAnswerText does not unambiguously match any of the 4 options.');
       }
+    } else if (rawCorrectIndex >= 0 && rawCorrectIndex < 4) {
+      resolvedInitialIndex = rawCorrectIndex;
     } else if (/^[A-D]$/.test(rawCorrectLetter)) {
       resolvedInitialIndex = OPTION_LABELS.indexOf(rawCorrectLetter as any);
     }

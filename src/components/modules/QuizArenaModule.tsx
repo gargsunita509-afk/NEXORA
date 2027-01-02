@@ -388,6 +388,7 @@ export const QuizArenaModule: React.FC = () => {
       body: JSON.stringify({
         isQuestionPaper: isPaper,
         isEnglishPaper: isEng,
+        disallowFallback: true,
         classLevel: quizToRegen.classLevel || 'Class 11TH',
         stream: quizToRegen.stream || 'PCM',
         subject: quizToRegen.subject,
@@ -660,6 +661,7 @@ export const QuizArenaModule: React.FC = () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          disallowFallback: true,
           classLevel: resolvedClassLevel,
           subject: targetSubject,
           stream: activeStudent.stream,

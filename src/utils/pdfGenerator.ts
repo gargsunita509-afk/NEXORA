@@ -8,6 +8,18 @@ import {
 } from '../data/initialTimetable.ts';
 import { resolveApiUrl } from '../services/updateService.ts';
 import { apkAwareFetch } from '../services/apkApiBridge.ts';
+import {
+  buildCanonicalPaperModel,
+  calculatePaperTotalMarks,
+  generateUniquePaperFilename,
+  getSingleQuestionMarks,
+  groupQuestionsIntoPaperSections,
+  validatePaperBeforeDownload,
+  type LegacyPaperSectionGroup,
+} from './paperDocument.ts';
+
+export { calculatePaperTotalMarks, groupQuestionsIntoPaperSections };
+export type PaperSectionGroup = LegacyPaperSectionGroup;
 
 export interface PdfGenerationResult {
   success: boolean;
@@ -154,7 +166,7 @@ export function encodeCompactQuizSpec(quiz: Quiz, includeAnswerKey?: boolean): s
         en: quiz.paperConfig?.examName || quiz.title || 'Sample Paper',
         ed: quiz.paperConfig?.examDate || '',
         dm: quiz.paperConfig?.durationMinutes || 180,
-        tm: quiz.paperConfig?.totalMarks || calculatePaperTotalMarks(quiz.questions || []),
+        tm: calculatePaperTotalMarks(quiz.questions || []),
         gi: Array.isArray(quiz.paperConfig?.generalInstructions)
           ? quiz.paperConfig!.generalInstructions.slice(0, 5)
           : undefined,
@@ -258,181 +270,8 @@ export function decodeCompactQuizSpec(spec: string): { quiz: Quiz; includeAnswer
   }
 }
 
-export interface PaperSectionGroup {
-  id: string;
-  title: string;
-  summary: string;
-  totalMarks: number;
-  questions: QuizQuestion[];
-}
-
-/**
- * Calculates the authoritative total marks of a question paper from its actual questions.
- */
-export function calculatePaperTotalMarks(questions: QuizQuestion[] = []): number {
-  if (!Array.isArray(questions)) return 0;
-  return questions.reduce((sum, q) => {
-    if (!q) return sum;
-    if (q.questionType === 'case_study' && Array.isArray(q.subQuestions) && q.subQuestions.length > 0) {
-      return sum + q.subQuestions.reduce((sSum, sq) => sSum + (Number(sq.marks) || 1), 0);
-    }
-    const qMarks =
-      typeof q.marks === 'number' && q.marks > 0
-        ? q.marks
-        : q.points
-        ? Math.max(1, Math.round(q.points / 10))
-        : 1;
-    return sum + qMarks;
-  }, 0);
-}
-
-function getSingleQuestionMarks(q: QuizQuestion): number {
-  if (q.questionType === 'case_study' && Array.isArray(q.subQuestions) && q.subQuestions.length > 0) {
-    return q.subQuestions.reduce((sSum, sq) => sSum + (Number(sq.marks) || 1), 0);
-  }
-  if (typeof q.marks === 'number' && q.marks > 0) return q.marks;
-  if (q.points) return Math.max(1, Math.round(q.points / 10));
-  if (q.questionType === 'short_2' || q.questionType === 'fill_in') return 2;
-  if (q.questionType === 'short_3') return 3;
-  if (q.questionType === 'case_study') return 4;
-  if (q.questionType === 'long_5') return 5;
-  return 1;
-}
-
-function normalizeExplicitSectionTitle(rawSection: string): string {
-  const trimmed = rawSection.trim();
-  const upper = trimmed.toUpperCase();
-  if (upper === 'A' || upper === 'SECTION A') {
-    return 'SECTION A — READING SKILLS';
-  }
-  if (upper === 'B' || upper === 'SECTION B') {
-    return 'SECTION B — GRAMMAR & CREATIVE WRITING SKILLS';
-  }
-  if (upper === 'C' || upper === 'SECTION C') {
-    return 'SECTION C — LITERATURE TEXTBOOKS & SUPPLEMENTARY READING';
-  }
-  if (upper === 'D' || upper === 'SECTION D') {
-    return 'SECTION D — CASE STUDY / SOURCE-BASED QUESTIONS';
-  }
-  if (upper === 'E' || upper === 'SECTION E') {
-    return 'SECTION E — LONG ANSWER QUESTIONS';
-  }
-  return trimmed;
-}
-
-/**
- * Groups paper questions into structured examination sections so that BOTH the Teacher Studio Preview
- * and the generated PDF display 100% of questions in the exact same order without dropping any question type.
- */
-export function groupQuestionsIntoPaperSections(questions: QuizQuestion[] = []): PaperSectionGroup[] {
-  if (!Array.isArray(questions) || questions.length === 0) return [];
-
-  const validQuestions = questions.filter((q) => q && typeof q.question === 'string' && q.question.trim().length > 0);
-  if (validQuestions.length === 0) return [];
-
-  // Check if paper uses explicit section labels (e.g., CBSE Class 11 English Core Section A / B / C)
-  const hasExplicitSections = validQuestions.some((q) => typeof q.section === 'string' && q.section.trim().length > 0);
-
-  if (hasExplicitSections) {
-    const sectionMap = new Map<string, QuizQuestion[]>();
-    for (const q of validQuestions) {
-      const rawSec = typeof q.section === 'string' && q.section.trim() ? q.section.trim() : 'GENERAL SECTION';
-      const normTitle = normalizeExplicitSectionTitle(rawSec);
-      if (!sectionMap.has(normTitle)) {
-        sectionMap.set(normTitle, []);
-      }
-      sectionMap.get(normTitle)!.push(q);
-    }
-
-    const groups: PaperSectionGroup[] = [];
-    let idx = 0;
-    for (const [title, secQuestions] of sectionMap.entries()) {
-      idx += 1;
-      const secMarks = calculatePaperTotalMarks(secQuestions);
-      // Avoid duplicating marks label if title already ends with "(XX Marks)"
-      const summary = /\(\d+\s*Marks\)/i.test(title)
-        ? `[${secQuestions.length} ${secQuestions.length === 1 ? 'Question' : 'Questions'}]`
-        : `[${secMarks} Marks]`;
-      groups.push({
-        id: `sec-explicit-${idx}`,
-        title,
-        summary,
-        totalMarks: secMarks,
-        questions: secQuestions,
-      });
-    }
-    return groups;
-  }
-
-  // Standard CBSE Class 11 / 12 multi-section grouping (Sections A–E) with zero omissions
-  const placedIds = new Set<string>();
-  const takeMatching = (predicate: (q: QuizQuestion) => boolean): QuizQuestion[] => {
-    const matched: QuizQuestion[] = [];
-    validQuestions.forEach((q, i) => {
-      const key = q.id || `q-idx-${i}`;
-      if (!placedIds.has(key) && predicate(q)) {
-        placedIds.add(key);
-        matched.push(q);
-      }
-    });
-    return matched;
-  };
-
-  const mcqQuestions = takeMatching(
-    (q) =>
-      q.questionType === 'mcq' ||
-      q.questionType === 'assertion_reason' ||
-      ((!q.questionType || q.questionType === 'mixed') && Array.isArray(q.options) && q.options.length >= 2)
-  );
-  const short2Questions = takeMatching((q) => q.questionType === 'short_2' || q.questionType === 'fill_in');
-  const short3Questions = takeMatching((q) => q.questionType === 'short_3');
-  const caseStudyQuestions = takeMatching((q) => q.questionType === 'case_study');
-  const long5Questions = takeMatching(
-    (q) => q.questionType === 'long_5' || q.questionType === 'numerical' || q.questionType === 'conceptual'
-  );
-  // Catch-all so no question is ever omitted
-  const remainingQuestions = takeMatching(() => true);
-
-  const rawBuckets: { title: string; list: QuizQuestion[] }[] = [
-    {
-      title: 'SECTION A — MULTIPLE CHOICE QUESTIONS',
-      list: mcqQuestions,
-    },
-    {
-      title: 'SECTION B — SHORT ANSWER QUESTIONS (TYPE I)',
-      list: short2Questions,
-    },
-    {
-      title: 'SECTION C — SHORT ANSWER QUESTIONS (TYPE II)',
-      list: short3Questions,
-    },
-    {
-      title: 'SECTION D — CASE STUDY / SOURCE-BASED QUESTIONS',
-      list: caseStudyQuestions,
-    },
-    {
-      title: 'SECTION E — LONG ANSWER QUESTIONS',
-      list: long5Questions,
-    },
-    {
-      title: 'ADDITIONAL ASSESSMENT QUESTIONS',
-      list: remainingQuestions,
-    },
-  ];
-
-  return rawBuckets
-    .filter((b) => b.list.length > 0)
-    .map((b, idx) => {
-      const secMarks = calculatePaperTotalMarks(b.list);
-      return {
-        id: `sec-std-${idx + 1}`,
-        title: b.title,
-        summary: `[${secMarks} Marks]`,
-        totalMarks: secMarks,
-        questions: b.list,
-      };
-    });
-}
+// calculatePaperTotalMarks, getSingleQuestionMarks, and groupQuestionsIntoPaperSections
+// are imported from './paperDocument.ts' (Single Source of Truth).
 
 function uint8ToBase64(bytes: Uint8Array): string {
   if (typeof Buffer !== 'undefined') {
@@ -1263,10 +1102,22 @@ export async function downloadTimetablePdf(
  */
 export function buildQuestionPaperPdfDocument(
   quiz: Quiz,
-  options: { includeAnswerKey?: boolean } = {}
+  options: { includeAnswerKey?: boolean; filename?: string } = {}
 ): BuiltPdfDocument {
   if (!quiz || !Array.isArray(quiz.questions) || quiz.questions.length === 0) {
     throw new Error('Cannot generate PDF: Question paper contains no questions.');
+  }
+
+  // Single Source of Truth for numbering, counts, marks, sections, class, and subject
+  const model = buildCanonicalPaperModel(quiz);
+  const filename = sanitizePdfFilename(
+    options.filename || generateUniquePaperFilename(quiz, { includeAnswerKey: options.includeAnswerKey })
+  );
+
+  // Strict Pre-Download Validation
+  const validation = validatePaperBeforeDownload(model, filename);
+  if (!validation.valid) {
+    throw new Error(`Paper validation failed before PDF download: ${validation.errors.join(' ')}`);
   }
 
   const doc = new jsPDF({
@@ -1280,103 +1131,80 @@ export function buildQuestionPaperPdfDocument(
   const pageHeight = 297;
   const marginX = 14;
   const usableWidth = pageWidth - marginX * 2; // 182 mm
-  const maxY = 278; // Page break threshold
+  const maxY = 276; // Clean page break threshold keeping clear of footer stamp
 
-  const paperConfig = quiz.paperConfig || {};
-  const duration = paperConfig.durationMinutes || Math.round((quiz.timeLimitSeconds || 5400) / 60) || 90;
-  const examDate =
-    paperConfig.examDate ||
-    new Date(quiz.createdAt || Date.now()).toLocaleDateString('en-IN', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
+  let curY = 17;
 
-  // Calculate live total marks from actual questions
-  const totalMarks = calculatePaperTotalMarks(quiz.questions);
-  const sections = groupQuestionsIntoPaperSections(quiz.questions);
-
-  let curY = 16;
-
-  // Standard Question Paper Header on Page 1:
+  // PROFESSIONAL FORMAL SCHOOL EXAMINATION HEADER (Page 1):
   // THE ABHINAV SCHOOL
-  // CLASS 11TH
   // SAMPLE PAPER
-  // Subject: [Actual selected subject]
-  // Maximum Marks: [Actual configured total marks]
+  // SUBJECT: [Automatically selected subject]
+  // CLASS: [Automatically selected class]
+  // TOTAL MARKS: [Automatically calculated total marks]
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(13);
+  doc.setFontSize(14.5);
   doc.setTextColor(15, 23, 42);
   doc.text('THE ABHINAV SCHOOL', pageWidth / 2, curY, { align: 'center' });
 
-  curY += 5.2;
+  curY += 6;
+  doc.setFont('helvetica', 'bold');
   doc.setFontSize(10.5);
-  doc.text('CLASS 11TH', pageWidth / 2, curY, { align: 'center' });
-
-  curY += 4.8;
-  doc.setFontSize(9.5);
+  doc.setTextColor(30, 41, 59);
   doc.text('SAMPLE PAPER', pageWidth / 2, curY, { align: 'center' });
 
-  curY += 4.5;
-  doc.setFontSize(8.5);
+  curY += 6;
   doc.setFont('helvetica', 'normal');
-  doc.setTextColor(30, 41, 59);
-  doc.text(`Subject: ${quiz.subject || 'Academic Assessment'}`, pageWidth / 2, curY, { align: 'center' });
+  doc.setFontSize(9);
+  doc.setTextColor(15, 23, 42);
+  doc.text(`SUBJECT: ${model.subject.toUpperCase()}`, pageWidth / 2, curY, { align: 'center' });
 
-  curY += 4;
-  doc.text(`Maximum Marks: ${totalMarks}`, pageWidth / 2, curY, { align: 'center' });
+  curY += 4.8;
+  doc.text(`CLASS: ${model.classLabel.toUpperCase()}`, pageWidth / 2, curY, { align: 'center' });
+
+  curY += 4.8;
+  doc.setFont('helvetica', 'bold');
+  doc.text(`TOTAL MARKS: ${model.totalMarks}`, pageWidth / 2, curY, { align: 'center' });
 
   if (options.includeAnswerKey) {
-    curY += 4;
+    curY += 4.8;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8);
-    doc.setTextColor(180, 83, 9); // amber-700
-    doc.text('*** TEACHER ANSWER KEY & EVALUATION RUBRIC ***', pageWidth / 2, curY, { align: 'center' });
+    doc.setTextColor(71, 85, 105);
+    doc.text('TEACHER ANSWER KEY & MARKING SCHEME', pageWidth / 2, curY, { align: 'center' });
   }
 
-  // Header Divider
-  curY += 3;
-  doc.setDrawColor(30, 41, 59);
-  doc.setLineWidth(0.4);
+  // Thin formal horizontal divider below header
+  curY += 4;
+  doc.setDrawColor(51, 65, 85);
+  doc.setLineWidth(0.35);
   doc.line(marginX, curY, marginX + usableWidth, curY);
 
-  // Metadata Grid (Time, Date, Stream)
-  curY += 3.8;
+  // Subtle metadata row (Time, Date, Questions, Stream)
+  curY += 4;
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.8);
-  doc.setTextColor(51, 65, 85);
-  doc.text(`Time Allowed: ${duration} Minutes`, marginX, curY);
-  doc.text(`Date: ${examDate}`, pageWidth / 2, curY, { align: 'center' });
-  const streamInfo = quiz.stream ? `Stream: ${quiz.stream}` : 'All Streams';
-  doc.text(streamInfo, marginX + usableWidth, curY, { align: 'right' });
+  doc.setFontSize(7.6);
+  doc.setTextColor(71, 85, 105);
+  doc.text(`Time Allowed: ${model.durationMinutes} Minutes`, marginX, curY);
+  doc.text(`Total Questions: ${model.totalQuestions}`, pageWidth / 2, curY, { align: 'center' });
+  doc.text(`Date: ${model.examDate}`, marginX + usableWidth, curY, { align: 'right' });
 
-  curY += 2;
+  curY += 2.2;
   doc.setDrawColor(203, 213, 225);
   doc.setLineWidth(0.2);
   doc.line(marginX, curY, marginX + usableWidth, curY);
 
   // General Instructions Box (Page 1)
   curY += 3.5;
-  const customInstructions =
-    Array.isArray(paperConfig.generalInstructions) && paperConfig.generalInstructions.length > 0
-      ? paperConfig.generalInstructions
-      : [
-          'All questions are compulsory. Internal choice is provided in designated questions where applicable.',
-          `This question paper contains ${quiz.questions.length} questions organized in structured sections.`,
-          'Marks are indicated against each question. Answer concisely according to the allocated marks.',
-          'Use of calculators, cell phones, or electronic communication devices is strictly prohibited.',
-        ];
-
   const wrappedInstructionLines: string[] = [];
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);
-  customInstructions.forEach((inst, idx) => {
+  model.generalInstructions.forEach((inst, idx) => {
     const numbered = /^\d+\./.test(inst.trim()) ? inst.trim() : `${idx + 1}. ${inst.trim()}`;
     const split = doc.splitTextToSize(numbered, usableWidth - 6);
     wrappedInstructionLines.push(...split);
   });
 
-  const instBoxH = Math.max(16, wrappedInstructionLines.length * 3.3 + 7);
+  const instBoxH = Math.max(15, wrappedInstructionLines.length * 3.3 + 7);
   doc.setFillColor(248, 250, 252);
   doc.rect(marginX, curY, usableWidth, instBoxH, 'F');
   doc.setDrawColor(203, 213, 225);
@@ -1394,9 +1222,7 @@ export function buildQuestionPaperPdfDocument(
     doc.text(line, marginX + 3, curY + 7.5 + lIdx * 3.3);
   });
 
-  curY += instBoxH + 4;
-
-  let qNumCounter = 0;
+  curY += instBoxH + 4.5;
 
   // Helper for checking page overflow
   const ensureSpace = (neededHeight: number) => {
@@ -1404,7 +1230,8 @@ export function buildQuestionPaperPdfDocument(
       doc.addPage();
       curY = 16;
       doc.setDrawColor(226, 232, 240);
-      doc.line(marginX, 12, marginX + usableWidth, 12);
+      doc.setLineWidth(0.2);
+      doc.line(marginX, 11.5, marginX + usableWidth, 11.5);
     }
   };
 
@@ -1413,43 +1240,75 @@ export function buildQuestionPaperPdfDocument(
     ensureSpace(12);
     doc.setFillColor(241, 245, 249);
     doc.rect(marginX, curY, usableWidth, 6, 'F');
-    doc.setDrawColor(71, 85, 105);
+    doc.setDrawColor(100, 116, 139);
     doc.setLineWidth(0.2);
     doc.rect(marginX, curY, usableWidth, 6, 'S');
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(7.8);
     doc.setTextColor(15, 23, 42);
-    doc.text(title, marginX + 2.5, curY + 4.2);
-    doc.text(summary, marginX + usableWidth - 2.5, curY + 4.2, { align: 'right' });
+    doc.text(title, marginX + 2.5, curY + 4.1);
+    doc.text(summary, marginX + usableWidth - 2.5, curY + 4.1, { align: 'right' });
 
     curY += 8.5;
   };
 
-  // Render every section and question in sequence
-  sections.forEach((section) => {
-    drawSectionTitle(section.title, section.summary);
+  const toPdfText = (raw: string): string =>
+    String(raw || '')
+      .replace(/√/g, 'sqrt')
+      .replace(/θ/g, 'theta')
+      .replace(/Δ/g, 'Delta')
+      .replace(/δ/g, 'delta')
+      .replace(/π/g, 'pi')
+      .replace(/ρ/g, 'rho')
+      .replace(/Ω/g, 'Ohm')
+      .replace(/ω/g, 'omega')
+      .replace(/α/g, 'alpha')
+      .replace(/β/g, 'beta')
+      .replace(/γ/g, 'gamma')
+      .replace(/λ/g, 'lambda')
+      .replace(/ν/g, 'nu')
+      .replace(/σ/g, 'sigma')
+      .replace(/∞/g, 'infinity')
+      .replace(/≤/g, '<=')
+      .replace(/≥/g, '>=')
+      .replace(/≠/g, '!=')
+      .replace(/≈/g, '~=')
+      .replace(/→/g, '->')
+      .replace(/←/g, '<-')
+      .replace(/−/g, '-')
+      .replace(/⁰/g, '^0')
+      .replace(/¹/g, '^1')
+      .replace(/⁴/g, '^4')
+      .replace(/⁻/g, '-');
 
-    section.questions.forEach((q) => {
-      qNumCounter += 1;
-      const qMarks = getSingleQuestionMarks(q);
+  // Render every section and sequentially numbered question directly from CanonicalPaperModel
+  model.sections.forEach((section) => {
+    drawSectionTitle(toPdfText(section.title), toPdfText(section.summary));
+
+    section.questions.forEach((entry) => {
+      const q = entry.question;
+      const qNum = entry.questionNumber;
+      const qMarks = entry.marks;
 
       if (q.questionType === 'case_study' || (q.casePassage && q.casePassage.trim().length > 0)) {
-        ensureSpace(14);
+        ensureSpace(16);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(8.2);
         doc.setTextColor(15, 23, 42);
-        const headerLines = doc.splitTextToSize(`Q${qNumCounter}. ${q.question || 'PASSAGE / SOURCE-BASED QUESTION'}`, usableWidth - 20);
+        const headerLines = doc.splitTextToSize(
+          toPdfText(`Q${qNum}. ${q.question || 'PASSAGE / SOURCE-BASED QUESTION'}`),
+          usableWidth - 20
+        );
         doc.text(headerLines, marginX, curY);
         doc.text(`[${qMarks} Marks]`, marginX + usableWidth, curY, { align: 'right' });
         curY += headerLines.length * 3.6 + 1.5;
 
-        // Passage text in boxed background if casePassage exists
+        // Passage text in subtle bordered box (handles multi-line gracefully across pages)
         if (q.casePassage && q.casePassage.trim().length > 0) {
-          const passageLines = doc.splitTextToSize(q.casePassage.trim(), usableWidth - 8);
-          // Handle long reading passages gracefully across pages if needed
+          const passageLines = doc.splitTextToSize(toPdfText(q.casePassage.trim()), usableWidth - 8);
           const passBoxH = passageLines.length * 3.2 + 4;
-          ensureSpace(Math.min(passBoxH + 6, 85));
+          ensureSpace(Math.min(passBoxH + 6, 90));
 
           doc.setFillColor(248, 250, 252);
           doc.rect(marginX, curY, usableWidth, passBoxH, 'F');
@@ -1464,11 +1323,11 @@ export function buildQuestionPaperPdfDocument(
           curY += passBoxH + 3;
         }
 
-        // Subquestions
-        if (Array.isArray(q.subQuestions) && q.subQuestions.length > 0) {
-          q.subQuestions.forEach((sq, sqIdx) => {
-            const subNum = sq.subNumber || `(${sqIdx + 1})`;
-            const sqLines = doc.splitTextToSize(`${subNum} ${sq.question}`, usableWidth - 18);
+        // Sub-questions with preserved (i)/(ii) or (a)/(b) labels
+        if (entry.subQuestions.length > 0) {
+          entry.subQuestions.forEach((sq) => {
+            const subNum = sq.displayLabel;
+            const sqLines = doc.splitTextToSize(toPdfText(`${subNum} ${sq.question}`), usableWidth - 18);
             ensureSpace(sqLines.length * 3.5 + 4);
 
             doc.setFont('helvetica', 'bold');
@@ -1478,7 +1337,6 @@ export function buildQuestionPaperPdfDocument(
             doc.text(`[${sq.marks || 1}]`, marginX + usableWidth, curY, { align: 'right' });
             curY += sqLines.length * 3.5 + 1;
 
-            // MCQ options if subquestion is MCQ
             if (sq.options && Array.isArray(sq.options) && sq.options.length > 0) {
               const optHalfWidth = (usableWidth - 12) / 2;
               sq.options.forEach((opt, oIdx) => {
@@ -1488,9 +1346,9 @@ export function buildQuestionPaperPdfDocument(
 
                 doc.setFont('helvetica', isCorrect ? 'bold' : 'normal');
                 doc.setFontSize(7);
-                doc.setTextColor(isCorrect ? 16 : 51, isCorrect ? 185 : 65, isCorrect ? 129 : 85);
-                const optText = doc.splitTextToSize(`(${letter}) ${opt}${isCorrect ? ' [KEY]' : ''}`, optHalfWidth - 4);
-                doc.text(optText[0] || `(${letter}) ${opt}`, colX, curY);
+                doc.setTextColor(isCorrect ? 4 : 51, isCorrect ? 120 : 65, isCorrect ? 87 : 85);
+                const optText = doc.splitTextToSize(toPdfText(`(${letter}) ${opt}${isCorrect ? ' [KEY]' : ''}`), optHalfWidth - 4);
+                doc.text(optText[0] || toPdfText(`(${letter}) ${opt}`), colX, curY);
 
                 if (oIdx % 2 === 1 || oIdx === sq.options!.length - 1) {
                   curY += 3.5;
@@ -1503,7 +1361,7 @@ export function buildQuestionPaperPdfDocument(
               doc.setFont('helvetica', 'italic');
               doc.setFontSize(6.8);
               doc.setTextColor(4, 120, 87);
-              const ansLines = doc.splitTextToSize(`Ans: ${sq.modelAnswer || sq.explanation}`, usableWidth - 10);
+              const ansLines = doc.splitTextToSize(toPdfText(`Ans: ${sq.modelAnswer || sq.explanation}`), usableWidth - 10);
               doc.text(ansLines, marginX + 8, curY);
               curY += ansLines.length * 3.2 + 1;
             }
@@ -1515,21 +1373,21 @@ export function buildQuestionPaperPdfDocument(
           doc.setFont('helvetica', 'italic');
           doc.setFontSize(7);
           doc.setTextColor(4, 120, 87);
-          const ansLines = doc.splitTextToSize(`Model Answer / Rubric: ${q.modelAnswer || q.explanation}`, usableWidth - 6);
+          const ansLines = doc.splitTextToSize(toPdfText(`Model Answer / Rubric: ${q.modelAnswer || q.explanation}`), usableWidth - 6);
           doc.text(ansLines, marginX + 4, curY);
           curY += ansLines.length * 3.2 + 1;
         }
 
-        curY += 2;
+        curY += 2.2;
         return;
       }
 
       // Standard MCQ / Fill-in / Short / Long question rendering
-      const qPrefix = `Q${qNumCounter}. `;
+      const qPrefix = `Q${qNum}. `;
       const marksStr = `[${qMarks}]`;
       const hasOptions = Array.isArray(q.options) && q.options.length > 0;
 
-      const qLines = doc.splitTextToSize(qPrefix + q.question, usableWidth - 14);
+      const qLines = doc.splitTextToSize(toPdfText(qPrefix + q.question), usableWidth - 14);
       const neededH = qLines.length * 3.8 + (hasOptions ? 10 : 4);
       ensureSpace(neededH);
 
@@ -1550,9 +1408,9 @@ export function buildQuestionPaperPdfDocument(
 
           doc.setFont('helvetica', isCorrect ? 'bold' : 'normal');
           doc.setFontSize(7.5);
-          doc.setTextColor(isCorrect ? 16 : 51, isCorrect ? 185 : 65, isCorrect ? 129 : 85);
-          const optText = doc.splitTextToSize(`(${letter}) ${opt}${isCorrect ? ' [CORRECT]' : ''}`, optHalfWidth - 4);
-          doc.text(optText[0] || `(${letter}) ${opt}`, colX, curY);
+          doc.setTextColor(isCorrect ? 4 : 51, isCorrect ? 120 : 65, isCorrect ? 87 : 85);
+          const optText = doc.splitTextToSize(toPdfText(`(${letter}) ${opt}${isCorrect ? ' [CORRECT]' : ''}`), optHalfWidth - 4);
+          doc.text(optText[0] || toPdfText(`(${letter}) ${opt}`), colX, curY);
 
           if (oIdx % 2 === 1 || oIdx === q.options!.length - 1) {
             curY += 3.8;
@@ -1568,20 +1426,20 @@ export function buildQuestionPaperPdfDocument(
         const keyText = hasOptions
           ? `Ans: Option (${String.fromCharCode(65 + (q.correctIndex ?? 0))}) — ${q.explanation || q.modelAnswer}`
           : `Model Answer / Key: ${q.modelAnswer || q.explanation}`;
-        const ansLines = doc.splitTextToSize(keyText, usableWidth - 6);
+        const ansLines = doc.splitTextToSize(toPdfText(keyText), usableWidth - 6);
         doc.text(ansLines, marginX + 4, curY);
         curY += ansLines.length * 3.2 + 1;
       }
 
-      curY += 2;
+      curY += 2.2;
     });
   });
 
   // End of Examination Paper Sign-off
   ensureSpace(12);
   curY += 2;
-  doc.setDrawColor(71, 85, 105);
-  doc.setLineWidth(0.3);
+  doc.setDrawColor(100, 116, 139);
+  doc.setLineWidth(0.25);
   doc.line(marginX + 20, curY, marginX + usableWidth - 20, curY);
 
   curY += 4.5;
@@ -1590,42 +1448,25 @@ export function buildQuestionPaperPdfDocument(
   doc.setTextColor(71, 85, 105);
   doc.text('— END OF QUESTION PAPER —', pageWidth / 2, curY, { align: 'center' });
 
-  // Add Running Page Numbers & Footers to all pages
+  // Running Page Numbers (bottom-left) & Subtle NEXORA Footer Stamp (bottom-right) on EVERY page
   const totalPages = doc.getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
     doc.setDrawColor(226, 232, 240);
     doc.setLineWidth(0.2);
-    doc.line(marginX, pageHeight - 11, marginX + usableWidth, pageHeight - 11);
+    doc.line(marginX, pageHeight - 11.5, marginX + usableWidth, pageHeight - 11.5);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(6.8);
     doc.setTextColor(100, 116, 139);
-    doc.text(`Page ${i} of ${totalPages}`, marginX, pageHeight - 6.5);
+    doc.text(`Page ${i} of ${totalPages}`, marginX, pageHeight - 6.8);
 
-    // Minimal NEXORA Footer on the FINAL page only
-    if (i === totalPages) {
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(6.8);
-      doc.setTextColor(148, 163, 184);
-      doc.text('NEXORA', marginX + usableWidth, pageHeight - 6.5, { align: 'right' });
-    }
+    // Subtle NEXORA stamp on EVERY PDF page in the bottom-right corner
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6);
+    doc.setTextColor(148, 163, 184);
+    doc.text('NEXORA', marginX + usableWidth, pageHeight - 6.8, { align: 'right' });
   }
-
-  const cleanSubj = (quiz.subject || 'Exam')
-    .replace(/[^a-zA-Z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-  const rawTitle = (quiz.paperConfig?.examName || quiz.title || '')
-    .replace(/[^a-zA-Z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '')
-    .slice(0, 38)
-    .replace(/_+$/g, '');
-  const suffix = options.includeAnswerKey ? 'Answer_Key' : 'Question_Paper';
-  const titlePart =
-    rawTitle && rawTitle.toLowerCase() !== cleanSubj.toLowerCase()
-      ? `${rawTitle}_${suffix}`
-      : suffix;
-  const filename = `NEXORA_Class11_${cleanSubj}_${titlePart}.pdf`;
 
   return finalizeBuiltPdf(doc, filename, {
     docKind: 'question_paper',

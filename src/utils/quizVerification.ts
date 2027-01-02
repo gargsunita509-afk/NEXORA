@@ -28,13 +28,83 @@ export function extractJsonObject(raw: string): any {
 
   const normalizeParsed = (val: any) => (Array.isArray(val) ? { questions: val } : val);
 
+  const repairJsonStrings = (input: string): string => {
+    let out = '';
+    let inStr = false;
+    for (let i = 0; i < input.length; i++) {
+      const ch = input[i];
+      if (!inStr) {
+        if (ch === '"') inStr = true;
+        out += ch;
+        continue;
+      }
+      if (ch === '\\') {
+        const next = input[i + 1];
+        if (next === undefined) {
+          out += '\\\\';
+          continue;
+        }
+        // Valid simple escapes, except detect common LaTeX words starting with f/t/b/r/n
+        const rest = input.slice(i + 1, i + 12);
+        const isLatexWord = /^(?:frac|forall|times|text|theta|tau|tan|triangle|to\b|beta|bar|begin|big|right|rho|vec|neq|nu|nabla|notin|newline|cdot|cos|sin|sqrt|sum|sigma|alpha|approx|angle|Delta|delta|deg|div|omega|Omega|lambda|Lambda|mu|pi|phi|Phi|psi|epsilon|varepsilon|eta|gamma|Gamma|infty|int|leq|geq|pm|mp|equiv|propto|partial|perp|parallel|circ|left|lim|log|ln|max|min|hat|tilde|overline|underline|mathrm|mathbf|mathcal|quad|qquad|space)\b/.test(
+          rest
+        );
+        if (isLatexWord) {
+          out += '\\\\';
+          continue;
+        }
+        if (next === '"' || next === '\\' || next === '/') {
+          out += '\\' + next;
+          i++;
+          continue;
+        }
+        if (next === 'b' || next === 'f' || next === 'n' || next === 'r' || next === 't') {
+          out += '\\' + next;
+          i++;
+          continue;
+        }
+        if (next === 'u' && /^[0-9a-fA-F]{4}$/.test(input.slice(i + 2, i + 6))) {
+          out += input.slice(i, i + 6);
+          i += 5;
+          continue;
+        }
+        // Any other backslash escape (e.g. \(, \), \[, \], \m, \s, \k, \p) is invalid JSON -> escape it
+        out += '\\\\';
+        continue;
+      }
+      if (ch === '"') {
+        inStr = false;
+        out += ch;
+        continue;
+      }
+      if (ch === '\n') {
+        out += '\\n';
+        continue;
+      }
+      if (ch === '\r') {
+        out += '\\r';
+        continue;
+      }
+      if (ch === '\t') {
+        out += '\\t';
+        continue;
+      }
+      out += ch;
+    }
+    return out;
+  };
+
   const tryParseJson = (candidate: string): any => {
     try {
       return normalizeParsed(JSON.parse(candidate));
     } catch {
-      // Strip trailing commas before } or ] that LLMs occasionally emit
       const noTrailingCommas = candidate.replace(/,\s*([}\]])/g, '$1');
-      return normalizeParsed(JSON.parse(noTrailingCommas));
+      try {
+        return normalizeParsed(JSON.parse(noTrailingCommas));
+      } catch {
+        const repaired = repairJsonStrings(noTrailingCommas).replace(/,\s*([}\]])/g, '$1');
+        return normalizeParsed(JSON.parse(repaired));
+      }
     }
   };
 
@@ -135,12 +205,12 @@ export interface AuditQuizResult {
 function normalizeQuestionTypeAlias(rawType: string | undefined): string {
   const t = String(rawType || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
   if (!t) return '';
-  if (t === 'mcq' || t === 'multiple_choice' || t === 'single_choice' || t === 'objective') return 'mcq';
+  if (/^mcq[_\d]*$/.test(t) || t === 'multiple_choice' || t === 'single_choice' || t === 'objective') return 'mcq';
   if (t === 'assertion_reason' || t === 'assertion_reasoning') return 'assertion_reason';
-  if (t === 'short_2' || t === 'short2' || t === 'short_answer_2' || t === '2_marks' || t === '2_mark' || t === '2m' || t === 'vsa' || t === 'very_short') return 'short_2';
-  if (t === 'short_3' || t === 'short3' || t === 'short_answer_3' || t === '3_marks' || t === '3_mark' || t === '3m' || t === 'sa' || t === 'short_answer' || t === 'short') return 'short_3';
+  if (/^short_?2[_\d]*$/.test(t) || t === 'short_answer_2' || t === '2_marks' || t === '2_mark' || t === '2m' || t === 'vsa' || t === 'very_short') return 'short_2';
+  if (/^short_?3[_\d]*$/.test(t) || t === 'short_answer_3' || t === '3_marks' || t === '3_mark' || t === '3m' || t === 'sa' || t === 'short_answer' || t === 'short') return 'short_3';
   if (t === 'case_study' || t === 'casestudy' || t === 'case_based' || t === 'source_based' || t === 'passage' || t === 'rtc') return 'case_study';
-  if (t === 'long_5' || t === 'long5' || t === 'long_answer' || t === 'long' || t === '5_marks' || t === '5_mark' || t === '5m' || t === 'la' || t === 'essay') return 'long_5';
+  if (/^long_?5[_\d]*$/.test(t) || t === 'long_answer' || t === 'long' || t === '5_marks' || t === '5_mark' || t === '5m' || t === 'la' || t === 'essay') return 'long_5';
   if (t === 'fill_in' || t === 'fill_in_the_blank') return 'fill_in';
   return t;
 }
@@ -174,8 +244,65 @@ function sanitizeExplanationAfterShuffle(explanation: string, correctAnswerText:
   return explanation;
 }
 
+const SYNTHETIC_MEANINGLESS_PATTERNS: RegExp[] = [
+  /establishes\s+the\s+standard\s+ncert\s+relationship\s+governing/i,
+  /accurately\s+characterizes\s+the\s+principle\s+of/i,
+  /essential\s+for\s+solving\s+standard\s+(?:easy|medium|hard|mixed)-level\s+board\s+problems/i,
+  /directly\s+links\s+foundational\s+variables\s+with\s+core\s+principles/i,
+  /behaves\s+in\s+direct\s+accordance\s+with\s+the\s+standard/i,
+  /when\s+standard\s+parameters\s+are\s+varied\s+by\s+25%/i,
+  /systematic\s+alignment\s+between\s+.+\s+and\s+.+\s+under\s+standard\s+ncert/i,
+  /all\s+variables\s+must\s+conform\s+to\s+the\s+standard\s+ncert\s+scope/i,
+  /have\s+been\s+excluded\s+from\s+ncert/i,
+  /is\s+identical\s+in\s+every\s+respect\s+to/i,
+  /complete\s+elimination\s+of\s+any\s+connection\s+between/i,
+  /ceases\s+to\s+apply/i,
+  /\blorem\s+ipsum\b/i,
+  /\b(?:placeholder|tbd|todo|sample\s+question\s+text|question\s+text\s+here)\b/i,
+  /new\s+question\s+statement\s+here/i,
+];
+
+const SCRATCHPAD_LEAK_PATTERNS: RegExp[] = [
+  /\bwait,?\s*let'?s\b/i,
+  /\blet'?s\s+set\s+correctindex\b/i,
+  /\blet\s+me\s+recalculate\b/i,
+  /\bset\s+correctindex\s+to\s+\d/i,
+  /\bah,[^.!?]{0,60}\boption\s+[0-3a-d]\b/i,
+  /\bactually,?\s*option\s+[0-3a-d]\b/i,
+  /\bcorrectindex\s*[=:]\s*\d/i,
+];
+
+function isMeaninglessOrSyntheticText(raw: string): boolean {
+  const s = String(raw || '').trim();
+  if (!s) return true;
+  return SYNTHETIC_MEANINGLESS_PATTERNS.some((re) => re.test(s));
+}
+
+function hasScratchpadLeak(raw: string): boolean {
+  const s = String(raw || '').trim();
+  if (!s) return false;
+  return SCRATCHPAD_LEAK_PATTERNS.some((re) => re.test(s));
+}
+
+function doesChapterMatchSelection(questionChapter: string, selectedChapters: string[]): boolean {
+  if (!Array.isArray(selectedChapters) || selectedChapters.length === 0) return true;
+  const isBroad = selectedChapters.some((ch) =>
+    /^(?:entire\s+class|core\s+curriculum|complete\s+cbse)/i.test(ch.trim())
+  );
+  if (isBroad) return true;
+  const qCh = String(questionChapter || '').trim().toLowerCase();
+  if (!qCh) return true;
+  // Allow English skills/book prefixes
+  if (/^(?:reading\s+skills|grammar|writing|hornbill|snapshots)/i.test(qCh)) return true;
+  return selectedChapters.some((sel) => {
+    const s = sel.trim().toLowerCase();
+    if (!s) return false;
+    return qCh === s || qCh.includes(s) || s.includes(qCh);
+  });
+}
+
 /**
- * Deterministic structural, mathematical-key, duplicate, and consistency audit
+ * Deterministic structural, mathematical-key, duplicate, placeholder, chapter, and consistency audit
  * for generated quiz questions and CBSE question paper sections.
  */
 export function auditGeneratedQuestions(
@@ -269,8 +396,12 @@ export function auditGeneratedQuestions(
     };
 
     const stem = typeof q.question === 'string' ? q.question.trim() : '';
-    if (stem.length < 6 || /\[object\s+object\]/i.test(stem)) {
+    if (stem.length < 10 || /\[object\s+object\]/i.test(stem)) {
       rejectedReasons.push({ index: i, reason: 'Question stem is empty, too short, or malformed.' });
+      continue;
+    }
+    if (strictAiAudit && isMeaninglessOrSyntheticText(stem)) {
+      rejectedReasons.push({ index: i, reason: 'Question stem uses generic/meaningless template wording.' });
       continue;
     }
 
@@ -332,12 +463,27 @@ export function auditGeneratedQuestions(
       typeof q.chapter === 'string' && q.chapter.trim()
         ? q.chapter.trim()
         : selectedChapters[i % Math.max(1, selectedChapters.length)] || 'Core Curriculum';
+    if (strictAiAudit && !isEnglishPaper && typeof q.chapter === 'string' && q.chapter.trim()) {
+      if (!doesChapterMatchSelection(q.chapter, selectedChapters)) {
+        rejectedReasons.push({
+          index: i,
+          reason: `Question chapter "${q.chapter.trim()}" does not match selected chapters.`,
+        });
+        continue;
+      }
+    }
+    const conceptField =
+      typeof q.concept === 'string' && q.concept.trim().length >= 3 ? q.concept.trim() : undefined;
 
     // 1. CASE STUDY QUESTIONS
     if (resolvedType === 'case_study') {
       const passage = typeof q.casePassage === 'string' ? q.casePassage.trim() : '';
-      if (passage.length < 25 || /\[object\s+object\]/i.test(passage)) {
+      if (passage.length < 40 || /\[object\s+object\]/i.test(passage)) {
         rejectedReasons.push({ index: i, reason: 'Case study passage is missing or too short.' });
+        continue;
+      }
+      if (strictAiAudit && isMeaninglessOrSyntheticText(passage)) {
+        rejectedReasons.push({ index: i, reason: 'Case study passage contains generic template filler.' });
         continue;
       }
 
@@ -465,6 +611,7 @@ export function auditGeneratedQuestions(
             : 'Comprehensive case study evaluation per CBSE marking rubric.',
         chapter: assignedChapter,
         questionType: 'case_study',
+        ...(conceptField ? { concept: conceptField } : {}),
         ...(q.section ? { section: String(q.section).trim() } : {}),
       });
       continue;
@@ -472,6 +619,13 @@ export function auditGeneratedQuestions(
 
     // 2. MCQ QUESTIONS (including assertion-reason or numerical MCQs with 4 options)
     if (resolvedType === 'mcq' || has4Options) {
+      if (strictAiAudit && hasScratchpadLeak(String(q.explanation || ''))) {
+        rejectedReasons.push({
+          index: i,
+          reason: 'MCQ explanation contains internal self-correction/scratchpad contradicting the answer key.',
+        });
+        continue;
+      }
       const preCheck = checkExplanationConsistency(q);
       if (!preCheck.consistent) {
         rejectedReasons.push({ index: i, reason: preCheck.reason || 'Explanation contradicts correctIndex.' });
@@ -511,16 +665,15 @@ export function auditGeneratedQuestions(
         continue;
       }
 
+      if (strictAiAudit && Array.isArray(validated.options) && validated.options.some((o) => isMeaninglessOrSyntheticText(o))) {
+        rejectedReasons.push({ index: i, reason: 'MCQ option contains generic/meaningless template wording.' });
+        continue;
+      }
+
       const rawExp = typeof q.explanation === 'string' ? q.explanation.trim() : '';
-      if (strictAiAudit && rawExp.length < 4) {
-        // Concise formula/numeric explanations >= 4 chars (e.g. "F=ma", "8%") are valid;
-        // if completely absent, ensure a factual explanation anchored on correctAnswerText
-        if (rawExp.length === 0 && validated.correctAnswerText) {
-          validated.question.explanation = `Correct Answer: ${validated.correctAnswerText}. Verified according to CBSE NCERT principles.`;
-        } else {
-          rejectedReasons.push({ index: i, reason: 'MCQ explanation is missing or malformed.' });
-          continue;
-        }
+      if (strictAiAudit && rawExp.length < 8) {
+        rejectedReasons.push({ index: i, reason: 'MCQ explanation is missing or too brief to verify correctness.' });
+        continue;
       }
 
       const finalQuestion: QuizQuestion = {
@@ -529,6 +682,7 @@ export function auditGeneratedQuestions(
           validated.question.explanation,
           validated.correctAnswerText || ''
         ),
+        ...(conceptField ? { concept: conceptField } : {}),
         ...(q.section ? { section: String(q.section).trim() } : {}),
       };
 
@@ -558,12 +712,12 @@ export function auditGeneratedQuestions(
         : '';
     const effectiveModelAns = rawModelAns || fallbackAns;
 
-    if (strictAiAudit && !isEnglishPaper && effectiveModelAns.length < 3) {
+    if (strictAiAudit && !isEnglishPaper && effectiveModelAns.length < 12) {
       rejectedReasons.push({ index: i, reason: 'Written question is missing a substantive model answer.' });
       continue;
     }
-    if (/\[object\s+object\]/i.test(effectiveModelAns)) {
-      rejectedReasons.push({ index: i, reason: 'Written question model answer is malformed.' });
+    if (/\[object\s+object\]/i.test(effectiveModelAns) || (strictAiAudit && isMeaninglessOrSyntheticText(effectiveModelAns))) {
+      rejectedReasons.push({ index: i, reason: 'Written question model answer is malformed or generic filler.' });
       continue;
     }
 
@@ -587,6 +741,7 @@ export function auditGeneratedQuestions(
           : 'Evaluated according to CBSE marking scheme.',
       chapter: assignedChapter,
       questionType: resolvedType as any,
+      ...(conceptField ? { concept: conceptField } : {}),
       ...(q.section ? { section: String(q.section).trim() } : {}),
     });
   }

@@ -36,6 +36,7 @@ import {
   openSavedAndroidPdf,
   isAndroidApkEnvironment,
 } from '../../utils/pdfGenerator';
+import { buildCanonicalPaperModel } from '../../utils/paperDocument';
 import { QuestionPaperPreviewModal } from './QuestionPaperPreviewModal';
 import { UniversalBackButton } from '../UniversalBackButton';
 
@@ -82,19 +83,34 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Live total marks calculation
-  const totalMarks = editedQuiz.questions.reduce((sum, q) => {
-    if (q.questionType === 'case_study' && Array.isArray(q.subQuestions) && q.subQuestions.length > 0) {
-      return sum + q.subQuestions.reduce((sSum, sq) => sSum + (Number(sq.marks) || 1), 0);
-    }
-    return sum + (Number(q.marks) || (q.points ? Math.max(1, Math.round(q.points / 10)) : 1));
-  }, 0);
+  const syncCanonicalQuiz = (candidate: Quiz, clearFilename = false): Quiz => {
+    const canonical = buildCanonicalPaperModel(candidate);
+    return {
+      ...candidate,
+      questions: canonical.flatQuestions.map((entry) => entry.question),
+      downloadFilename: clearFilename ? undefined : candidate.downloadFilename,
+      questionsCountByType:
+        candidate.isQuestionPaper || candidate.paperConfig
+          ? canonical.countsByType
+          : candidate.questionsCountByType,
+      paperConfig: candidate.paperConfig
+        ? {
+            ...candidate.paperConfig,
+            totalMarks: canonical.totalMarks,
+            generalInstructions: canonical.generalInstructions,
+          }
+        : candidate.paperConfig,
+    };
+  };
+
+  const canonicalModel = buildCanonicalPaperModel(editedQuiz);
+  const totalMarks = canonicalModel.totalMarks;
 
   // Handle single question text / options / answer changes
   const handleUpdateQuestion = (index: number, updates: Partial<QuizQuestion>) => {
     const updatedQuestions = [...editedQuiz.questions];
     updatedQuestions[index] = { ...updatedQuestions[index], ...updates };
-    setEditedQuiz({ ...editedQuiz, questions: updatedQuestions });
+    setEditedQuiz(syncCanonicalQuiz({ ...editedQuiz, questions: updatedQuestions }, true));
   };
 
   const handleUpdateOption = (qIndex: number, optIndex: number, value: string) => {
@@ -118,7 +134,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
       optionItems: newOptionItems,
       correctAnswerText: newOptions[currentCorrectIdx],
     };
-    setEditedQuiz({ ...editedQuiz, questions: updatedQuestions });
+    setEditedQuiz(syncCanonicalQuiz({ ...editedQuiz, questions: updatedQuestions }, true));
   };
 
   const handleSetCorrectIndex = (qIndex: number, correctIdx: number) => {
@@ -133,7 +149,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
       correctOptionId: optItems[correctIdx]?.id || `opt-${targetQ.id}-${correctIdx}`,
       correctAnswerText: options[correctIdx] || '',
     };
-    setEditedQuiz({ ...editedQuiz, questions: updatedQuestions });
+    setEditedQuiz(syncCanonicalQuiz({ ...editedQuiz, questions: updatedQuestions }, true));
   };
 
   // Shuffle options for a single MCQ while updating the answer key via stable option IDs
@@ -142,7 +158,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
     const updatedQuestions = [...editedQuiz.questions];
     const shuffled = shuffleQuestionOptionsWithStableId(updatedQuestions[qIndex]);
     updatedQuestions[qIndex] = shuffled;
-    setEditedQuiz({ ...editedQuiz, questions: updatedQuestions });
+    setEditedQuiz(syncCanonicalQuiz({ ...editedQuiz, questions: updatedQuestions }, true));
     setNotice({
       message: `Shuffled options for Q${qIndex + 1}. Answer key automatically updated to Option ${String.fromCharCode(
         65 + (shuffled.correctIndex ?? 0)
@@ -161,7 +177,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
     const updated = [...editedQuiz.questions];
     const [moved] = updated.splice(index, 1);
     updated.splice(targetIndex, 0, moved);
-    setEditedQuiz({ ...editedQuiz, questions: updated });
+    setEditedQuiz(syncCanonicalQuiz({ ...editedQuiz, questions: updated }, true));
   };
 
   // Delete question
@@ -175,9 +191,10 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
     }
     audioFX.playClick();
     const updatedQuestions = editedQuiz.questions.filter((_, idx) => idx !== index);
-    setEditedQuiz({ ...editedQuiz, questions: updatedQuestions });
+    const nextQuiz = syncCanonicalQuiz({ ...editedQuiz, questions: updatedQuestions }, true);
+    setEditedQuiz(nextQuiz);
     setNotice({
-      message: `Question #${index + 1} removed. Total marks updated.`,
+      message: `Question removed and paper renumbered (Q1–Q${nextQuiz.questions.length}). Total marks updated.`,
       type: 'info',
     });
   };
@@ -198,10 +215,15 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
       chapter: editedQuiz.chapter || 'Core Chapter',
       questionType: 'mcq',
     });
-    setEditedQuiz({
-      ...editedQuiz,
-      questions: [...editedQuiz.questions, newQ],
-    });
+    setEditedQuiz(
+      syncCanonicalQuiz(
+        {
+          ...editedQuiz,
+          questions: [...editedQuiz.questions, newQ],
+        },
+        true
+      )
+    );
     setNotice({
       message: 'New question added. Customize text, format, and marks.',
       type: 'success',
@@ -218,7 +240,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
     targetQ.subQuestions = newSubs;
     // Update parent marks to sum of subquestions
     targetQ.marks = newSubs.reduce((s, sq) => s + (Number(sq.marks) || 1), 0);
-    setEditedQuiz({ ...editedQuiz, questions: updatedQuestions });
+    setEditedQuiz(syncCanonicalQuiz({ ...editedQuiz, questions: updatedQuestions }, true));
   };
 
   // Regenerate single question using backend endpoint (via resolveApiUrl for Web + Android APK)
@@ -233,6 +255,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          disallowFallback: true,
           classLevel: editedQuiz.classLevel || 'Class 11TH',
           stream: editedQuiz.stream || 'PCM',
           subject: editedQuiz.subject,
@@ -258,10 +281,11 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
         });
         const updatedQuestions = [...editedQuiz.questions];
         updatedQuestions[qIndex] = freshQ;
-        setEditedQuiz({ ...editedQuiz, questions: updatedQuestions });
+        const nextQuiz = syncCanonicalQuiz({ ...editedQuiz, questions: updatedQuestions }, true);
+        setEditedQuiz(nextQuiz);
         audioFX.playSuccess();
         setNotice({
-          message: `Question #${qIndex + 1} regenerated successfully with fresh NCERT content!`,
+          message: `Question Q${qIndex + 1} regenerated with verified content.`,
           type: 'success',
         });
       } else {
@@ -284,7 +308,9 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
     setIsSaving(true);
     audioFX.playClick();
     try {
-      await onSaveDraft({ ...editedQuiz, isDraft: true });
+      const canonicalQuiz = syncCanonicalQuiz({ ...editedQuiz, isDraft: true }, false);
+      setEditedQuiz(canonicalQuiz);
+      await onSaveDraft(canonicalQuiz);
       setNotice({ message: 'Saved as draft successfully in Assessment Studio.', type: 'success' });
     } catch (e: any) {
       setNotice({ message: 'Error saving draft: ' + e.message, type: 'error' });
@@ -298,13 +324,16 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
     setIsSaving(true);
     audioFX.playClick();
     try {
-      const duplicated: Quiz = {
-        ...editedQuiz,
-        id: `quiz-dup-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-        title: `${editedQuiz.title} (Copy)`,
-        isDraft: true,
-        createdAt: Date.now(),
-      };
+      const duplicated: Quiz = syncCanonicalQuiz(
+        {
+          ...editedQuiz,
+          id: `quiz-dup-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+          title: `${editedQuiz.title} (Copy)`,
+          isDraft: true,
+          createdAt: Date.now(),
+        },
+        true
+      );
       await onSaveDraft(duplicated);
       setEditedQuiz(duplicated);
       setNotice({ message: 'Paper duplicated as new draft in Assessment Studio.', type: 'success' });
@@ -320,7 +349,8 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
     setIsSaving(true);
     audioFX.playClick();
     try {
-      await onPublish({ ...editedQuiz, isDraft: false, source: 'teacher' });
+      const canonicalQuiz = syncCanonicalQuiz({ ...editedQuiz, isDraft: false, source: 'teacher' }, false);
+      await onPublish(canonicalQuiz);
       audioFX.playSuccess();
       onClose();
     } catch (e: any) {
@@ -418,7 +448,7 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
                     audioFX.playSuccess();
                     const locLabel = res.storageLocation || `Downloads/${res.filename}`;
                     setNotice({
-                      message: `PDF saved to Downloads (${locLabel} • ${res.pageCount} ${res.pageCount === 1 ? 'Page' : 'Pages'})`,
+                      message: `PDF saved: ${res.filename} (${locLabel} • ${res.pageCount} ${res.pageCount === 1 ? 'Page' : 'Pages'})`,
                       type: 'success',
                       savedUri: res.savedUri,
                       filename: res.filename,
@@ -486,6 +516,28 @@ export const TeacherQuizReviewModal: React.FC<TeacherQuizReviewModalProps> = ({
               </button>
             </div>
           </div>
+
+          {/* Honest Shortfall / Verification Status Banner */}
+          {canonicalModel.qualityReport &&
+            (canonicalModel.qualityReport.shortfallCount > 0 ||
+              canonicalModel.qualityReport.verificationStatus === 'partial' ||
+              canonicalModel.qualityReport.verificationStatus === 'unavailable') && (
+              <div className="px-6 py-2.5 text-xs font-mono-code flex items-start gap-2.5 border-b border-amber-500/40 bg-amber-950/50 text-amber-200 shrink-0">
+                <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <div>
+                  <strong className="text-amber-100">
+                    {canonicalModel.qualityReport.shortfallCount > 0
+                      ? `Validated ${canonicalModel.totalQuestions} of ${canonicalModel.qualityReport.requestedCount} requested questions (${canonicalModel.qualityReport.shortfallCount} invalid item${canonicalModel.qualityReport.shortfallCount === 1 ? '' : 's'} rejected — no defective filler added).`
+                      : `Verification status: ${canonicalModel.qualityReport.verificationStatus}.`}
+                  </strong>
+                  {canonicalModel.qualityReport.verificationNote && (
+                    <span className="block text-[11px] text-amber-200/80 mt-0.5">
+                      {canonicalModel.qualityReport.verificationNote}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
 
           {/* Notice Alert */}
           {notice && (

@@ -285,6 +285,8 @@ export interface QuizQuestion {
   rubric?: string;
   isPYQ?: boolean;
   pyqYear?: string;
+  questionNumber?: number;
+  concept?: string;
 }
 
 export interface PaperExamConfig {
@@ -294,6 +296,18 @@ export interface PaperExamConfig {
   generalInstructions?: string[];
   totalMarks?: number;
   isQuestionPaper?: boolean;
+}
+
+export interface QuizQualityReport {
+  requestedCount: number;
+  validatedCount: number;
+  rejectedCount: number;
+  shortfallCount: number;
+  verificationStatus: 'completed' | 'partial' | 'unavailable' | 'local_verification';
+  verificationNote?: string;
+  chapterGroundingNote?: string;
+  phases?: string[];
+  rejectionSamples?: string[];
 }
 
 export interface Quiz {
@@ -323,6 +337,8 @@ export interface Quiz {
   paperConfig?: PaperExamConfig;
   questionsCountByType?: Record<string, number>;
   marksConfig?: Record<string, number>;
+  downloadFilename?: string;
+  qualityReport?: QuizQualityReport;
 }
 
 export type AttemptSyncStatus = 'synced' | 'pending' | 'local' | 'failed';
